@@ -1,0 +1,74 @@
+name: Windows package
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/windows-package.yml
+      - packaging/windows/**
+      - apps/photocraft/**
+      - apps/photocraft-cli/**
+      - assets/app-icon/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: unsigned x64 MSI and portable zip
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+          targets: x86_64-pc-windows-msvc
+          components: rustfmt
+      - name: Install WiX
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2
+          wix extension add -g WixToolset.Util.wixext/5.0.2
+      - name: Build MSI and portable zip
+        shell: pwsh
+        env:
+          DIST: ${{ github.workspace }}\dist\release
+          CARGO_TERM_COLOR: always
+        run: ./packaging/windows/package.ps1 -Arch x64
+      - name: Require the MSI and the portable zip
+        shell: pwsh
+        env:
+          DIST: ${{ github.workspace }}\dist\release
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Select-String -Path Cargo.toml -Pattern '^\s*version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+          if (-not $version) { throw 'workspace version not found in Cargo.toml' }
+          $msi = Join-Path $env:DIST "limonitepaint-$version-windows-x64.msi"
+          $zip = Join-Path $env:DIST "limonitepaint-$version-windows-x64-portable.zip"
+          foreach ($path in @($msi, $zip)) {
+            if (-not (Test-Path -LiteralPath $path)) { throw "missing $path" }
+          }
+          $foundMsi = @(Get-ChildItem -LiteralPath $env:DIST -Filter 'limonitepaint-*-windows-x64.msi')
+          $foundZip = @(Get-ChildItem -LiteralPath $env:DIST -Filter 'limonitepaint-*-windows-x64-portable.zip')
+          if ($foundMsi.Count -ne 1) { throw "expected exactly one x64 MSI, found $($foundMsi.Count)" }
+          if ($foundZip.Count -ne 1) { throw "expected exactly one x64 portable zip, found $($foundZip.Count)" }
+          if ($foundMsi[0].FullName -ne $msi) { throw "MSI path $($foundMsi[0].FullName) is not $msi" }
+          if ($foundZip[0].FullName -ne $zip) { throw "zip path $($foundZip[0].FullName) is not $zip" }
+          Write-Output "ok $msi"
+          Write-Output "ok $zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: limonitepaint-windows-x64
+          path: |
+            dist/release/limonitepaint-*-windows-x64.msi
+            dist/release/limonitepaint-*-windows-x64-portable.zip
+          if-no-files-found: error
+          retention-days: 7

@@ -1,6 +1,6 @@
 name: Nightly macOS build
 
-# Builds the unsigned native PhotoCraft Nightly (packaging/macos/nightly.sh) on a hosted macOS
+# Builds the unsigned native LimonitePaint Nightly (packaging/macos/nightly.sh) on a hosted macOS
 # runner and checks the archive as the Launcher unpacks it, ending with the bundle's version query
 # (packaging/macos/nightly-verify.sh --expect unsigned). No secrets and no environment: the real Nightly
 # is signed and notarized by the shared release-ref signer (craft-common-actions), which calls
@@ -61,7 +61,7 @@ jobs:
         uses: storytold/craft-common-actions/actions/rust-channel@main
         with:
           targets: ${{ matrix.arch }}-apple-darwin
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -88,13 +88,13 @@ jobs:
           CRAFT_FONTS_REQUIRED: "1"
         run: bash packaging/macos/nightly.sh --arch "$NIGHTLY_ARCH"
       - name: Check the archive and the bundle's version
-        run: bash packaging/macos/nightly-verify.sh --expect unsigned --input "$RUNNER_TEMP/nightly-dist/photocraft-$PHOTOCRAFT_VERSION-macos-${NIGHTLY_ARCH}-nightly.zip"
+        run: bash packaging/macos/nightly-verify.sh --expect unsigned --input "$RUNNER_TEMP/nightly-dist/limonitepaint-$PHOTOCRAFT_VERSION-macos-${NIGHTLY_ARCH}-nightly.zip"
       # Keeps the verified unsigned zip briefly for keyless signer tests and hand testing. Unsigned only.
       - name: Keep the unsigned archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: photocraft-nightly-macos-${{ matrix.arch }}-unsigned
-          path: ${{ runner.temp }}/nightly-dist/photocraft-${{ env.PHOTOCRAFT_VERSION }}-macos-${{ matrix.arch }}-nightly.zip
+          name: limonitepaint-nightly-macos-${{ matrix.arch }}-unsigned
+          path: ${{ runner.temp }}/nightly-dist/limonitepaint-${{ env.PHOTOCRAFT_VERSION }}-macos-${{ matrix.arch }}-nightly.zip
           if-no-files-found: error
           retention-days: 7
           compression-level: 0

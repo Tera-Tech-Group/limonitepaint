@@ -46,7 +46,7 @@ env:
   CARGO_PROFILE_DEV_DEBUG: "0"
   CARGO_PROFILE_TEST_STRIP: symbols
   PHOTOCRAFT_FULL_SWEEP: ${{ inputs.full_sweep }}
-  PHOTOCRAFT_NO_PRINT: "1"
+  LIMONITEPAINT_NO_PRINT: "1"
   LPDEST: photocraft-no-such-printer
   # The xwin tool and the Windows SDK and CRT it splats are pinned: the cache key names all three,
   # and splat takes the SDK and CRT from these values, so a new release is picked up by a new key.
