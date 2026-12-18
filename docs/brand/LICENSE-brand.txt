@@ -1,0 +1,10 @@
+Norite and LimonitePaint names, marks, and icons
+
+The Norite name, the LimonitePaint name, the Norite mark, the Norite wordmark,
+the Norite lockups, and the LimonitePaint icon are trademarks of Norite.
+
+They are not open source. They are not covered by the MIT License or the
+Apache License, Version 2.0, that apply to the rest of this repository.
+
+You may not use these names, marks, or icons to identify a different product,
+or change them, without permission from Norite.

@@ -1,0 +1,50 @@
+{
+  "title": "LimonitePaint nightly deep-background icons",
+  "author": "Norite",
+  "license": "Norite trademark; not open source",
+  "source": "icons/limonite.svg from the Norite brand kit (v3)",
+  "inputs": [
+    {
+      "path": "assets/app-icon/limonitepaint.svg",
+      "sha256": "fa8c6f2807692ae8b6d9b8177738680ed6590699755884c4ee02fbd4641e73d0",
+      "purpose": "stable badge master"
+    }
+  ],
+  "method": {
+    "kind": "recolor of the badge fill only",
+    "stable_badge": "#8F7512",
+    "glyph": "#F2EEE6",
+    "nightly_background": "#4E4210",
+    "transform": "Same halftone glyph and padding. Only the badge fill changes from the Limonite ochre to a deeper ochre, the nightly treatment upstream used for its background, recolored to this product."
+  },
+  "outputs": {
+    "assets/app-icon/limonitepaint-nightly.png": "563766ccf1dfc8346fb7763dd53db562004f941f6b2087e8727f54e80d4e1e8f",
+    "assets/app-icon/limonitepaint-nightly.ico": "db0d41ca63f1ca9a141c6ae65357812ef9609838ac70f1d4c9b0d9d1b13245c5",
+    "assets/app-icon/limonitepaint-nightly-1024.png": "24a71c4cceb8c722cf56f1ec822f531987f1d7271a53ba870ec5cbe87cf3faaa",
+    "assets/app-icon/limonitepaint-nightly.icns": "ff66322190a8dba32566031a4e38b265aba6e25e477720a8f0a31900217d562b"
+  },
+  "ico_frame_sizes": [
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    128,
+    256
+  ],
+  "icns_png_slots": {
+    "icp4": 16,
+    "icp5": 32,
+    "ic11": 32,
+    "icp6": 64,
+    "ic12": 64,
+    "ic07": 128,
+    "ic08": 256,
+    "ic13": 256,
+    "ic09": 512,
+    "ic14": 512,
+    "ic10": 1024
+  }
+}

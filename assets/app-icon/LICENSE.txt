@@ -1,0 +1,8 @@
+LimonitePaint icon
+
+The LimonitePaint icon is a trademark of Norite. It is not open source and is
+not covered by the MIT License or the Apache License, Version 2.0.
+
+The icon is the Norite brand mark for LimonitePaint: a deep ochre badge
+(#8F7512) and a bone (#F2EEE6) halftone glyph. Nightly icons use the same
+glyph on a deeper ochre badge.
