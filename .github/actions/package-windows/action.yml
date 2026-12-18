@@ -54,7 +54,7 @@ runs:
         "PHOTOCRAFT_BUILD_SHA=$env:GITHUB_SHA" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
         $date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
         "PHOTOCRAFT_BUILD_DATE=$date" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
-    - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+    - uses: ./.github/actions/rust-toolchain
       with:
         targets: ${{ inputs.target }}
     - name: Apply version override

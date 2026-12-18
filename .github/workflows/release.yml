@@ -1,7 +1,7 @@
 name: Release
 
-# Signed installers for a push to `release`, or a manual run. Rust is installed with
-# dtolnay/rust-toolchain. Windows signing uses WINDOWS_CERTIFICATE* or the AZURE_*
+# Signed installers for a push to `release`, or a manual run. Rust is installed from
+# rust-toolchain.toml. Windows signing uses WINDOWS_CERTIFICATE* or the AZURE_*
 # Trusted Signing secrets. macOS uses APPLE_*. Linux uses LINUX_SIGNING_KEY.
 # workflow_dispatch can build without publishing (dry-run) and can leave Windows unsigned.
 on:
@@ -64,6 +64,10 @@ jobs:
         uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
+      # Local actions are loaded from the workspace, so check out before this step.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/package-windows
         with:
           arch: ${{ matrix.arch }}
@@ -90,6 +94,10 @@ jobs:
         uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
+      # Local actions are loaded from the workspace, so check out before this step.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/package-windows
         with:
           arch: ${{ matrix.arch }}
@@ -132,7 +140,7 @@ jobs:
           ref: ${{ env.CRAFT_FONTS_REF }}
       - name: Check out craft-i18n
         uses: ./.github/actions/checkout-craft-i18n
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+      - uses: ./.github/actions/rust-toolchain
         with:
           targets: ${{ matrix.target }}
       - name: Build identity
@@ -296,7 +304,7 @@ jobs:
           echo "$NFPM_SHA  $archive" | sha256sum -c -
           sudo tar -xzf "$archive" -C /usr/local/bin nfpm
           nfpm --version
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+      - uses: ./.github/actions/rust-toolchain
       - name: Build identity
         run: |
           set -euo pipefail
@@ -372,7 +380,7 @@ jobs:
             libxkbcommon-dev:riscv64 libwayland-dev:riscv64 libx11-dev:riscv64 \
             libxrandr-dev:riscv64 libxi-dev:riscv64 libxcursor-dev:riscv64 \
             libgl1-mesa-dev:riscv64 libgtk-3-dev:riscv64
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+      - uses: ./.github/actions/rust-toolchain
         with:
           targets: riscv64-unknown-linux-gnu
       - name: Build identity
@@ -482,7 +490,7 @@ jobs:
           persist-credentials: false
       - name: Check out craft-i18n
         uses: ./.github/actions/checkout-craft-i18n
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+      - uses: ./.github/actions/rust-toolchain
       - name: Install trunk
         uses: ./.github/actions/install-trunk
         with:
