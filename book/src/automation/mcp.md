@@ -42,13 +42,13 @@ The release packages ship `photocraft-cli` alongside the desktop app, so no buil
 |---|---|
 | Windows (MSI) | `%LOCALAPPDATA%\Programs\Norite\LimonitePaint\limonitepaint-cli.exe` by default (`C:\Program Files\Norite\LimonitePaint\limonitepaint-cli.exe` for an all-users install, under `Program Files (x86)` instead for the 32-bit build, or wherever you installed it otherwise), not on `PATH` |
 | Linux (deb, rpm) | `/usr/bin/limonitepaint-cli` |
-| macOS | the separate `photocraft-cli-<version>-macos-<arch>.zip` release asset (the `.app` holds only the desktop app) |
+| macOS | the separate `limonitepaint-cli-<version>-macos-<arch>.zip` release asset (the `.app` also holds `Contents/MacOS/limonitepaint-cli`) |
 
 ```sh
 # Windows (PowerShell), default install folder
 claude mcp add photocraft -- "$env:LOCALAPPDATA\Programs\Norite\LimonitePaint\limonitepaint-cli.exe" mcp --headless --automation-read-root <dir> --automation-write-root <dir>
 # Linux, or macOS with the CLI unzipped onto PATH
-claude mcp add photocraft -- photocraft-cli mcp --headless --automation-read-root <dir> --automation-write-root <dir>
+claude mcp add photocraft -- limonitepaint-cli mcp --headless --automation-read-root <dir> --automation-write-root <dir>
 ```
 
 ## Security notes

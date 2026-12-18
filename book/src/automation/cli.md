@@ -121,4 +121,4 @@ The Linux `.deb` and `.rpm` packages install `man photocraft-cli` (plus a page p
 cargo run -p photocraft-cli --example man-and-completions -- out/
 ```
 
-`out/` then holds `photocraft-cli.bash`, `_photocraft-cli` (zsh), `photocraft-cli.fish`, `photocraft-cli.elv` (elvish), `_photocraft-cli.ps1` (PowerShell) and the `.1` man pages. For example, copy `photocraft-cli.bash` to `~/.local/share/bash-completion/completions/photocraft-cli`, `photocraft-cli.fish` into `~/.config/fish/completions/`, `_photocraft-cli` into a directory on zsh's `$fpath`, and read a page with `man -l out/photocraft-cli.1`. The desktop app `photocraft` has neither.
+`out/` then holds `limonitepaint-cli.bash`, `_limonitepaint-cli` (zsh), `limonitepaint-cli.fish`, `limonitepaint-cli.elv` (elvish), `_limonitepaint-cli.ps1` (PowerShell) and the `.1` man pages. For example, copy `limonitepaint-cli.bash` to `~/.local/share/bash-completion/completions/limonitepaint-cli`, `limonitepaint-cli.fish` into `~/.config/fish/completions/`, `_limonitepaint-cli` into a directory on zsh's `$fpath`, and read a page with `man -l out/limonitepaint-cli.1`. The desktop app `limonitepaint` has neither.

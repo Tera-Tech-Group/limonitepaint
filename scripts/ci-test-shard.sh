@@ -34,7 +34,7 @@ case "$(uname -s)" in
     ;;
   Linux*)
     # The CLI may be excluded when no droplet consumers are selected.
-    cli="$archive/target/debug/photocraft-cli"
+    cli="$archive/target/debug/limonitepaint-cli"
     if [[ -f "$cli" && -x "$cli" ]]; then
       LIMONITEPAINT_CLI="$(realpath "$cli")"
       export LIMONITEPAINT_CLI

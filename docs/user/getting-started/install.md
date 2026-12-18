@@ -44,11 +44,11 @@ Pick one file from the release. Use `x86_64` for Intel and AMD, or `aarch64` for
 
 The first time you run the AppImage, it adds its icon and menu entry under `~/.local/share`. Set `LIMONITEPAINT_NO_DESKTOP_INTEGRATION=1` to skip that. For RISC-V, take the `riscv64` file: `limonitepaint-<version>-linux-riscv64.tar.gz`, `.deb` or `.rpm`. The RISC-V tarball needs glibc 2.39 or newer.
 
-On a Wayland session, files dropped on the LimonitePaint window do not open yet. Use **File › Open…** instead, or copy the image in your file manager and paste it with Ctrl+V. To drag and drop, start LimonitePaint under XWayland with `WAYLAND_DISPLAY= photocraft`. LimonitePaint shows the right command for your install in a notice until you dismiss it.
+On a Wayland session, files dropped on the LimonitePaint window do not open yet. Use **File › Open…** instead, or copy the image in your file manager and paste it with Ctrl+V. To drag and drop, start LimonitePaint under XWayland with `WAYLAND_DISPLAY= limonitepaint`. LimonitePaint shows the right command for your install in a notice until you dismiss it.
 
 ## FreeBSD and the web
 
-FreeBSD 15.1 or later (x86_64) has a prebuilt tarball, `limonitepaint-<version>-freebsd-x86_64.tar.gz`, laid out like `/usr/local`. The web version comes as `photocraft-web-<version>.zip`, a static site you host on any web server. It runs in a modern browser.
+FreeBSD 15.1 or later (x86_64) has a prebuilt tarball, `limonitepaint-<version>-freebsd-x86_64.tar.gz`, laid out like `/usr/local`. The web version comes as `limonitepaint-web-<version>.zip`, a static site you host on any web server. It runs in a modern browser.
 
 ## Check your download
 

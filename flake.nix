@@ -39,7 +39,7 @@
         _: system: {
           default = {
             type = "app";
-            program = "${self.packages.${system}.default}/bin/photocraft";
+            program = "${self.packages.${system}.default}/bin/limonitepaint";
             meta.description = "Launch LimonitePaint";
           };
         }

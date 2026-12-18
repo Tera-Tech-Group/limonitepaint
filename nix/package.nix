@@ -128,7 +128,7 @@ rustPlatform.buildRustPackage {
       --subst-var-by VERSION ${version} --subst-var-by DATE ${buildDate}
     desktop-file-validate $out/share/applications/${appId}.desktop
     XDG_CACHE_HOME=$TMPDIR/.cache appstreamcli validate --no-net $out/share/metainfo/${appId}.metainfo.xml
-    for bin in photocraft photocraft-cli; do
+    for bin in limonitepaint limonitepaint-cli; do
       wrapProgram "$out/bin/$bin" \
         --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath runtimeLibs}" \
         --prefix PATH : "${lib.makeBinPath runtimeTools}"
@@ -137,8 +137,8 @@ rustPlatform.buildRustPackage {
   + lib.optionalString stdenv.hostPlatform.isDarwin ''
     app=$out/Applications/LimonitePaint.app/Contents
     mkdir -p "$app/MacOS" "$app/Resources"
-    mv $out/bin/photocraft "$app/MacOS/LimonitePaint"
-    ln -s ../Applications/LimonitePaint.app/Contents/MacOS/LimonitePaint $out/bin/photocraft
+    mv $out/bin/limonitepaint "$app/MacOS/LimonitePaint"
+    ln -s ../Applications/LimonitePaint.app/Contents/MacOS/LimonitePaint $out/bin/limonitepaint
     cp assets/app-icon/limonitepaint.icns "$app/Resources/LimonitePaint.icns"
     substitute packaging/macos/Info.plist.in "$app/Info.plist" \
       --subst-var-by VERSION ${version} --subst-var-by SHORT_VERSION ${lib.head (lib.splitString "-" version)} \
@@ -149,8 +149,8 @@ rustPlatform.buildRustPackage {
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
-    $out/bin/photocraft --version
-    $out/bin/photocraft-cli --version
+    $out/bin/limonitepaint --version
+    $out/bin/limonitepaint-cli --version
     test -s $out/share/doc/photocraft/NOTICE
     runHook postInstallCheck
   '';
@@ -163,6 +163,6 @@ rustPlatform.buildRustPackage {
       asl20
     ];
     platforms = systems;
-    mainProgram = "photocraft";
+    mainProgram = "limonitepaint";
   };
 }
