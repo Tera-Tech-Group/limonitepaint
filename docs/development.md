@@ -319,8 +319,8 @@ The Linux AppImage includes the same CLI. Select it with a leading `--cli`:
 ```sh
 ./limonitepaint-<version>-linux-x86_64.AppImage --cli --help
 ./limonitepaint-<version>-linux-x86_64.AppImage --cli mcp
-ln -s limonitepaint-<version>-linux-x86_64.AppImage photocraft-cli
-./photocraft-cli commands --filter blur
+ln -s limonitepaint-<version>-linux-x86_64.AppImage limonitepaint-cli
+./limonitepaint-cli commands --filter blur
 ```
 
 The `--cli` selector is removed; all remaining arguments, stdin, stdout, stderr and the exit status are passed through. CLI launches skip desktop integration. The symlink form uses the AppImage runtime's `ARGV0`; the normal AppImage name launches the GUI.

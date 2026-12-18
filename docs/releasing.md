@@ -139,12 +139,12 @@ are recorded in this procedure.
 | Linux aarch64 | `limonitepaint-<v>-linux-aarch64.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak}` | `ubuntu-22.04-arm` (Flatpak: `ubuntu-24.04-arm`) |
 | Linux riscv64 (glibc 2.39+) | `limonitepaint-<v>-linux-riscv64.tar.gz` | cross-compiled on `ubuntu-24.04` (ports.ubuntu.com riscv64 libs); CLI smoke-tested under QEMU |
 | FreeBSD 15.1+ x86_64 | `limonitepaint-<v>-freebsd-x86_64.tar.gz` | FreeBSD 15.1 VM (shared 15.1-STABLE target) on `ubuntu-latest` |
-| Web | `photocraft-web-<v>.zip` (static site; see [`packaging/web/README.md`](../packaging/web/README.md)) | `ubuntu-latest` |
+| Web | `limonitepaint-web-<v>.zip` (static site; see [`packaging/web/README.md`](../packaging/web/README.md)) | `ubuntu-latest` |
 
 For macOS, `<arch>` is `aarch64` for Apple silicon, `x86_64` for Intel, or `universal` during the transition.
 
-Every binary reports its version, the commit and the build date: `photocraft --version`,
-`photocraft-cli --version`, and *Help › About LimonitePaint*. CI sets `PHOTOCRAFT_BUILD_SHA` and
+Every binary reports its version, the commit and the build date: `limonitepaint --version`,
+`limonitepaint-cli --version`, and *Help › About LimonitePaint*. CI sets `PHOTOCRAFT_BUILD_SHA` and
 `PHOTOCRAFT_BUILD_DATE`, and `crates/engine-core/src/build_info.rs` reads them at compile time. A plain
 `cargo build` doesn't set them and reports `0.2.0 (dev build)`; from a git checkout the desktop and CLI
 build scripts add the commit, `0.2.0 (dev build, 3f2a9c1d0)` (a source tarball stays `(dev build)`).
@@ -184,7 +184,7 @@ only that target and uses its binaries as they are; for `universal` (the default
   droplet scripts can run without installing the separate CLI download. The scripts prefer
   `LIMONITEPAINT_CLI` when set, then the bundled CLI in `/Applications` or `~/Applications`, then
   `photocraft-cli` on `PATH`. Finder drag-and-drop onto droplets still requires an app wrapper.
-  The standalone `photocraft-cli`, single-architecture or universal, is signed with the same
+  The standalone `limonitepaint-cli`, single-architecture or universal, is signed with the same
   Developer ID, the hardened runtime and a secure timestamp (identifier `studio.norite.limonitepaint-cli`), zipped, and the zip
   is sent to `notarytool`. Only `.app`, `.dmg` and `.pkg` can hold a stapled ticket, not a bare
   Mach-O, so Gatekeeper looks the CLI's ticket up online the first time a downloaded
@@ -225,7 +225,7 @@ goes in `CARGO_TARGET_<TRIPLE>_RUSTFLAGS`, so host build scripts aren't affected
   Learning Machines LLC and the same copyright line. The GUI description is
   "LimonitePaint image editor" (`limonitepaint.exe`). The CLI description is
   "LimonitePaint command-line interface", with OriginalFilename `limonitepaint-cli.exe`
-  and InternalName `photocraft-cli`. Version strings are the Cargo package version,
+  and InternalName `limonitepaint-cli`. Version strings are the Cargo package version,
   so a pre-release tag is kept; the numeric file and product versions are
   winresource's `major.minor.patch.0`. A missing resource compiler warns, so an
   optional cross-compile still links. `package.ps1` sets `PHOTOCRAFT_REQUIRE_WINRES=1`.
@@ -293,7 +293,7 @@ Locally on Windows: `dotnet tool install -g wix --version 5.0.2`,
 `packaging/linux/package.sh` stages one FHS tree and makes every format from it. The tree
 holds both binaries, `studio.norite.limonitepaint.desktop`, hicolor icons from 16 px to 512 px
 plus a scalable SVG, AppStream metainfo, a shared-mime-info file for `.pcraft`, `.psb` and
-`.qoi`, and `photocraft-cli`'s man pages and bash, zsh and fish completions. The
+`.qoi`, and `limonitepaint-cli`'s man pages and bash, zsh and fish completions. The
 `man-and-completions` example, built with the binaries, writes those; a cross build runs it
 through `EMULATOR` and leaves them out without one. The zsh completion is in
 `/usr/share/zsh/site-functions`, which Fedora's and openSUSE's zsh read; the `.deb` also links it
@@ -333,9 +333,9 @@ Why these formats:
   ~/.local/share/applications/studio.norite.limonitepaint.desktop` and `find
   ~/.local/share/icons/hicolor -name 'studio.norite.limonitepaint*' -delete`. The script is
   covered by `packaging/linux/apprun-test.sh` in the packaging-lint workflow.
-  A leading `--cli` launches the bundled `usr/bin/photocraft-cli`, without desktop
+  A leading `--cli` launches the bundled `usr/bin/limonitepaint-cli`, without desktop
   integration: `./limonitepaint-<version>-linux-x86_64.AppImage --cli mcp` serves MCP on
-  stdio. A symlink named `photocraft-cli` also selects that binary via the runtime's
+  stdio. A symlink named `limonitepaint-cli` also selects that binary via the runtime's
   `ARGV0`. Arguments and process streams pass through unchanged; the entry point
   uses `exec` so signals and exit status reach the caller directly. CLI routing is
   covered by `packaging/linux/apprun-cli-test.sh` in the same workflow.
@@ -353,7 +353,7 @@ Why these formats:
   runtime. It does no Rust build and needs no network inside `flatpak-builder`, so the bundle
   holds the same binaries as the other formats. A separate `flatpak` job per architecture
   (`ubuntu-24.04` and `ubuntu-24.04-arm`, for flatpak-builder 1.4) downloads the Linux job's
-  artifact, runs the script, installs the bundle and runs `photocraft-cli --version` inside the
+  artifact, runs the script, installs the bundle and runs `limonitepaint-cli --version` inside the
   sandbox as a smoke test. The bundle names Flathub as its runtime repo, so users install
   it with:
 
@@ -391,11 +391,11 @@ Locally (on Linux): install [nfpm](https://nfpm.goreleaser.com/install/), then
 
 #### Packaged automation and offline documentation
 
-Both Flatpak manifests install `photocraft-cli`, alongside the GUI. To start the stdio MCP
+Both Flatpak manifests install `limonitepaint-cli`, alongside the GUI. To start the stdio MCP
 server with a project in the sandbox's allowed Documents directory:
 
 ```sh
-flatpak run --command=photocraft-cli studio.norite.limonitepaint mcp \
+flatpak run --command=limonitepaint-cli studio.norite.limonitepaint mcp \
   --automation-read-root "$HOME/Documents/project" \
   --automation-write-root "$HOME/Documents/project"
 ```
@@ -408,20 +408,20 @@ Linux packages include the original `mcp.md` and `control-protocol.md` for offli
 
 | Format | Documentation directory |
 |---|---|
-| `.deb`, `.rpm` | `/usr/share/doc/photocraft/` |
-| Extracted `.tar.gz` | `share/doc/photocraft/` inside the extracted release directory |
-| Flatpak (source or bundle) | `/app/share/doc/photocraft/` inside the sandbox |
-| Extracted AppImage | `squashfs-root/usr/share/doc/photocraft/` |
+| `.deb`, `.rpm` | `/usr/share/doc/limonitepaint/` |
+| Extracted `.tar.gz` | `share/doc/limonitepaint/` inside the extracted release directory |
+| Flatpak (source or bundle) | `/app/share/doc/limonitepaint/` inside the sandbox |
+| Extracted AppImage | `squashfs-root/usr/share/doc/limonitepaint/` |
 
 For example, read the Flatpak's MCP guide without opening the GUI:
 
 ```sh
-flatpak run --command=cat studio.norite.limonitepaint /app/share/doc/photocraft/mcp.md
+flatpak run --command=cat studio.norite.limonitepaint /app/share/doc/limonitepaint/mcp.md
 ```
 
 To read an AppImage's guides, run `./LimonitePaint.AppImage --appimage-extract` in a directory
 where you want its `squashfs-root` contents, using the downloaded file's actual name. Then
-open either guide in `squashfs-root/usr/share/doc/photocraft/`. Extraction is an explicit user
+open either guide in `squashfs-root/usr/share/doc/limonitepaint/`. Extraction is an explicit user
 action; launching the app does not extract documentation into the home directory. These two
 Markdown files are included as written; links to other repository documents still need a
 checkout or the online documentation.
@@ -438,10 +438,10 @@ FreeBSD 15.1 VM (shared 15.1-STABLE target) (`vmactions/freebsd-vm`, pinned by c
 FreeBSD CI workflow (`.github/workflows/freebsd.yml`) plus `bash`. The script builds both
 binaries with `CARGO_BUILD_JOBS=4` (more runs the 12 GB VM out of memory) and writes
 `limonitepaint-<v>-freebsd-x86_64.tar.gz`. FreeBSD's `uname -m` says `amd64`; the file name uses
-`x86_64` like the other artifacts. The tarball is a `/usr/local`-style tree: `bin/photocraft`,
-`bin/photocraft-cli`, and under `share/` the same desktop entry, MIME type, AppStream metainfo
+`x86_64` like the other artifacts. The tarball is a `/usr/local`-style tree: `bin/limonitepaint`,
+`bin/limonitepaint-cli`, and under `share/` the same desktop entry, MIME type, AppStream metainfo
 and hicolor icons as Linux, plus the licences, `NOTICE` and `ATTRIBUTION.md` in
-`share/doc/photocraft/`, and `photocraft-cli`'s man pages (`man/man1/`) and bash, zsh and fish
+`share/doc/limonitepaint/`, and `limonitepaint-cli`'s man pages (`man/man1/`) and bash, zsh and fish
 completions (`share/bash-completion`, `share/zsh/site-functions`, `share/fish`), written by the
 `man-and-completions` example built with the binaries. Users install it with:
 

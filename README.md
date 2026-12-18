@@ -213,19 +213,19 @@ Every menu item, tool and dialog runs a command from one registry of 500+ comman
 
 ```sh
 # Headless: open, edit, save
-photocraft-cli run wave.psd \
+limonitepaint-cli run wave.psd \
   --cmd filter.sharpen.smartSharpen     --params '{"amount":80}' \
   --cmd layer.newAdjustmentLayer.curves --params '{"points":[[0,0],[64,48],[192,212],[255,255]]}' \
   --out wave-final.png
 
 # Apply one action list to a folder of images
-photocraft-cli batch --actions grade.json --in ./raw --out ./graded
+limonitepaint-cli batch --actions grade.json --in ./raw --out ./graded
 
 # Every subcommand explains itself
-photocraft-cli batch --help
+limonitepaint-cli batch --help
 
 # Let an agent drive it over MCP (headless, or bridged to the running app)
-photocraft-cli mcp
+limonitepaint-cli mcp
 ```
 
 The desktop app also offers an authenticated, loopback-only control channel (`limonitepaint --control`) for inspecting UI state, driving tools with pointer events, and taking offscreen screenshots. See [`docs/control-protocol.md`](docs/control-protocol.md).
@@ -270,15 +270,15 @@ The Flatpak prints through the host's CUPS socket (File › Print talks IPP to i
 
 The AppImage needs no install: the first run registers its launcher icon and menu entry in `~/.local/share` so the dock shows LimonitePaint's icon on Wayland. Set `LIMONITEPAINT_NO_DESKTOP_INTEGRATION=1` to skip that, and see [`docs/releasing.md`](docs/releasing.md) › Linux to undo it.
 
-To use the bundled CLI, run `./limonitepaint-<version>-linux-x86_64.AppImage --cli --help`, or `--cli mcp` to start the MCP server on stdio. CLI launches skip desktop integration. A symlink named `photocraft-cli` also selects the CLI; see [`docs/development.md`](docs/development.md#headless-cli).
+To use the bundled CLI, run `./limonitepaint-<version>-linux-x86_64.AppImage --cli --help`, or `--cli mcp` to start the MCP server on stdio. CLI launches skip desktop integration. A symlink named `limonitepaint-cli` also selects the CLI; see [`docs/development.md`](docs/development.md#headless-cli).
 
-On a Wayland session, files dropped on the window don't open yet: winit 0.30, the windowing library under egui, has no Wayland drag and drop (#386). Use File › Open, or copy the image in your file manager and paste it with Ctrl+V. To drag and drop, start LimonitePaint under XWayland: `WAYLAND_DISPLAY= photocraft`, `WAYLAND_DISPLAY= ./limonitepaint-<version>-linux-x86_64.AppImage`, or `flatpak run --nosocket=wayland --socket=x11 studio.norite.limonitepaint`. On Wayland, LimonitePaint shows the command for your install in a notice until you dismiss it. Preferences › Performance › Linux display server = X11 does the same on every launch, as long as an X server is running (`DISPLAY` is set). The Flatpak has none on a Wayland session, so there the preference can't take effect and LimonitePaint says so; run `flatpak override --user --nosocket=wayland --socket=x11 studio.norite.limonitepaint` once instead (`flatpak override --user --reset studio.norite.limonitepaint` removes it again, together with any other override you set for LimonitePaint). With a fractional display scale (125%, 150%, 175%) an XWayland window is drawn at a lower resolution and enlarged by the compositor, so the interface is blurred there; native Wayland stays sharp (#1072).
+On a Wayland session, files dropped on the window don't open yet: winit 0.30, the windowing library under egui, has no Wayland drag and drop (#386). Use File › Open, or copy the image in your file manager and paste it with Ctrl+V. To drag and drop, start LimonitePaint under XWayland: `WAYLAND_DISPLAY= limonitepaint`, `WAYLAND_DISPLAY= ./limonitepaint-<version>-linux-x86_64.AppImage`, or `flatpak run --nosocket=wayland --socket=x11 studio.norite.limonitepaint`. On Wayland, LimonitePaint shows the command for your install in a notice until you dismiss it. Preferences › Performance › Linux display server = X11 does the same on every launch, as long as an X server is running (`DISPLAY` is set). The Flatpak has none on a Wayland session, so there the preference can't take effect and LimonitePaint says so; run `flatpak override --user --nosocket=wayland --socket=x11 studio.norite.limonitepaint` once instead (`flatpak override --user --reset studio.norite.limonitepaint` removes it again, together with any other override you set for LimonitePaint). With a fractional display scale (125%, 150%, 175%) an XWayland window is drawn at a lower resolution and enlarged by the compositor, so the interface is blurred there; native Wayland stays sharp (#1072).
 
-On macOS, the command-line tool comes as `photocraft-cli-<version>-macos-<arch>.zip`, where `<arch>` is `aarch64` for Apple silicon, `x86_64` for Intel or `universal` for either. The separate `aarch64` and `x86_64` files start with the next release. The binary is signed with the same Developer ID as the app and notarized by Apple. A bare binary can't carry a stapled notarization ticket the way the DMG does, so the first time you run it macOS checks the notarization online. You can confirm it yourself:
+On macOS, the command-line tool comes as `limonitepaint-cli-<version>-macos-<arch>.zip`, where `<arch>` is `aarch64` for Apple silicon, `x86_64` for Intel or `universal` for either. The separate `aarch64` and `x86_64` files start with the next release. The binary is signed with the same Developer ID as the app and notarized by Apple. A bare binary can't carry a stapled notarization ticket the way the DMG does, so the first time you run it macOS checks the notarization online. You can confirm it yourself:
 
 ```sh
-ditto -x -k photocraft-cli-<version>-macos-<arch>.zip .
-spctl --assess --type install -vv photocraft-cli-<version>-macos-<arch>/photocraft-cli
+ditto -x -k limonitepaint-cli-<version>-macos-<arch>.zip .
+spctl --assess --type install -vv limonitepaint-cli-<version>-macos-<arch>/limonitepaint-cli
 # ... accepted, source=Notarized Developer ID
 ```
 
@@ -348,8 +348,8 @@ Choose `aarch64` for Apple silicon or `x86_64` for Intel wherever the filename u
 |---|---|---|
 | App, Apple silicon or Intel | `limonitepaint-<ver>-macos-<arch>.dmg` | Signed and notarized |
 | App, universal (Apple silicon + Intel) | `limonitepaint-<ver>-macos-universal.dmg` | Signed and notarized |
-| Command-line tool, Apple silicon or Intel | `photocraft-cli-<ver>-macos-<arch>.zip` | Signed and notarized |
-| Command-line tool, universal | `photocraft-cli-<ver>-macos-universal.zip` | Signed and notarized |
+| Command-line tool, Apple silicon or Intel | `limonitepaint-cli-<ver>-macos-<arch>.zip` | Signed and notarized |
+| Command-line tool, universal | `limonitepaint-cli-<ver>-macos-universal.zip` | Signed and notarized |
 
 ### Linux
 
@@ -375,7 +375,7 @@ Current prebuilt FreeBSD release packages require FreeBSD 15.1 or later. They ar
 
 | Build | File | Notes |
 |---|---|---|
-| Static site | `photocraft-web-<ver>.zip` | Runs in a modern browser; host it on any static server |
+| Static site | `limonitepaint-web-<ver>.zip` | Runs in a modern browser; host it on any static server |
 
 ## The Norite suite
 
@@ -408,7 +408,7 @@ Forks and modified versions must remove them.
 <sub>Adobe, Photoshop, Illustrator, Premiere Pro, Lightroom, Acrobat, After Effects and InDesign are trademarks or registered trademarks of Adobe Inc. in the United States and/or other countries. LimonitePaint is an independent, open-source project and is not affiliated with, sponsored by or endorsed by Adobe Inc.; these names are used only to describe the workflows it is compatible with.</sub>
 
 <p align="center">
-  <a href="https://norite.studio/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.svg" width="28"></a><br>
+  <a href="https://norite.studio/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/brand/norite-mark-dark.svg"><img alt="Norite" src="docs/brand/norite-mark-light.svg" width="28"></picture></a><br>
   <sub>Made by the <a href="https://norite.studio/">ArtCraft</a> team and community.</sub>
 </p>
 

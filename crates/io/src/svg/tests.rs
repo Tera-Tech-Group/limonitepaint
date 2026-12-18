@@ -451,10 +451,18 @@ fn a_single_path_clip_becomes_the_groups_vector_mask() {
         .collect();
     let off = ours.chunks(4).zip(theirs.chunks(4)).filter(|(a, b)| a.iter().zip(*b).any(|(x, y)| x.abs_diff(*y) > 48)).count();
     assert!(off < 64, "{off} pixels differ");
-    // The report's file: PhotoCraft's own icon opens without the clip-path warning.
-    let icon = import_svg("photocraft.svg", include_bytes!("../../../../assets/app-icon/photocraft.svg")).unwrap();
+    // The shipped icon opens without a clip-path warning. Its rounded tile is a
+    // filled rect plus circles, not a clip, so it is not a vector mask.
+    let icon = import_svg("limonitepaint.svg", include_bytes!("../../../../assets/app-icon/limonitepaint.svg")).unwrap();
     assert!(icon.warnings.iter().all(|w| !w.contains("clip-path")), "{:?}", icon.warnings);
-    assert!(icon.document.layers.iter().any(|l| l.vector_mask.is_some()), "its rounded square is a vector mask");
+    assert!(
+        icon.document.layers.iter().any(|layer| match &layer.content {
+            LayerContent::Shape(_) => true,
+            LayerContent::Group(group) => group.children.iter().any(|child| matches!(child.content, LayerContent::Shape(_))),
+            _ => false,
+        }),
+        "the icon imports as shapes"
+    );
     // Two shapes in the clip: rasterised, and said so.
     let two = br##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
             <defs><clipPath id="c"><rect width="20" height="20"/><rect x="30" width="20" height="20"/></clipPath></defs>

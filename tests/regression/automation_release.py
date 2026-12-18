@@ -54,7 +54,7 @@ def exercise(cli, fixture, work, evidence, verdict):
         result = subprocess.run([cli, "--version"], check=True, capture_output=True, text=True, timeout=10)
         release = result.stdout.strip()
         write_json(evidence / "cli-version.json", {"version": release})
-        require(release.startswith("photocraft-cli ") and len(release.split()) >= 2, "CLI version missing")
+        require(release.startswith("limonitepaint-cli ") and len(release.split()) >= 2, "CLI version missing")
 
     with stdio_session(cli, work, documents, evidence / "mcp.log", "mcp", "--headless") as stream:
         mcp = Mcp(stream)
@@ -139,4 +139,4 @@ def verify_preview(cli, fixture, work, evidence, preview, max_side):
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1]).resolve(strict=True), exercise, executable_name="photocraft-cli"))
+    sys.exit(main(Path(sys.argv[1]).resolve(strict=True), exercise, executable_name="limonitepaint-cli"))

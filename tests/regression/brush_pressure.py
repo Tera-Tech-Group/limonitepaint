@@ -106,4 +106,4 @@ def exercise(cli, fixture, work, evidence, verdict):
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1]).resolve(strict=True), exercise, executable_name="photocraft-cli"))
+    sys.exit(main(Path(sys.argv[1]).resolve(strict=True), exercise, executable_name="limonitepaint-cli"))

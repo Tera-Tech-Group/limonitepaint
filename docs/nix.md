@@ -15,10 +15,10 @@ there is no separate rustup toolchain. The shell targets native development;
 the WebAssembly toolchain and release signing tools are separate.
 
 ```sh
-nix build                     # result/bin/photocraft and photocraft-cli
+nix build                     # result/bin/limonitepaint and limonitepaint-cli
 nix run                       # desktop application
 nix run . -- --version
-./result/bin/photocraft-cli --version
+./result/bin/limonitepaint-cli --version
 nix flake check               # evaluation, package build, CLI unit and install checks
 ```
 
@@ -94,7 +94,7 @@ Run on each Linux architecture being qualified:
 nix flake check
 nix build
 nix run . -- --version
-./result/bin/photocraft-cli --version
+./result/bin/limonitepaint-cli --version
 nix develop --command cargo build -p photocraft -p photocraft-cli --features heif
 nix develop --command cargo xtask layers
 nix run . -- --new-instance
