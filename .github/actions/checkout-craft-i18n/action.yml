@@ -1,0 +1,24 @@
+name: Check out craft-i18n
+description: Check out storytold/craft-i18n at the commit in craft-i18n.rev and export CRAFT_I18N_DIR.
+
+runs:
+  using: composite
+  steps:
+    - id: rev
+      shell: bash
+      run: |
+        set -euo pipefail
+        rev="$(tr -d '[:space:]' < craft-i18n.rev)"
+        test -n "$rev"
+        echo "rev=$rev" >> "$GITHUB_OUTPUT"
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: storytold/craft-i18n
+        ref: ${{ steps.rev.outputs.rev }}
+        path: craft-i18n
+        persist-credentials: false
+    - shell: bash
+      run: |
+        set -euo pipefail
+        echo "CRAFT_I18N_DIR=$GITHUB_WORKSPACE/craft-i18n" >> "$GITHUB_ENV"
+        echo "CRAFT_I18N_REQUIRED=1" >> "$GITHUB_ENV"

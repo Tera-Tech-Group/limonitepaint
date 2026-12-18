@@ -21,10 +21,11 @@ jobs:
   image:
     name: docker web image
     # Pull requests from forks get no secrets, so they cannot pull the base images.
+    # The login step fails closed when DOCKERHUB_USERNAME or DOCKERHUB_TOKEN is unset.
     if: >-
-      github.repository == 'storytold/photocraft' &&
+      github.repository == 'Tera-Tech-Group/limonitepaint' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Harden runner

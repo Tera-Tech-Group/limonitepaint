@@ -1,8 +1,9 @@
 # Releasing LimonitePaint
 
-Every push to the `release` branch runs `.github/workflows/release.yml`. The workflow builds
-signed installers for macOS, Windows, Linux and the web, plus a FreeBSD tarball, then creates
-or updates a **draft** GitHub Release named `LimonitePaint v<version>`. Nobody sees a draft until a
+Every push to the `release` branch runs `.github/workflows/release.yml` in this repository.
+The workflow does not call a shared release workflow. It builds signed installers for macOS,
+Windows (x64 and ARM64), Linux and the web, plus a FreeBSD tarball, then creates or updates a
+**draft** GitHub Release named `LimonitePaint v<version>`. Nobody sees a draft until a
 maintainer publishes it.
 
 User-facing names say **LimonitePaint**. Files, binaries and ids stay lowercase (`limonitepaint-<version>-<platform>-<arch>.<ext>`, `studio.norite.limonitepaint`).
@@ -72,9 +73,22 @@ After the draft is published, the workflow refuses to touch that version again, 
 
 **Test runs:** *Actions → Release → Run workflow* runs the whole pipeline by hand. The optional
 `version` input (such as `0.2.0-rc.1`) overrides `Cargo.toml` for that run only. The jobs apply
-it with `cargo xtask version set` before building, so the binaries report it too. The run still
-needs the `release` environment, which only the `release` branch can use, so pick that branch
-in the dialog.
+it with `cargo xtask version set` before building, so the binaries report it too. `dry-run`
+builds the artifacts and does not publish a release. `unsigned` builds Windows without signing
+secrets. Signed jobs use the `release` environment, which only the `release` branch can use, so
+pick that branch in the dialog.
+
+Signing secrets, all on the `release` environment. The workflow does not invent values for them.
+If a secret is missing, that platform's packages are left unsigned and the job summary warns.
+
+| Platform | Secrets |
+|---|---|
+| Windows, certificate file | `WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD` |
+| Windows, Azure Trusted Signing | `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_CERT_PROFILE` |
+| macOS | `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` |
+| Linux | `LINUX_SIGNING_KEY` (unencrypted OpenPGP private key, armored or base64) |
+
+Windows uses the certificate file when `WINDOWS_CERTIFICATE` is set, and Azure Trusted Signing when it is not and every `AZURE_*` value is set.
 
 ## Release-ref nightly preparation
 
@@ -117,9 +131,10 @@ are recorded in this procedure.
 
 | Platform | Artifacts | Built on |
 |---|---|---|
-| macOS 11+ (Apple silicon, Intel, and universal) | `limonitepaint-<v>-macos-<arch>.dmg`, `photocraft-cli-<v>-macos-<arch>.zip` | `macos-15` |
+| macOS 11+ (Apple silicon, Intel, and universal) | `limonitepaint-<v>-macos-<arch>.dmg`, `limonitepaint-cli-<v>-macos-<arch>.zip` | `macos-15` (Intel: `macos-15-intel`) |
 | Windows 10+ x64 | `limonitepaint-<v>-windows-x64.msi`, `limonitepaint-<v>-windows-x64-portable.zip`, `limonitepaint-<v>-windows-x64-symbols.zip` | `windows-latest` |
-| Windows 10+ x86 (32-bit) | `limonitepaint-<v>-windows-x86.msi`, `limonitepaint-<v>-windows-x86-portable.zip`, `limonitepaint-<v>-windows-x86-symbols.zip` | `windows-latest` |
+| Windows 10+ ARM64 | `limonitepaint-<v>-windows-arm64.msi`, `limonitepaint-<v>-windows-arm64-portable.zip`, `limonitepaint-<v>-windows-arm64-symbols.zip` | `windows-11-arm` |
+| Windows 10+ x86 (32-bit) | `limonitepaint-<v>-windows-x86.msi` and the portable and symbols zips, from `package.ps1 -Arch x86` on a Windows machine | not built by this repository's release workflow |
 | Linux x86_64 | `limonitepaint-<v>-linux-x86_64.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak}` | `ubuntu-22.04` (Flatpak: `ubuntu-24.04`) |
 | Linux aarch64 | `limonitepaint-<v>-linux-aarch64.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak}` | `ubuntu-22.04-arm` (Flatpak: `ubuntu-24.04-arm`) |
 | Linux riscv64 (glibc 2.39+) | `limonitepaint-<v>-linux-riscv64.tar.gz` | cross-compiled on `ubuntu-24.04` (ports.ubuntu.com riscv64 libs); CLI smoke-tested under QEMU |

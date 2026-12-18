@@ -1,0 +1,23 @@
+name: Check out craft-fonts
+description: Check out storytold/craft-fonts at a pinned commit and export CRAFT_FONTS_DIR.
+
+inputs:
+  ref:
+    description: Commit SHA of storytold/craft-fonts
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: storytold/craft-fonts
+        ref: ${{ inputs.ref }}
+        path: craft-fonts
+        persist-credentials: false
+    - shell: bash
+      run: |
+        set -euo pipefail
+        test -f "$GITHUB_WORKSPACE/craft-fonts/fonts/manifest.txt"
+        echo "CRAFT_FONTS_DIR=$GITHUB_WORKSPACE/craft-fonts" >> "$GITHUB_ENV"
+        echo "CRAFT_FONTS_REQUIRED=1" >> "$GITHUB_ENV"
