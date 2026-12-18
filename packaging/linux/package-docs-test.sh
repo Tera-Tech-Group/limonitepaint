@@ -109,13 +109,17 @@ verify_appimagetool_override() { return 1; }
     tools = temp / "tools"
     tools.mkdir()
     cargo = tools / "cargo"
+    # Cargo writes the [[bin]] name. The packages are still photocraft and
+    # photocraft-cli; the release binaries are limonitepaint and limonitepaint-cli.
+    # A missing -p photocraft-cli therefore leaves no CLI for the install command.
     cargo.write_text('''#!/usr/bin/env python3
 from pathlib import Path
 import sys
 args = sys.argv[1:]
+bins = {"photocraft": "limonitepaint", "photocraft-cli": "limonitepaint-cli"}
 for index, arg in enumerate(args[:-1]):
-    if arg == "-p":
-        path = Path("target/release") / args[index + 1]
+    if arg == "-p" and args[index + 1] in bins:
+        path = Path("target/release") / bins[args[index + 1]]
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("#!/usr/bin/env bash\\nprintf 'LimonitePaint packaging fixture\\\\n'\\n")
         path.chmod(0o755)

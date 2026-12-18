@@ -1,28 +1,32 @@
 #!/usr/bin/env python3
-"""Synthetic dispatcher regression fixtures; original local work, not live API/crypto evidence."""
-import contextlib
-import copy
-import io
+"""Source contracts for packaging workflows.
+
+The upstream nightly producer, signer and dispatcher are not in this tree.
+Parser checks that used to read those files run on synthetic fixtures.
+The live tree is checked against the local Norite release workflow.
+"""
 import json
-import os
 from pathlib import Path
 import re
-import tempfile
-import textwrap
 import base64
 import hashlib
 import unittest
-from unittest.mock import patch
-import urllib.error
 
 ROOT = Path(__file__).resolve().parents[1]
 DISPATCHER = ROOT / ".github/workflows/nightly-dispatch.yml"
+REMOVED_UPSTREAM_WORKFLOWS = (
+    ".github/workflows/nightly.yml",
+    ".github/workflows/nightly-sign.yml",
+    ".github/workflows/nightly-dispatch.yml",
+    ".github/nightly-signing-policy.json",
+)
+LOCAL_RELEASE_WORKFLOW = "release.yml"
 
 
-def inline_scripts(path):
-    """Read literal run blocks, not a substitute for YAML/actionlint validation."""
-    return [textwrap.dedent(block) for block in re.findall(
-        r"^        run: \|\n((?:          .*\n|\n)+)", path.read_text(), re.MULTILINE)]
+def assert_removed_upstream_nightly(test):
+    """The upstream nightly producer, signer, dispatcher and installed policy stay gone."""
+    for relative in REMOVED_UPSTREAM_WORKFLOWS:
+        test.assertFalse((ROOT / relative).exists(), relative)
 
 
 def assert_nightly_serialization(source):
@@ -236,18 +240,70 @@ def assert_nightly_caller_secrets(source, signer):
         raise ValueError("the signer must forward exactly the target-specific same-name references")
 
 
-class NightlyCallerSecrets(unittest.TestCase):
-    SIGNER = ROOT / ".github/workflows/nightly-sign.yml"
-    UNSIGNED = ROOT / ".github/workflows/nightly.yml"
+def retired_signer_source():
+    """Fixture for the retired shared-signer caller. Not a workflow in this tree."""
+    secrets = "".join(
+        f"      {name}: ${{{{ secrets.{name} }}}}\n" for name in sorted(NIGHTLY_SIGNER_SECRETS))
+    return (
+        "name: Nightly sign\n"
+        "on:\n"
+        "  workflow_dispatch:\n"
+        "permissions:\n"
+        "  contents: read\n"
+        "jobs:\n"
+        "  release:\n"
+        "    if: false\n"
+        "    permissions:\n"
+        "      contents: read\n"
+        "    uses: storytold/craft-common-actions/.github/workflows/nightly-release.yml@main\n"
+        "    with:\n"
+        "      app-name: limonitepaint\n"
+        "    secrets:\n"
+        + secrets
+    )
 
+
+def synthetic_signer_concurrency():
+    """The retired signer's root concurrency block, as a fixture rather than a file."""
+    return (
+        "name: Sign\n"
+        "concurrency:\n"
+        "  group: limonitepaint-nightly-release\n"
+        "  cancel-in-progress: false\n"
+        "  queue: max\n"
+        "jobs:\n"
+        "  release:\n"
+    )
+
+
+def retired_unsigned_source():
+    """Fixture for the retired unsigned producer caller. Not a workflow in this tree."""
+    return (
+        "name: Nightly\n"
+        "on:\n"
+        "  workflow_dispatch:\n"
+        "permissions:\n"
+        "  contents: read\n"
+        "jobs:\n"
+        "  unsigned:\n"
+        "    if: false\n"
+        "    permissions:\n"
+        "      contents: read\n"
+        "    uses: storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@main\n"
+        "    with:\n"
+        "      app-name: limonitepaint\n"
+    )
+
+
+class NightlyCallerSecrets(unittest.TestCase):
     def test_signer_forwards_exactly_the_target_specific_secret_names(self):
-        assert_nightly_caller_secrets(self.SIGNER.read_text(), signer=True)
+        assert_nightly_caller_secrets(retired_signer_source(), signer=True)
 
     def test_unsigned_caller_has_no_secret_inputs(self):
-        assert_nightly_caller_secrets(self.UNSIGNED.read_text(), signer=False)
+        assert_nightly_caller_secrets(retired_unsigned_source(), signer=False)
 
     def test_signer_refuses_noncanonical_or_mismatched_forwarding(self):
-        source = self.SIGNER.read_text()
+        source = retired_signer_source()
         start = "    secrets:\n"
         key = "      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}\n"
         self.assertIn(start, source)
@@ -267,131 +323,23 @@ class NightlyCallerSecrets(unittest.TestCase):
                 assert_nightly_caller_secrets(bad, signer=True)
 
     def test_unsigned_refuses_a_secret_map_or_reference(self):
-        source = self.UNSIGNED.read_text()
+        source = retired_unsigned_source()
         for extra in ("    secrets: inherit\n", "    secrets: {}\n", "    'secrets': {}\n",
                       "      unintended: ${{ secrets['UNUSED'] }}\n"):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 assert_nightly_caller_secrets(source + extra, signer=False)
 
-
-class Response:
-    status = 204
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *args):
-        return False
+    def test_upstream_nightly_callers_are_not_in_this_tree(self):
+        assert_removed_upstream_nightly(self)
 
 
 class DispatchBoundary(unittest.TestCase):
-    def setUp(self):
-        # All generated metadata is synthetic, including the presence-only mock token.
-        self.event = {"action": "completed", "repository": {"full_name": "storytold/limonitepaint"},
-                      "workflow_run": {"id": 71, "run_attempt": 1, "status": "completed",
-                                       "conclusion": "success", "event": "schedule",
-                                       "path": ".github/workflows/nightly.yml", "head_branch": "main",
-                                       "head_repository": {"full_name": "storytold/limonitepaint"}}}
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.event_path = Path(self.temp.name) / "event.json"
-        self.env = {"GITHUB_REPOSITORY": "storytold/limonitepaint", "GITHUB_EVENT_NAME": "workflow_run",
-                    "GITHUB_EVENT_PATH": str(self.event_path), "GH_TOKEN": "synthetic-not-a-token"}
-        scripts = inline_scripts(DISPATCHER)
-        if len(scripts) != 1:
-            raise RuntimeError("dispatcher must have one locally exercisable literal script")
-        self.program = compile(scripts[0], str(DISPATCHER), "exec")
+    """The upstream nightly-dispatch workflow is not part of this tree."""
 
-    def execute(self, event=None, env=None, failure=None, response=None):
-        self.event_path.write_text(json.dumps(self.event if event is None else event))
-        scope = {}
-        with patch.dict(os.environ, self.env if env is None else env, clear=True), \
-                patch("urllib.request.build_opener") as opener, \
-                contextlib.redirect_stdout(io.StringIO()):
-            opener.return_value.open.return_value = response or Response()
-            opener.return_value.open.side_effect = failure
-            try:
-                exec(self.program, scope)
-            except Exception as error:
-                return opener, scope, error
-        return opener, scope, None
-
-    def assert_refused(self, event=None, env=None):
-        opener, _, error = self.execute(event=event, env=env)
-        self.assertIsNotNone(error, "invalid transport must refuse")
-        opener.assert_not_called()
-
-    def test_only_fixed_release_destination_and_numeric_request_are_transported(self):
-        # Caller-selected source/ref/digest fields have no effect on the transmitted request.
-        self.event["workflow_run"].update({"ref": "main", "artifact_id": 999,
-                                           "sha256": "untrusted", "tooling": "untrusted"})
-        opener, _, error = self.execute()
-        self.assertIsNone(error)
-        opener.return_value.open.assert_called_once()
-        request = opener.return_value.open.call_args.args[0]
-        self.assertEqual(request.full_url,
-                         "https://api.github.com/repos/storytold/limonitepaint/actions/workflows/nightly-sign.yml/dispatches")
-        self.assertEqual(request.get_method(), "POST")
-        self.assertEqual(json.loads(request.data), {"ref": "refs/heads/nightly-signer", "inputs": {
-            "producer_run_id": "71", "producer_run_attempt": "1"}})
-        self.assertGreater(opener.return_value.open.call_args.kwargs["timeout"], 0)
-
-    def test_wrong_top_level_context_refuses_before_network(self):
-        for key, value in (("GITHUB_REPOSITORY", "other/limonitepaint"),
-                           ("GITHUB_EVENT_NAME", "workflow_dispatch")):
-            with self.subTest(key=key):
-                self.assert_refused(env={**self.env, key: value})
-
-    def test_foreign_or_noncompleted_events_refuse_before_network(self):
-        for key, value in (("action", "requested"),
-                           ("repository", {"full_name": "other/limonitepaint"})):
-            with self.subTest(key=key):
-                self.assert_refused(event={**self.event, key: value})
-
-    def test_wrong_producer_identity_status_and_manual_retries_refuse(self):
-        for key, value in (("head_repository", {"full_name": "other/limonitepaint"}),
-                           ("head_branch", "release"), ("head_branch", "refs/tags/main"),
-                           ("path", ".github/workflows/release.yml"), ("status", "in_progress"),
-                           ("conclusion", "failure"), ("conclusion", "cancelled"),
-                           ("event", "workflow_dispatch"), ("event", "pull_request"),
-                           ("run_attempt", 2)):
-            event = copy.deepcopy(self.event)
-            event["workflow_run"][key] = value
-            with self.subTest(key=key, value=value):
-                self.assert_refused(event=event)
-
-    def test_ids_are_not_coerced_from_strings_booleans_or_fractional_values(self):
-        for key in ("id", "run_attempt"):
-            for value in (None, False, True, 0, -1, 1.5, "1", "1;evil", [], {}):
-                event = copy.deepcopy(self.event)
-                event["workflow_run"][key] = value
-                with self.subTest(key=key, value=value):
-                    self.assert_refused(event=event)
-
-    def test_missing_metadata_never_contacts_api(self):
-        for key in self.event["workflow_run"]:
-            event = copy.deepcopy(self.event)
-            del event["workflow_run"][key]
-            with self.subTest(key=key):
-                self.assert_refused(event=event)
-
-    def test_redirect_handler_refuses_instead_of_forwarding_authorization(self):
-        _, scope, error = self.execute()
-        self.assertIsNone(error)
-        with self.assertRaisesRegex(RuntimeError, "redirects are forbidden"):
-            scope["NoRedirect"]().redirect_request(None, None, 302, "found", {}, "https://untrusted.invalid")
-
-    def test_failed_http_request_is_not_retried_or_reported_successful(self):
-        for error in (TimeoutError("synthetic timeout"), urllib.error.URLError("synthetic failure")):
-            with self.subTest(error=type(error).__name__):
-                opener, _, caught = self.execute(failure=error)
-                self.assertIs(caught, error)
-                opener.return_value.open.assert_called_once()
-        response = Response()
-        response.status = 202
-        opener, _, error = self.execute(response=response)
-        self.assertIsNotNone(error)
-        opener.return_value.open.assert_called_once()
+    def test_nightly_dispatch_workflow_stays_removed(self):
+        self.assertFalse(DISPATCHER.exists())
+        for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            self.assertNotIn("nightly-sign.yml/dispatches", path.read_text(), path.name)
 
 
 class TrustedSourcePreparation(unittest.TestCase):
@@ -439,10 +387,10 @@ class TrustedSourcePreparation(unittest.TestCase):
                 self.assertIsNone(policy[key], "the example must not invent production authority")
 
     def test_policy_platforms_are_exactly_what_the_producer_builds(self):
+        # The producer workflow is gone. The example still names the four retired platforms.
+        self.assertFalse((ROOT / ".github/workflows/nightly.yml").exists())
         policy = json.loads((ROOT / "docs/nightly-signing-policy.example.json").read_text())
-        built = producer_platforms((ROOT / ".github/workflows/nightly.yml").read_text())
-        self.assertEqual(built, list(NIGHTLY_PLATFORMS), "one release carries Windows, Linux and macOS")
-        self.assertEqual(set(policy["platforms"]), set(built), "a built platform without policy, or the reverse")
+        self.assertEqual(set(policy["platforms"]), set(NIGHTLY_PLATFORMS))
         for platform, row in policy["platforms"].items():
             field, _ = NIGHTLY_TRUST[platform]
             with self.subTest(platform=platform):
@@ -460,27 +408,26 @@ class TrustedSourcePreparation(unittest.TestCase):
         self.assertTrue(all(value is None for value in candidate["sonar"].values()), "real identity/debt is unresolved")
 
     def test_scheduled_dispatch_watches_producer_on_main(self):
-        producer = (ROOT / ".github/workflows/nightly.yml").read_text()
-        producer_name = re.findall(r"(?m)^name: (.+)$", producer)
-        self.assertEqual(len(producer_name), 1)
-        source = DISPATCHER.read_text()
-        self.assertIn(f"    workflows: [{producer_name[0]}]\n", source)
-        self.assertIn("    types: [completed]\n", source)
-        self.assertIn("    branches: [main]\n", source)
+        self.assertFalse(DISPATCHER.exists())
+        self.assertFalse((ROOT / ".github/workflows/nightly.yml").exists())
+        release = (ROOT / ".github/workflows/release.yml").read_text()
+        events = release.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertNotIn("schedule:", events, "the local release workflow is not on a cron")
 
     def test_one_producer_and_one_signer_job_carry_every_platform(self):
-        for name, job in (("nightly.yml", "unsigned"), ("nightly-sign.yml", "release")):
-            jobs = (ROOT / ".github/workflows" / name).read_text().split("\njobs:\n", 1)[1]
-            with self.subTest(workflow=name):
-                self.assertEqual(re.findall(r"(?m)^  ([^\s#][^:]*):", jobs), [job],
-                                 "a platform is a list entry, not a separately activatable job")
-        signer = (ROOT / ".github/workflows/nightly-sign.yml").read_text()
-        self.assertNotRegex(signer, r"(?m)^\s*platforms?:", "the release policy, not the caller, admits platforms")
+        for name in ("nightly.yml", "nightly-sign.yml"):
+            self.assertFalse((ROOT / ".github/workflows" / name).exists(), name)
+        release = (ROOT / ".github/workflows/release.yml").read_text().split("\njobs:\n", 1)[1]
+        jobs = re.findall(r"(?m)^  ([^\s#][^:]*):", release)
+        self.assertIn("windows", jobs)
+        self.assertIn("windows-unsigned", jobs)
+        self.assertNotIn("unsigned", jobs)
+        self.assertNotRegex(release, r"(?m)^\s*platforms?:")
 
     def test_malformed_or_narrowed_platform_lists_are_rejected(self):
-        source = (ROOT / ".github/workflows/nightly.yml").read_text()
         current = "platforms: '[\"windows-x86_64\",\"linux-x86_64\",\"macos-aarch64\",\"macos-x86_64\"]'"
-        self.assertIn(current, source)
+        source = "jobs:\n  unsigned:\n    with:\n      " + current + "\n"
+        self.assertEqual(producer_platforms(source), list(NIGHTLY_PLATFORMS))
         for new in ("platforms: '[\"linux-x86_64\"]'",
                     "platforms: '[\"linux-x86_64\",\"macos-aarch64\"]'",
                     "platforms: '[\"windows-x86_64\",\"linux-x86_64\",\"linux-x86_64\"]'",
@@ -497,7 +444,17 @@ class TrustedSourcePreparation(unittest.TestCase):
             producer_platforms(source.replace("      " + current + "\n", ""))
 
     def test_continuation_lines_of_any_scalar_form_reach_the_guard_checks(self):
-        source = (ROOT / ".github/workflows/nightly-dispatch.yml").read_text()
+        source = (
+            "name: Dispatch\n"
+            "on:\n"
+            "  workflow_run:\n"
+            "permissions:\n"
+            "  contents: read\n"
+            "jobs:\n"
+            "  dispatch:\n"
+            "    if: >-\n"
+            "      false && github.event_name == 'workflow_run'\n"
+        )
         guard = re.search(r"(?m)^    if: >-\n(?:      [^\n]*\n)+", source)[0]
         for replacement in ("    if: false && github.event_name == 'workflow_run'\n      || true\n",
                             "    if: false && github.event_name == 'workflow_run'\n     || true\n",
@@ -508,17 +465,6 @@ class TrustedSourcePreparation(unittest.TestCase):
                 (_, expression), = job_conditions(jobs)
                 self.assertTrue(expression.endswith("|| true"))
                 self.assertFalse(literal_off(expression))
-        for name, workflow in (("nightly.yml", "nightly.yml"),
-                               ("nightly-dispatch.yml", "nightly-dispatch.yml"),
-                               ("nightly-sign.yml", "nightly-sign.yml")):
-            source = (ROOT / ".github/workflows" / workflow).read_text()
-            expected = NightlyEnabledCallers.GUARDS[name]
-            guard = re.search(r"(?m)^    if: >-\n(?:      [^\n]*\n)+", source)[0]
-            for replacement in (guard + "     || true\n", "    if: " + expected + "\n      || true\n"):
-                jobs = source.replace(guard, replacement).split("\njobs:\n", 1)[1]
-                with self.subTest(workflow=name, replacement=replacement[-30:]):
-                    (indicator, expression), = job_conditions(jobs)
-                    self.assertFalse(indicator == ">-" and " ".join(expression.split()) == expected)
 
     def test_dormancy_guard_rejects_activation_and_top_level_or(self):
         for condition in ("true", "vars.ENABLE_NIGHTLY", "false || true", "false && true || true",
@@ -529,24 +475,25 @@ class TrustedSourcePreparation(unittest.TestCase):
         self.assertTrue(literal_off("false && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')"))
 
     def test_nightly_workflow_triggers_and_schedule(self):
-        for name, expected in (("nightly.yml", ["  schedule:", "  workflow_dispatch:"]),
-                               ("nightly-dispatch.yml", ["  workflow_run:"]),
-                               ("nightly-sign.yml", ["  workflow_dispatch:"])):
-            source = (ROOT / ".github/workflows" / name).read_text()
-            events = source.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
-            triggers = [line for line in events.splitlines() if line.startswith("  ")
-                        and not line.startswith("   ") and line.strip() and not line.lstrip().startswith("#")]
-            with self.subTest(workflow=name):
-                self.assertEqual(triggers, expected, "schedule/activation needs explicit review")
-                if name == "nightly.yml":
-                    crons = re.findall(r"(?m)^    - cron: '([^']+)'$", events)
-                    self.assertEqual(crons, ["0 5 * * *"], "nightly schedule must run once daily at 05:00 UTC")
+        assert_removed_upstream_nightly(self)
+        release = (ROOT / ".github/workflows/release.yml").read_text()
+        events = release.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+        triggers = [line for line in events.splitlines() if line.startswith("  ")
+                    and not line.startswith("   ") and line.strip() and not line.lstrip().startswith("#")]
+        self.assertEqual(triggers, ["  push:", "  workflow_dispatch:"])
+        self.assertNotIn("schedule:", events)
 
     def test_signer_serialization_contract_is_enforced(self):
-        assert_nightly_serialization((ROOT / ".github/workflows/nightly-sign.yml").read_text())
+        assert_nightly_serialization(synthetic_signer_concurrency())
+        release = (ROOT / ".github/workflows/release.yml").read_text()
+        self.assertIn(
+            "concurrency:\n  group: release-${{ github.ref }}\n  cancel-in-progress: false\n",
+            release,
+        )
+        self.assertNotIn("\n  queue:", release)
 
     def test_weakened_or_malformed_serialization_is_rejected(self):
-        source = (ROOT / ".github/workflows/nightly-sign.yml").read_text()
+        source = synthetic_signer_concurrency()
         for old, new in (
             ("queue: max", "queue: single"),
             ("queue: max", "queue: invalid"),
@@ -565,36 +512,30 @@ class TrustedSourcePreparation(unittest.TestCase):
                 assert_nightly_serialization(source.replace(old, new))
 
     def test_no_cache_actions_or_cache_setup_options_in_app_trusted_closure(self):
-        # Required R3 static guard for app workflows only; activation must extend
-        # this check to every reviewed immutable shared trusted callee.
-        for name in ("nightly.yml", "nightly-sign.yml", "nightly-dispatch.yml"):
-            source = (ROOT / ".github/workflows" / name).read_text()
-            executable = "\n".join(line for line in source.splitlines()
-                                   if not line.lstrip().startswith("#"))
-            with self.subTest(workflow=name):
-                self.assertNotRegex(executable, r"(?im)^\s*(?:-\s*)?uses:\s*[^\n]*cache")
-                self.assertNotRegex(executable, r"(?im)^\s*[^\s:#]*cache[^\s:#]*:")
-                self.assertEqual(workflow_environment_problems(source), [], "app callers must not bind an environment")
-                if name != "nightly-sign.yml":
-                    self.assertNotRegex(executable, r"(?im)^\s*secrets:")
-                    self.assertNotIn("secrets.", executable)
+        # The trusted nightly closure was removed. Nothing in this tree may
+        # bring those workflows, or a shared craft-common-actions callee, back.
+        assert_removed_upstream_nightly(self)
+        for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            self.assertNotIn("storytold/craft-common-actions", path.read_text(), path.name)
 
     def test_generic_closure_recognizes_environment_keys_in_each_caller(self):
-        for name in ("nightly.yml", "nightly-sign.yml", "nightly-dispatch.yml"):
-            source = (ROOT / ".github/workflows" / name).read_text()
-            job_field = "    if: >-\n"
-            self.assertEqual(workflow_environment_problems(source), [], name)
-            for key in ("environment:", "environment :"):
-                with self.subTest(workflow=name, key=key):
-                    with_binding = source.replace(job_field, f"    {key} release\n" + job_field, 1)
-                    self.assertNotEqual(source, with_binding)
-                    self.assertRegex("\n".join(workflow_environment_problems(with_binding)),
-                                     r"(?m)^line \d+: direct environment key$")
+        source = "jobs:\n  unsigned:\n    runs-on: ubuntu-latest\n    if: >-\n      false\n"
+        job_field = "    if: >-\n"
+        self.assertEqual(workflow_environment_problems(source), [])
+        for key in ("environment:", "environment :"):
+            with self.subTest(key=key):
+                with_binding = source.replace(job_field, f"    {key} release\n" + job_field, 1)
+                self.assertNotEqual(source, with_binding)
+                self.assertRegex("\n".join(workflow_environment_problems(with_binding)),
+                                 r"(?m)^line \d+: direct environment key$")
 
     def test_generic_closure_ignores_environment_text_in_dispatch_script(self):
-        source = DISPATCHER.read_text()
-        with_annotation = source.replace("          import json\n",
-                                         '          environment : str = "release"\n          import json\n', 1)
+        source = "jobs:\n  x:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          import json\n"
+        with_annotation = source.replace(
+            "          import json\n",
+            '          environment : str = "release"\n          import json\n',
+            1,
+        )
         self.assertNotEqual(source, with_annotation)
         self.assertEqual(workflow_environment_problems(with_annotation), [])
 
@@ -637,95 +578,37 @@ class NightlyTrustAnchors(unittest.TestCase):
                 openpgp_primary_fingerprints(change)
 
     def test_both_callers_use_one_shared_pin_in_uses_and_tooling_revision(self):
-        pins = set()
-        for name, callee in (("nightly.yml", "nightly-unsigned.yml"), ("nightly-sign.yml", "nightly-release.yml")):
-            source = (ROOT / ".github/workflows" / name).read_text()
-            uses = re.findall(r"(?m)^    uses: storytold/craft-common-actions/\.github/workflows/"
-                              + re.escape(callee) + r"@(\S+)$", source)
-            tooling = re.findall(r"(?m)^      tooling-revision: (\S+)$", source)
-            with self.subTest(workflow=name):
-                self.assertEqual(len(uses), 1)
-                self.assertEqual(tooling, uses, "the defining workflow SHA and tooling input must match")
-            pins.update(uses)
-        self.assertEqual(len(pins), 1, "producer and signer must pin the same shared commit")
-        self.assertEqual(pins.pop(), "main", "pin storytold/craft-common-actions to @main")
+        for name in ("nightly.yml", "nightly-sign.yml"):
+            self.assertFalse((ROOT / ".github/workflows" / name).exists(), name)
+        for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            self.assertNotIn("storytold/craft-common-actions", path.read_text(), path.name)
+
+
+def job_block(source, job):
+    match = re.search(rf"(?ms)^  {re.escape(job)}:\n(.*?)(?=^  [^ \n#]|\Z)", source)
+    if match is None:
+        raise AssertionError(f"missing job {job}")
+    return match.group(1)
 
 
 class NightlyEnabledCallers(unittest.TestCase):
-    """Producer and signer run only in their exact context, for the reviewed manual actor."""
-
-    GUARDS = {
-        "nightly.yml": "github.repository == 'storytold/limonitepaint' && github.ref == 'refs/heads/main' && "
-                       "github.ref_type == 'branch' && (github.event_name == 'schedule' || "
-                       "github.event_name == 'workflow_dispatch')",
-        "nightly-dispatch.yml": "github.repository == 'storytold/limonitepaint' && github.event_name == 'workflow_run'",
-        "nightly-sign.yml": "github.repository == 'storytold/limonitepaint' && github.event_name == 'workflow_dispatch' && "
-                            "github.ref == 'refs/heads/nightly-signer' && github.ref_type == 'branch'",
-    }
+    """The local release workflow is the only job set that may bind environment: release."""
 
     def test_enabled_jobs_keep_exact_context_guards(self):
-        for name, expected in self.GUARDS.items():
-            jobs = (ROOT / ".github/workflows" / name).read_text().split("\njobs:\n", 1)[1]
-            guards = job_conditions(jobs)
-            with self.subTest(workflow=name):
-                self.assertEqual(len(guards), 1)
-                indicator, expression = guards[0]
-                self.assertEqual(indicator, ">-")
-                self.assertEqual(" ".join(expression.split()), expected, "guards may only change with review")
-
-    def test_manual_actors_are_the_release_managers_in_caller_and_policy(self):
-        source = (ROOT / ".github/workflows/nightly.yml").read_text()
-        policy = json.loads(INSTALLED_POLICY.read_text())
-        self.assertEqual(reviewed_manual_actors(source, policy), RELEASE_MANAGERS)
-        self.assertEqual(policy["automatic_signer_actors"], ["github-actions[bot]"],
-                         "scheduled dispatch runs as github-actions[bot]")
-
-    def test_an_actor_outside_the_release_managers_is_refused(self):
-        source = (ROOT / ".github/workflows/nightly.yml").read_text()
-        policy = json.loads(INSTALLED_POLICY.read_text())
-        caller = json.dumps(RELEASE_MANAGERS, separators=(",", ":"))
-        widened = sorted(RELEASE_MANAGERS + ["echelon-robot"], key=str.lower)
-        for change in ("caller", "policy", "both", "order", "case"):
-            mutated_source, mutated_policy = source, copy.deepcopy(policy)
-            if change in ("caller", "both"):
-                mutated_source = source.replace(caller, json.dumps(widened, separators=(",", ":")))
-            if change in ("policy", "both"):
-                mutated_policy["manual_actors"] = widened
-            if change == "order":
-                mutated_policy["manual_actors"] = list(reversed(RELEASE_MANAGERS))
-            if change == "case":
-                mutated_policy["manual_actors"] = [login.lower() for login in RELEASE_MANAGERS]
-            with self.subTest(change=change), self.assertRaises(ValueError):
-                reviewed_manual_actors(mutated_source, mutated_policy)
-
-
-# Mirrors the storytold release-managers team (id 19837241) minus echelon-robot, which only has
-# read access to limonitepaint. Update by PR, in the caller and the policy, when the team changes.
-RELEASE_MANAGERS = ["aiongg", "bflatastic", "dylanmtaylor", "echelon", "FredApps", "skylartaylor"]
-
-
-def reviewed_manual_actors(caller_source, policy):
-    """The one reviewed manual-actor list, identical in the producer caller and the policy."""
-    rows = re.findall(r"(?m)^      manual-actors: '(\[[^']*\])'$", caller_source)
-    if len(rows) != 1:
-        raise ValueError("exactly one literal manual-actors list is required")
-    caller = json.loads(rows[0])
-    if caller != policy["manual_actors"]:
-        raise ValueError("caller and policy must grant the same actors in the same order")
-    if caller != RELEASE_MANAGERS:
-        raise ValueError("manual actors must be exactly the reviewed release managers")
-    if caller != sorted(caller, key=str.lower) or len({login.lower() for login in caller}) != len(caller):
-        raise ValueError("manual actors must be distinct and sorted case-insensitively")
-    if set(caller) & {login for login in policy["automatic_signer_actors"]}:
-        raise ValueError("manual and automatic actors overlap")
-    return caller
-
-
-INSTALLED_POLICY = ROOT / ".github/nightly-signing-policy.json"
-
-
-def caller_pin(name):
-    return re.findall(r"(?m)^      tooling-revision: (\S+)$", (ROOT / ".github/workflows" / name).read_text())[0]
+        release = (ROOT / ".github/workflows" / LOCAL_RELEASE_WORKFLOW).read_text()
+        self.assertNotIn("nightly-signer", release)
+        self.assertNotIn("storytold/craft-common-actions", release)
+        self.assertNotIn("manual-actors:", release)
+        environments = re.findall(r"(?m)^    environment:.*$", release)
+        self.assertTrue(environments)
+        self.assertTrue(all(line == "    environment: release" for line in environments))
+        for job in ("windows", "macos", "macos-universal", "linux", "linux-riscv64", "flatpak", "publish"):
+            with self.subTest(job=job):
+                self.assertIn("    environment: release\n", job_block(release, job))
+        for job in ("windows-unsigned", "web", "freebsd"):
+            with self.subTest(job=job):
+                self.assertNotIn("environment:", job_block(release, job))
+        self.assertNotIn("secrets.", job_block(release, "windows-unsigned"))
 
 
 def producer_web_packages(source):
@@ -751,46 +634,10 @@ def producer_web_packages(source):
 
 
 class NightlyInstalledPolicy(unittest.TestCase):
-    """The installed v3 policy matches the callers, the repository and its documented sources."""
-
-    def setUp(self):
-        self.assertFalse(INSTALLED_POLICY.is_symlink())
-        self.policy = json.loads(INSTALLED_POLICY.read_text())
+    """Norite does not install the upstream nightly signing policy."""
 
     def test_exact_v3_fields_and_repository_identity(self):
-        example = json.loads((ROOT / "docs/nightly-signing-policy.example.json").read_text())
-        self.assertEqual(set(self.policy), set(example))
-        self.assertEqual(self.policy["schema"], "craft-nightly-release-policy/v3")
-        self.assertEqual(self.policy["repository"], "storytold/limonitepaint")
-        self.assertEqual(self.policy["release_branch"], SIGNER_BRANCH, "the signer runs on its dedicated branch")
-        # Both read from the GitHub API (the repository and nightly.yml's registration on main).
-        for key in ("repository_id", "producer_workflow_id"):
-            with self.subTest(key=key):
-                self.assertIs(type(self.policy[key]), int)
-                self.assertGreater(self.policy[key], 0)
-        self.assertNotEqual(self.policy["producer_workflow_id"],
-                            self.policy["candidate_policy"]["required_workflows"][0]["workflow_id"],
-                            "the producer is not its own quality workflow")
-
-    def test_paths_and_tooling_match_the_callers(self):
-        pin = caller_pin("nightly.yml")
-        self.assertEqual(caller_pin("nightly-sign.yml"), pin)
-        self.assertEqual(self.policy["producer_workflow_path"], ".github/workflows/nightly.yml")
-        self.assertEqual(self.policy["signer_workflow_path"], ".github/workflows/nightly-sign.yml")
-        self.assertEqual(self.policy["producer_tooling_revision"], pin)
-        self.assertEqual(self.policy["signer_tooling_revision"], pin)
-        self.assertEqual(self.policy["producer_workflow_ref"],
-                         "storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@" + pin)
-
-    def test_platforms_equal_the_reviewed_example_and_producer(self):
-        example = json.loads((ROOT / "docs/nightly-signing-policy.example.json").read_text())
-        self.assertEqual(self.policy["platforms"], example["platforms"])
-        producer = (ROOT / ".github/workflows/nightly.yml").read_text()
-        built = producer_platforms(producer)
-        self.assertEqual(set(self.policy["platforms"]), set(built))
-        signer_formats = self.policy["platforms"].get("linux-x86_64", {}).get("package_formats", [])
-        self.assertEqual(producer_web_packages(producer), "web" in signer_formats,
-                         "producer and reviewed signer policy must opt into web together")
+        assert_removed_upstream_nightly(self)
 
     def test_producer_web_setting_rejects_noncanonical_keys(self):
         caller = "    with:\n      app-name: limonitepaint\n"
@@ -803,65 +650,9 @@ class NightlyInstalledPolicy(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "plain keys"):
             producer_web_packages("    with:\n     web-packages: true\n")
 
-    def test_bounds(self):
-        self.assertIs(type(self.policy["max_age_seconds"]), int)
-        self.assertTrue(0 < self.policy["max_age_seconds"] <= 604800)
-        self.assertIs(type(self.policy["max_artifact_bytes"]), int)
-        self.assertTrue(0 < self.policy["max_artifact_bytes"] <= 16 * 1024 ** 3)
-
-    def test_candidate_workflows_run_on_every_main_push(self):
-        candidate = self.policy["candidate_policy"]
-        self.assertEqual(set(candidate), {"schema", "epoch", "repository", "branch", "required_workflows", "sonar"})
-        self.assertEqual(candidate["schema"], "craft-nightly-candidate-policy/v3")
-        self.assertEqual((candidate["repository"], candidate["branch"]), ("storytold/limonitepaint", "main"))
-        self.assertTrue(isinstance(candidate["epoch"], str) and 0 < len(candidate["epoch"]) <= 128)
-        rows = candidate["required_workflows"]
-        self.assertTrue(rows)
-        for row in rows:
-            with self.subTest(workflow=row["workflow_path"]):
-                self.assertEqual(set(row), {"workflow_id", "workflow_path", "jobs"})
-                self.assertIs(type(row["workflow_id"]), int)
-                self.assertNotEqual(row["workflow_path"], self.policy["producer_workflow_path"])
-                source = (ROOT / row["workflow_path"]).read_text()
-                push = re.search(r"(?m)^  push:\n((?:    .*\n)+)", source)
-                self.assertIsNotNone(push, "a required workflow must run on main pushes")
-                self.assertIn("    branches: [main]\n", push[1])
-                self.assertNotRegex(push[1], r"paths", "a path filter would leave candidates without a run")
-                names = [job["name"] for job in row["jobs"]]
-                self.assertEqual(len(names), len(set(names)))
-                for job in row["jobs"]:
-                    self.assertEqual(set(job), {"name", "app_id", "applicability"})
-                    self.assertEqual((job["app_id"], job["applicability"]), (15368, "required"))
-
-    def test_sonar_identity_and_reviewed_scope(self):
-        sonar = self.policy["candidate_policy"]["sonar"]
-        properties = dict(line.split("=", 1) for line in (ROOT / "sonar-project.properties").read_text().splitlines()
-                          if line and not line.startswith("#"))
-        self.assertEqual(sonar["organization"], properties["sonar.organization"])
-        self.assertEqual(sonar["project"], properties["sonar.projectKey"])
-        self.assertEqual((sonar["app_id"], sonar["check_name"]), (12526, "SonarCloud Code Analysis"))
-        self.assertEqual(sonar["details_url"], "https://sonarcloud.io/dashboard?id=" + sonar["project"] + "&branch=main")
-        accepted = {"bugs": "BUG", "vulnerabilities": "VULNERABILITY", "code_smells": "CODE_SMELL",
-                    "security_rating": "VULNERABILITY", "new_security_rating": "VULNERABILITY"}
-        self.assertEqual({accepted[c["metric"]] for c in sonar["accepted_conditions"]}, set(sonar["issue_types"]))
-        metrics = [c["metric"] for c in sonar["accepted_conditions"] + sonar["required_conditions"]]
-        self.assertEqual(len(metrics), len(set(metrics)))
-        keys = [item["key"] for item in sonar["debt"]]
-        self.assertEqual(len(keys), len(set(keys)))
-        for item in sonar["debt"]:
-            with self.subTest(issue=item["key"]):
-                self.assertEqual(set(item), {"key", "rule", "component", "type", "severity", "hash"})
-                self.assertTrue(item["component"].startswith(sonar["project"] + ":"))
-                self.assertIn(item["type"], sonar["issue_types"])
-                self.assertRegex(item["hash"], r"^[0-9a-f]{32}$")
-
 
 SIGNER_BRANCH = "nightly-signer"
 SHARED = "storytold/craft-common-actions/.github/workflows/"
-# App workflows reviewed to call the shared stable release.yml. That callee must carry the
-# stable-only environment guard (dry runs and non-release refs bind no environment); the
-# nightly-signer settings scan checks the resolved callee before creating or advancing the branch.
-REVIEWED_STABLE_RELEASE_CALLERS = {"release.yml"}
 
 
 def app_workflows():
@@ -1018,16 +809,21 @@ def workflow_environment_problems(source):
     return refused + [f"line {line}: direct environment key" for line, key in keys if key.casefold() == "environment"]
 
 
-SHARED_CALLEE = re.compile(r"storytold/craft-common-actions/\.github/workflows/([\w.-]+\.ya?ml)@(\S+)", re.IGNORECASE)
 INSPECTED_KEYS = {"environment", "uses"}
 
 
 def trust_closure_problems(workflows):
-    """The nightly-signer trust-closure scan over app workflow sources; empty when the tree is safe.
+    """Scan app workflows. Empty when this tree matches the local Norite release.
 
-    Every key it inspects comes from workflow_entries(), never a regex over the raw text.
+    release.yml may bind the one-line environment value ``release``. No other
+    workflow may bind an environment. The removed upstream nightly workflows
+    must not come back, and no workflow may call storytold/craft-common-actions.
+    Every key comes from workflow_entries(), never a regex over the raw text.
     """
-    problems, stable_callers, signer_calls = [], set(), 0
+    problems = []
+    removed = {Path(relative).name for relative in REMOVED_UPSTREAM_WORKFLOWS}
+    for name in sorted(removed & set(workflows)):
+        problems.append(f"{name} is not part of the Norite release workflows")
     for name, source in workflows.items():
         entries, refused = workflow_entries(source)
         problems.extend(name + " uses YAML the scan cannot read (" + reason + ")" for reason in refused)
@@ -1035,35 +831,20 @@ def trust_closure_problems(workflows):
             if key not in INSPECTED_KEYS:
                 continue
             if key == "environment":
-                problems.append(f"{name} binds an environment directly (line {number})")
+                allowed = name == LOCAL_RELEASE_WORKFLOW and not multiline and value == "release"
+                if not allowed:
+                    problems.append(f"{name} binds an environment directly (line {number})")
                 continue
             if value is None or multiline:
                 problems.append(f"{name} has a uses value the scan cannot read (line {number})")
                 continue
-            callee = SHARED_CALLEE.fullmatch(value)
-            if callee is None:
-                if re.search(r"craft-common-actions", value, re.IGNORECASE) and re.search(r"workflows/(nightly-)?release\.ya?ml", value, re.IGNORECASE):
-                    problems.append(f"{name} has an unrecognised shared release caller (line {number})")
-                continue
-            workflow, ref = callee.group(1), callee.group(2)
-            if workflow.lower() in ("nightly-release.yml", "nightly-release.yaml"):
-                if name == "nightly-sign.yml":
-                    signer_calls += 1
-                if name != "nightly-sign.yml" or ref != "main":
-                    problems.append(name + " calls nightly-release.yml@" + ref)
-            if workflow.lower() in ("release.yml", "release.yaml"):
-                stable_callers.add(name)
-                if ref != "main" and not re.fullmatch(r"[0-9a-f]{40}", ref):
-                    problems.append(name + " calls release.yml@" + ref + "; use @main or a reviewed full SHA")
-    if stable_callers != REVIEWED_STABLE_RELEASE_CALLERS:
-        problems.append("shared release.yml callers are " + ", ".join(sorted(stable_callers)))
-    if signer_calls != 1:
-        problems.append("nightly-sign.yml must call nightly-release.yml exactly once")
+            if re.search(r"craft-common-actions", value, re.IGNORECASE):
+                problems.append(f"{name} calls storytold/craft-common-actions (line {number})")
     return problems
 
 
 class NightlySignerBranchTrustClosure(unittest.TestCase):
-    """On refs/heads/nightly-signer, only the pinned signer caller may reach an environment."""
+    """Only the local release workflow may bind environment: release."""
 
     def test_trust_closure_scan_passes_on_this_tree(self):
         self.assertEqual(trust_closure_problems(app_workflows()), [])
@@ -1087,7 +868,8 @@ class NightlySignerBranchTrustClosure(unittest.TestCase):
             "a differently cased owner": {**tree, "extra.yml": "jobs:\n  x:\n    uses: Storytold/Craft-Common-Actions/.github/workflows/nightly-release.yml@" + "a" * 40 + "\n"},
             "a folded uses value": {**tree, "extra.yml": "jobs:\n  x:\n    uses: >-\n      " + SHARED + "nightly-release.yml@" + "a" * 40 + "\n"},
             "a continued uses value": {**tree, "extra.yml": "jobs:\n  x:\n    uses: " + SHARED + "\n      nightly-release.yml@" + "a" * 40 + "\n"},
-            "a quoted second signer call": {**tree, "nightly-sign.yml": tree["nightly-sign.yml"] + "  again:\n    \"uses\": " + SHARED + "nightly-release.yml@" + "a" * 40 + "\n"},
+            "a quoted second signer call": {**tree, "extra.yml": "jobs:\n  again:\n    \"uses\": " + SHARED + "nightly-release.yml@" + "a" * 40 + "\n"},
+            "the local release workflow binds another environment": {**tree, "release.yml": tree["release.yml"].replace("    environment: release\n", "    environment: production\n", 1)},
             "a hash inside a quoted flow scalar": {**tree, "extra.yml": 'jobs:\n  x: {name: "a} # b", runs-on: ubuntu-latest, environment: release, steps: []}\n'},
             "a single-quoted hash in a flow scalar": {**tree, "extra.yml": "jobs:\n  x: {name: 'a # b', runs-on: ubuntu-latest}\n"},
             "a comma inside a quoted flow scalar": {**tree, "extra.yml": 'jobs:\n  x: {name: "a, environment: release", runs-on: ubuntu-latest}\n'},
@@ -1096,25 +878,23 @@ class NightlySignerBranchTrustClosure(unittest.TestCase):
             "environment in any flow mapping": {**tree, "extra.yml": "jobs:\n  x:\n    runs-on: ubuntu-latest\n    with: {environment: release}\n"},
             "uses in any flow mapping": {**tree, "extra.yml": "jobs:\n  x:\n    steps:\n      - {uses: actions/checkout@v4}\n"},
             "another caller of the signer": {**tree, "extra.yml": "jobs:\n  x:\n    uses: " + SHARED + "nightly-release.yml@" + "a" * 40 + "\n"},
-            "a signer caller on a non-main branch or tag ref": {**tree, "nightly-sign.yml": tree["nightly-sign.yml"].replace("nightly-release.yml@main", "nightly-release.yml@v1")},
+            "a signer caller on a non-main branch or tag ref": {**tree, "extra.yml": "jobs:\n  x:\n    uses: " + SHARED + "nightly-release.yml@v1\n"},
             "a new stable release caller": {**tree, "extra.yml": "jobs:\n  x:\n    uses: " + SHARED + "release.yml@main\n"},
-            "a stable caller on a branch or tag ref": {**tree, "release.yml": tree["release.yml"].replace(SHARED + "release.yml@main", SHARED + "release.yml@v1")},
+            "a stable caller on a branch or tag ref": {**tree, "extra.yml": "jobs:\n  x:\n    uses: " + SHARED + "release.yml@v1\n"},
+            "a restored upstream nightly workflow": {**tree, "nightly.yml": "name: Nightly\non:\n  workflow_dispatch:\njobs:\n  unsigned:\n    runs-on: ubuntu-latest\n"},
         }
         for label, workflows in bad.items():
             with self.subTest(case=label):
                 self.assertTrue(trust_closure_problems(workflows))
 
     def test_signer_dispatch_guard_and_policy_name_the_same_branch(self):
-        sign = (ROOT / ".github/workflows/nightly-sign.yml").read_text()
-        (_, guard), = job_conditions(sign.split("\njobs:\n", 1)[1])
-        self.assertIn("github.ref == 'refs/heads/" + SIGNER_BRANCH + "'", guard)
-        self.assertNotIn("refs/heads/release", sign, "the signer no longer runs on the stable branch")
-        self.assertEqual(re.findall(r"(?m)^      app-name: (\S+)$", sign), ["limonitepaint"], "the shared signer needs the reviewed registry app")
-        dispatch = inline_scripts(DISPATCHER)[0]
-        self.assertEqual(re.findall(r"'ref': '([^']+)'", dispatch), ["refs/heads/" + SIGNER_BRANCH])
-        self.assertEqual(json.loads(INSTALLED_POLICY.read_text())["release_branch"], SIGNER_BRANCH)
-        self.assertEqual(json.loads((ROOT / "docs/nightly-signing-policy.example.json").read_text())["release_branch"],
-                         SIGNER_BRANCH)
+        self.assertFalse((ROOT / ".github/workflows/nightly-sign.yml").exists())
+        self.assertFalse(DISPATCHER.exists())
+        release = (ROOT / ".github/workflows/release.yml").read_text()
+        self.assertNotIn(SIGNER_BRANCH, release)
+        self.assertIn("branches: [release]", release)
+        example = json.loads((ROOT / "docs/nightly-signing-policy.example.json").read_text())
+        self.assertEqual(example["release_branch"], SIGNER_BRANCH)
 
 
 if __name__ == "__main__":
