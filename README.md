@@ -393,23 +393,20 @@ and is licensed under MIT OR Apache-2.0. Norite names and marks are not open sou
 ## License and credits
 
 LimonitePaint is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-Copyright (c) 2026 Norite. Based on PhotoCraft, copyright (c) 2026 ArtCraft Team and the PhotoCraft contributors. Required notices are in [NOTICE](NOTICE).
+Copyright (c) 2026 Norite. Required notices are in [NOTICE](NOTICE).
 
 Bundled fonts, icons, images and other assets keep their own open licenses; each one is listed
 with its author, source and license in [ATTRIBUTION.md](ATTRIBUTION.md).
 
 Every artwork shown is in the public domain (Wikimedia Commons, NASA, U.S. National Archives); sources are listed in [`docs/images/SOURCES.md`](docs/images/SOURCES.md).
 
-The ArtCraft name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of the
-ArtCraft Team and are not covered by this license. They may be used only unmodified, and only as
-part of this repository and LimonitePaint, under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
-Forks and modified versions must remove them.
+Norite and LimonitePaint names and marks are not covered by those licenses. See [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 
 <sub>Adobe, Photoshop, Illustrator, Premiere Pro, Lightroom, Acrobat, After Effects and InDesign are trademarks or registered trademarks of Adobe Inc. in the United States and/or other countries. LimonitePaint is an independent, open-source project and is not affiliated with, sponsored by or endorsed by Adobe Inc.; these names are used only to describe the workflows it is compatible with.</sub>
 
 <p align="center">
   <a href="https://norite.studio/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/brand/norite-mark-dark.svg"><img alt="Norite" src="docs/brand/norite-mark-light.svg" width="28"></picture></a><br>
-  <sub>Made by the <a href="https://norite.studio/">ArtCraft</a> team and community.</sub>
+  <sub>Made by the <a href="https://norite.studio/">Norite</a> team and community.</sub>
 </p>
 
 ## Star history
