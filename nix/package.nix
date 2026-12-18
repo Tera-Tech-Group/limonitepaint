@@ -111,9 +111,8 @@ rustPlatform.buildRustPackage {
     doc=$out/share/doc/photocraft
     mkdir -p "$doc"
     cp README.md LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md "$doc/"
-    cp assets/fonts/OFL-*.txt assets/icons/LICENSE-*.txt assets/dict/LICENSE-SCOWL.txt "$doc/"
-    cp crates/ui-egui/src/LICENSE-solarized.txt crates/ui-egui/src/i18n/LICENSE-translations.txt \
-      crates/algo/data/LICENSE-libfacedetection.txt "$doc/"
+    cp assets/fonts/LICENSE.txt assets/icons/LICENSE-symmetry-axes.txt assets/dict/LICENSE.txt "$doc/"
+    cp crates/ui-egui/src/LICENSE-solarized.txt crates/ui-egui/src/i18n/LICENSE-translations.txt "$doc/"
     cp assets/app-icon/LICENSE.txt "$doc/LICENSE-app-icon.txt"
     for lic in ${craft-fonts}/fonts/*/OFL.txt; do
       cp "$lic" "$doc/OFL-$(basename "$(dirname "$lic")").txt"

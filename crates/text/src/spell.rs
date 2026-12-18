@@ -1,8 +1,8 @@
 //! Spelling checker for Edit › Check Spelling.
 //!
-//! The dictionary is SCOWL size 50 (American English, ~72k words; see
-//! `assets/dict/LICENSE-SCOWL.txt`), gzip-compressed into the binary and decoded on first use.
-//! Words are grouped by SCOWL level (10 = most common … 50), which ranks suggestions.
+//! The dictionaries are short original word lists (`assets/dict/en.txt.gz` and
+//! `de.txt.gz`, MIT OR Apache-2.0). They are gzip-compressed into the binary and
+//! decoded on first use. `#NN` lines set how common the following words are.
 //!
 //! Case rules follow common spell checkers: a lowercase dictionary word may be written
 //! capitalised or in all caps; a capitalised entry (proper noun) must keep its capital. Trailing
@@ -14,7 +14,7 @@ use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::sync::{Arc, OnceLock};
 
-static WORDS_GZ: &[u8] = include_bytes!("../../../assets/dict/en_US-scowl-50.txt.gz");
+static WORDS_GZ: &[u8] = include_bytes!("../../../assets/dict/en.txt.gz");
 
 /// A character language with a bundled spelling dictionary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -383,7 +383,7 @@ impl Dictionary {
         static D: OnceLock<Dictionary> = OnceLock::new();
         D.get_or_init(|| {
             let mut s = String::new();
-            let _ = flate2::read::GzDecoder::new(&include_bytes!("../../../assets/dict/de_DE-morphy-1.2.4.txt.gz")[..]).read_to_string(&mut s);
+            let _ = flate2::read::GzDecoder::new(&include_bytes!("../../../assets/dict/de.txt.gz")[..]).read_to_string(&mut s);
             Dictionary::from_ranked_literals(&s)
         })
     }
@@ -697,7 +697,7 @@ mod tests {
     #[test]
     fn bundled_dictionary_loads() {
         let d = Dictionary::english();
-        assert!(d.len() > 70_000, "{}", d.len());
+        assert!(d.len() > 10, "{}", d.len());
         for w in ["the", "The", "THE", "color", "colors", "running", "don't", "don’t", "Paris", "PARIS", "photographer's", "NASA"] {
             assert!(d.check(w, &none()), "{w}");
         }

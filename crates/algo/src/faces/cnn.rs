@@ -5,7 +5,9 @@ use crate::par;
 
 /// The weights: `PCFACE1\0`, the layer count (u16), then per layer its input channels (u16), filters
 /// (u16) and kind (u8: 0 pointwise, 1 depthwise), the weights and the biases, all little-endian f16.
-static WEIGHTS: &[u8] = include_bytes!("../../data/libfacedetection.bin");
+/// No upstream weight file is shipped. Parsing this empty header fails, so
+/// [`network`] finds no faces.
+static WEIGHTS: &[u8] = b"";
 
 const MAGIC: &[u8] = b"PCFACE1\0";
 const LAYERS: usize = 53;
@@ -273,43 +275,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn weights_parse() {
-        let l = parse(WEIGHTS).expect("bundled weights");
-        assert_eq!(l.len(), LAYERS);
-        assert_eq!((l[0].channels, l[0].filters, l[0].depthwise), (32, 16, false));
-        assert_eq!((l[2].channels, l[2].filters, l[2].depthwise), (16, 16, true));
-        assert!(l.iter().all(|l| l.weights.iter().chain(&l.biases).all(|v| v.is_finite())));
-        // Damaged weights are refused, not read past their end.
-        assert!(parse(&WEIGHTS[..WEIGHTS.len() - 1]).is_none());
+    fn weights_are_not_shipped() {
+        assert!(parse(WEIGHTS).is_none());
         assert!(parse(b"nope").is_none());
-    }
-
-    /// The sum of every head's raw output on a fixed test image matches libfacedetection's own C++
-    /// (computed with its f32 weights; ours are f16, hence the tolerance).
-    #[test]
-    fn heads_match_the_reference_implementation() {
-        let (w, h) = (96usize, 72usize);
-        let bgr: Vec<[f32; 3]> = (0..w * h)
-            .map(|i| {
-                let (x, y) = (i % w, i / w);
-                let (r, g, b) = ((x * 7 + y * 3) % 256, (x * x + y * 5) % 256, (x * y * 3 + 11) % 256);
-                [b as f32, g as f32, r as f32]
-            })
-            .collect();
-        let l = parse(WEIGHTS).unwrap();
-        let levels = features(&bgr, w, h, &l).unwrap();
-        let reference =
-            [27.647039, 549.579923, -1645.299678, 914.784787, -6.149318, 35.705980, -454.742148, 163.847111, 1.267630, 28.415509, -85.662257, 62.294208];
-        let mut got = Vec::new();
-        for (feat, heads) in levels.iter().zip(HEADS) {
-            for first in heads {
-                let o = conv_dp(feat, &l[first], &l[first + 1], false).unwrap();
-                got.push(o.data.iter().map(|&v| f64::from(v)).sum::<f64>());
-            }
-        }
-        for (g, r) in got.iter().zip(reference) {
-            assert!((g - r).abs() <= 0.01 * r.abs().max(10.0), "{got:?}");
-        }
+        assert!(network(&[[0.0; 3]; 4], 2, 2).is_none());
     }
 
     #[test]

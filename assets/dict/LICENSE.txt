@@ -1,0 +1,6 @@
+Original spelling lists
+
+en.txt.gz and de.txt.gz are short word lists written for this repository.
+They are not SCOWL, not german-pos-dict, and not derived from those works.
+
+SPDX-License-Identifier: MIT OR Apache-2.0

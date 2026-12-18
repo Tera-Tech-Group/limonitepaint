@@ -1,10 +1,5 @@
-//! Face detection: a port of libfacedetection's CNN (Shiqi Yu, BSD-3; `data/LICENSE-libfacedetection.txt`).
-//!
-//! The network is the YuNet design: a backbone of 1×1 pointwise and 3×3 depthwise convolutions with
-//! 2×2 max pooling, a feature pyramid at strides 8, 16 and 32, and per-cell heads for the face score,
-//! the box and five landmarks (eyes, nose tip, mouth corners). The weights (`data/libfacedetection.bin`,
-//! converted to half precision from the library's `facedetectcnn-data.cpp`) are about 100 KB, and
-//! inference is plain Rust: no runtime, so it works offline.
+//! Face detection. The network code is present, but the BSD-3 libfacedetection
+//! weights are not shipped, so [`detect`] finds no faces.
 //!
 //! [`detect`] takes straight RGBA in `0..=1` and returns faces in pixel coordinates of that image.
 //!
@@ -62,7 +57,10 @@ pub fn detect(px: &[[f32; 4]], w: usize, h: usize, min_score: f32) -> Option<Vec
         }
     }
     let s = step as f32;
-    let faces = cnn::network(&bgr, sw, sh)?
+    let Some(found) = cnn::network(&bgr, sw, sh) else {
+        return Some(Vec::new());
+    };
+    let faces = found
         .into_iter()
         .filter(|f| f.score >= min_score)
         .map(|f| Face { score: f.score, rect: f.rect.map(|v| v * s), landmarks: f.landmarks.map(|[x, y]| [x * s, y * s]) })

@@ -199,26 +199,6 @@ for the Curves dropdown capture.
 
 ![Drawing changes Red and Blue; Green stays untouched, and Remove keeps colour-only edits on the current layer](images/multi-channel-editing/drawing.png)
 
-### Public-domain image captures
-
-These captures use Hokusai’s *The Great Wave off Kanagawa*, c. 1830–1832, a public-domain
-work reproduced by the Metropolitan Museum and distributed through
-[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg).
-The unchanged source image, public-domain notice and scripts are adjacent to the captures.
-These captures show the default visibility: only the selected R+B, CMY or a+b
-components are visible. The remaining component eyes are off. The open Curves dropdown
-shows the neutral combined entry and only its selected component choices.
-
-Reproduce with the snapshot command above, adding `--open docs/images/multi-channel-editing/great-wave.jpg`
-and using `rgb-script.json`, `cmyk-script.json` or `lab-script.json`. For the dropdown, add
-`--click-at 700,243` for RGB or `--click-at 695,226` for CMYK/Lab.
-
-![RGB: Red and Blue selected, Green protected](images/multi-channel-editing/rgb.png)
-
-![CMYK: Cyan, Magenta and Yellow selected, Black protected](images/multi-channel-editing/cmyk.png)
-
-![Lab: a and b selected, Lightness protected](images/multi-channel-editing/lab.png)
-
 ### CodeRabbit findings
 
 The initial review’s Last Filter non-object parameter panic and first single-channel live
@@ -266,14 +246,10 @@ Geometric writeback retains the original alpha layout, copying selected native b
 when the warp produces an alpha-bearing surface. Changed defaults materialize only within
 the supplied document/preview extent, under the same bounded-pixel limit.
 
-The public-domain Filter Gallery comparison uses R+B with Green manually made visible.
+The Filter Gallery comparison uses R+B with Green manually made visible.
 The original preview filters Green too; the corrected preview retains its original detail.
 The [capture script](images/multi-channel-editing/gallery-channel-preview-script.json)
-records that explicit visibility override.
-
-![Before: Cutout also changes Green](images/multi-channel-editing/gallery-channel-preview-before.png)
-
-![After: Cutout preserves unselected Green](images/multi-channel-editing/gallery-channel-preview-after.png)
+records that explicit visibility override. The artwork captures of that comparison are not in the repository.
 
 The same synthetic gradient and [pointer script](images/multi-channel-editing/mask-view-script.json)
 show the correction: before, the mask stays white while the stroke changes the layer;

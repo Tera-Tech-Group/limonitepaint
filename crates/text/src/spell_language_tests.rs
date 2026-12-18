@@ -48,10 +48,10 @@ fn german_ranked_format_preserves_literal_forms_and_priority() {
 }
 
 #[test]
-fn german_bundle_keeps_the_full_export_including_historic_spellings() {
+fn german_bundle_lists_the_original_words() {
     let d = Dictionary::german();
-    assert_eq!(d.len(), 552_751);
-    for word in ["Hallo", "Welt", "daß", "muß", "#bleich", "#preis", "#scher", "#vertu"] {
+    assert_eq!(d.len(), 3);
+    for word in ["Hallo", "Welt", "Photo"] {
         assert!(listed_rank(d, word).is_some(), "{word}");
     }
     assert!(d.check("Hallo", &HashSet::new()));

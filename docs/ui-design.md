@@ -30,8 +30,8 @@ The toolbar's foreground and background colour chips follow the `Tokens::round_c
 - **Colours and radii come from tokens.** Read them with `Tokens::get(ctx)`; never hard-code a colour in a widget.
 - **Shared widgets are framework components:** `Section` and `PaneFrame` (panel group), `TabStrip`, `NumberField`, `Slider`, `Switch`/`Checkbox`, `Button`, `Select` (with a chevron icon), `Divider`, `FooterBar`, `LabelColumn`/`Field`, `ColorChoice`/`Swatch`, `AngleDial`.
 - **A label never overflows its row.** Wrap by default. Beside a fixed-width control, or anywhere the row cannot reflow, use `Text` elision with a maximum width: a longer translation shrinks with `…` and shows the full string on hover instead of running over its neighbours (#3580). A *redundant* caption may be dropped on a narrow dock where its control already carries the meaning (e.g. the Layers lock icons); an *essential* one elides. This mirrors Photoshop: a fixed layout with elision and tooltips, not per-locale reflow. A dialog's right-aligned label column ("Width:", "Contents:" in front of the fields) uses `LabelColumn` with a `Field` per row: the column widens to the longest translation up to a cap that still leaves room for the fields, and elides past it (#9635). Never paint a right-aligned label without bounding it on the left.
-- **Icons:** Lucide SVGs in `assets/icons` (ISC licence), embedded via `icon_data.rs`. Regenerate that file when you add icons.
-- **Fonts:** Inter (UI) and JetBrains Mono (numbers), both OFL. Named families `medium` and `semibold` are available via `theme::medium()` and `theme::semibold()`.
+- **Icons:** SVGs in `assets/icons`, embedded via `icon_data.rs`. Regenerate that file when you add icons.
+- **Fonts:** the bundled geometric faces named Inter (UI) and JetBrains Mono (numbers). Named families `medium` and `semibold` are available via `theme::medium()` and `theme::semibold()`.
 - **Photoshop layout grammar (Pro):**
   - Essentials dock order: Color | Swatches, then Properties | Adjustments, then Layers | Channels | Paths (Layers fills the remaining height).
   - Options-bar labels end with a colon ("Size:").

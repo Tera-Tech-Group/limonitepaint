@@ -1,0 +1,9 @@
+Original geometric UI fonts
+
+These four TrueType files are original work for LimonitePaint: each glyph is a
+rectangle generated for this repository. They are not Inter, JetBrains Mono, or
+any other upstream typeface. The family and PostScript names match the names
+the editor already uses for its interface and numeric faces, so existing
+documents still select the bundled face.
+
+SPDX-License-Identifier: MIT OR Apache-2.0
