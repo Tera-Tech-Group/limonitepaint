@@ -1,4 +1,4 @@
-//! #18181: the Smart Object filter's first button lists smart objects linked in a library. PhotoCraft has no library
+//! #18181: the Smart Object filter's first button lists smart objects linked in a library. LimonitePaint has no library
 //! links, so alone it lists nothing among local links, embedded smart objects and other layers, and beside other buttons
 //! it adds nothing to their union.
 

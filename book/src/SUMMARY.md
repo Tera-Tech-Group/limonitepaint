@@ -1,6 +1,6 @@
 # Summary
 
-[PhotoCraft Documentation](README.md)
+[LimonitePaint Documentation](README.md)
 
 # Getting started
 

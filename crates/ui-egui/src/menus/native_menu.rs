@@ -3,7 +3,7 @@
 //! backend.
 //!
 //! craft-menu owns the layout, the clash rules, the key equivalents and the driver. This module
-//! supplies what is PhotoCraft's: the app name, the translated labels, the shortcuts bound outside
+//! supplies what is LimonitePaint's: the app name, the translated labels, the shortcuts bound outside
 //! the menus and the gate and modal rules ([`crate::menus::menu_gate`]). The menus are laid out again
 //! only when the model's bar or the keymap changed.
 //!
@@ -19,7 +19,7 @@ use crate::i18n::{Lang, language_scope, tr};
 use crate::menus::items;
 
 /// The name the app menu, About, Hide and Quit show.
-pub const APP_NAME: &str = "PhotoCraft";
+pub const APP_NAME: &str = "LimonitePaint";
 
 /// The Mac menu layout in the saved interface language.
 #[cfg(any(target_os = "macos", test))]
@@ -76,7 +76,7 @@ pub fn sync(app: &mut PhotocraftApp, ctx: &egui::Context) {
     let model = items::model(app, ctx);
     let shown = (model.bar.revision(), keymap);
     for c in native.sync_with(&shown, || layout(model, ctx, lang)) {
-        log::info!("menu: {} is {} on macOS and {} in PhotoCraft; {}", c.shortcut.portable(), c.system, c.command.id, c.resolution);
+        log::info!("menu: {} is {} on macOS and {} in LimonitePaint; {}", c.shortcut.portable(), c.system, c.command.id, c.resolution);
     }
     app.services.native_menu = Some(native);
 }

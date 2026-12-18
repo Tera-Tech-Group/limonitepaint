@@ -3,8 +3,9 @@ name = "photocraft"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-default-run = "photocraft"
-description = "PhotoCraft: an open-source, native image editor"
+default-run = "limonitepaint"
+description = "LimonitePaint: a native image editor from Norite"
+repository.workspace = true
 build = "build.rs"
 
 [features]
@@ -100,7 +101,7 @@ plist = { version = "=1.10.3", features = ["enable_unstable_features_that_may_br
 [target.'cfg(target_os = "linux")'.dependencies]
 craft-cms = { workspace = true }
 # craft-tablet's Wayland reader (craft-wayland) uses libwayland-client; `dlopen` loads it at run time, so the app
-# still starts (and builds) without it, as it did with PhotoCraft's own tablet crate. winit's own `wayland-dlopen`
+# still starts (and builds) without it, as it did with LimonitePaint's own tablet crate. winit's own `wayland-dlopen`
 # feature is off in the app's build. The version winit 0.30 already uses (Cargo.lock), pinned exactly.
 wayland-backend = { version = "=0.3.17", default-features = false, features = ["client_system", "dlopen"] }
 # The print portal's PDF: a private (0600) temporary file, removed when the dialog is done.
@@ -141,10 +142,14 @@ winsafe = { version = "=0.0.29", default-features = false, features = ["user", "
 
 
 [build-dependencies]
-# Icon + VERSIONINFO for photocraft.exe; build.rs only uses it when targeting Windows.
+# Icon + VERSIONINFO for limonitepaint.exe; build.rs only uses it when targeting Windows.
 winresource = "0.1"
 
 [dev-dependencies]
 # Opt-in native save-back acceptance transports embedded sources through engine JSON.
 base64 = "=0.22.1"
 egui_kittest = { workspace = true, features = ["wgpu", "snapshot", "eframe"] }
+
+[[bin]]
+name = "limonitepaint"
+path = "src/main.rs"

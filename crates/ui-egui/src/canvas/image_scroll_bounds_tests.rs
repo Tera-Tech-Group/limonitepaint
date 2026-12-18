@@ -1,4 +1,4 @@
-//! PhotoCraft selects image pasteboard bounds for its canvas and scrollbars (#16776, #17789).
+//! LimonitePaint selects image pasteboard bounds for its canvas and scrollbars (#16776, #17789).
 
 use craft::behavior::CanvasView;
 use craft::behavior::kurbo::{Point, Size};

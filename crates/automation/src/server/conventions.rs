@@ -9,7 +9,7 @@ use rmcp::model::{
 use rmcp::service::RequestContext;
 
 use super::{
-    Arc, Backend, BatchParams, DocIndex, HEADLESS_FILE_TOOL_ERROR, ListParams, McpError, Parameters, PhotocraftMcp, RunParams, ServerHandler, Value,
+    Arc, Backend, BatchParams, DocIndex, HEADLESS_FILE_TOOL_ERROR, LimonitePaintMcp, ListParams, McpError, Parameters, RunParams, ServerHandler, Value,
     disabled_tool, fail, json,
 };
 use crate::AutomationErrorCode;
@@ -18,7 +18,7 @@ const DOCUMENT: &str = "photocraft://document";
 const DOCUMENT_INDEX_PREFIX: &str = "photocraft://document/";
 const DOCUMENT_TEMPLATE: &str = "photocraft://document/{index}";
 const COMMANDS: &str = "photocraft://commands";
-const INSTRUCTIONS: &str = "PhotoCraft image editor. Start with doc_new/doc_open. Discover command ids with command_list {\"compact\":true}, then pass the exact id to command_list for parameters and the disabled reason. Edit with command_run or command_batch. \
+const INSTRUCTIONS: &str = "LimonitePaint image editor. Start with doc_new/doc_open. Discover command ids with command_list {\"compact\":true}, then pass the exact id to command_list for parameters and the disabled reason. Edit with command_run or command_batch. \
     Inspect the actual history with doc_inspect before undoing edits or recovering from a failed batch. Use command_run with edit.undo once per undoable history entry added, not once per command. Undo does not roll back files written to disk. \
     Inspect with doc_inspect and render_preview; doc_save writes native .pcraft or exports by extension. File paths are relative to the read/write roots granted at launch; agent_folders tells where they are. \
     ui_* tools and control_call, where listed, need the open app (bridge mode). Read photocraft://document and photocraft://commands for live JSON state.";
@@ -49,7 +49,7 @@ fn tool_available(name: &str, headless: bool) -> bool {
     headless || !matches!(name, "doc_place" | "doc_replace_smart_object" | "doc_import_data_sets" | "doc_export_layers" | "doc_export_data_sets")
 }
 
-impl PhotocraftMcp {
+impl LimonitePaintMcp {
     async fn ready_with_catalog(&self, context: &RequestContext<RoleServer>) -> Result<(), String> {
         let result = self.ready().await;
         if matches!(&*self.backend, Backend::Live(_)) {
@@ -63,7 +63,7 @@ impl PhotocraftMcp {
     }
 }
 
-impl ServerHandler for PhotocraftMcp {
+impl ServerHandler for LimonitePaintMcp {
     fn get_info(&self) -> ServerConfig {
         let capabilities = ServerCapabilities::builder().enable_tools().enable_resources();
         let capabilities = if matches!(&*self.backend, Backend::Live(_)) { capabilities.enable_tool_list_changed() } else { capabilities };

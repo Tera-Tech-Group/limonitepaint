@@ -26,7 +26,7 @@ use serde_json::{Value, json};
 
 use crate::prefs::{MENU_COLORS, MenuCustomization, Preferences};
 
-/// The built-in set's name: the menus as PhotoCraft ships them. The shortcut sets' built-in set
+/// The built-in set's name: the menus as LimonitePaint ships them. The shortcut sets' built-in set
 /// has the same name, and both dropdowns start there.
 pub const DEFAULTS_NAME: &str = crate::shortcut_sets::DEFAULTS_NAME;
 /// Saved sets are small; the cap keeps a hostile settings file or call bounded.
@@ -227,7 +227,7 @@ pub const SETS_EXT: &str = "MNU";
 pub const MAX_MNU_BYTES: usize = 1 << 20;
 /// The most set files one folder read takes, as [`MAX_SETS`] bounds the saved sets.
 pub const MAX_SET_FILES: usize = MAX_SETS;
-/// PhotoCraft's name in the root element, lower case, as the reference application spells its own:
+/// LimonitePaint's name in the root element, lower case, as the reference application spells its own:
 /// `<photocraft-menu-settings …>`.
 const APP_NAME: &str = "photocraft";
 /// What the root element's name ends with, in both applications.
@@ -403,7 +403,7 @@ pub fn from_mnu(text: &str) -> Result<Mnu, String> {
 
 /// The `.mnu` text of the set `name`: the measured root element, one row per changed item that has a
 /// measured number ([`REF_ITEMS`]) — hidden items and coloured items, in the file's own numeric order
-/// — and then `kept`, the entries a file held that PhotoCraft cannot name. An item of ours without a
+/// — and then `kept`, the entries a file held that LimonitePaint cannot name. An item of ours without a
 /// measured number has no row to write, so it lives in the preferences until it gets one.
 pub fn to_mnu(name: &str, set: &MenuSet, kept: &[String]) -> String {
     let root = format!("{APP_NAME}{ROOT_SUFFIX}");

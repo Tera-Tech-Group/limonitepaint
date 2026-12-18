@@ -159,7 +159,7 @@ fn an_entry_past_the_whole_range_takes_the_closest_value_and_alerts_once() {
 #[test]
 fn a_fraction_in_a_whole_field_rounds_to_the_closest_whole() {
     // The field's reader takes the machine's decimal mark - a comma on a German box, a dot elsewhere
-    // (the framework reads it from the system region; PhotoCraft's own helper answers None in tests
+    // (the framework reads it from the system region; LimonitePaint's own helper answers None in tests
     // on purpose, so the test asks the framework directly). Typing it the other way commits nothing
     // and proves nothing, so the typed text follows the reader.
     // main's rule for a whole cell that reports fractions (option_cells' `whole_alerting_fractions`,
@@ -220,7 +220,7 @@ fn reset_tool_and_a_damaged_file_give_back_the_starting_guides() {
         ..ToolOptions::default()
     };
     crate::tool_reset::reset_options(&mut o, Tool::Move);
-    assert_eq!(o.warp_guides, WarpGuideOptions::default(), "Reset Tool restores the guides PhotoCraft starts with");
+    assert_eq!(o.warp_guides, WarpGuideOptions::default(), "Reset Tool restores the guides LimonitePaint starts with");
     let mut o = ToolOptions {
         warp_guides: WarpGuideOptions { color: WarpGuideColor::Black, opacity: 150.0, density: 40.0, show: WarpGuideShow::Always },
         ..ToolOptions::default()

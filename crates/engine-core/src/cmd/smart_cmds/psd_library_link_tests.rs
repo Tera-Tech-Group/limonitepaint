@@ -1,4 +1,4 @@
-//! A smart object linked to a library graphic in an opened PSD (#18654): PhotoCraft has no library
+//! A smart object linked to a library graphic in an opened PSD (#18654): LimonitePaint has no library
 //! service, so Update Modified Content says it is not supported instead of acting, and the layer
 //! keeps the pixels the file stores for it.
 

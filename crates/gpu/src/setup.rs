@@ -581,10 +581,10 @@ impl Compositor {
     /// A measurement arrives a frame or two after the refresh it belongs to, so it carries that
     /// refresh's own pixel count; take it with [`Compositor::take_gpu_timing`].
     pub fn measure_gpu_time(&mut self, device: &wgpu::Device, queue: &wgpu::Queue) -> bool {
-        // `PHOTOCRAFT_NO_GPU_TIMING` turns it off: a kill switch for a driver whose timestamp
+        // `LIMONITEPAINT_NO_GPU_TIMING` turns it off: a kill switch for a driver whose timestamp
         // queries misbehave, and the control arm for measuring what the queries themselves
         // cost — the device is identical either way, so only the instrumentation varies.
-        if std::env::var_os("PHOTOCRAFT_NO_GPU_TIMING").is_some() {
+        if std::env::var_os("LIMONITEPAINT_NO_GPU_TIMING").is_some() {
             return false;
         }
         if self.timer.is_none() {

@@ -475,7 +475,7 @@ pub(crate) fn show(app: &mut PhotocraftApp, ui: &mut Ui, at: Rect, host: CanvasH
             _ => None,
         };
         if let Some(hover) = hover {
-            // Replace the resolved part's hover cursor with PhotoCraft's. The arena still owns hit testing.
+            // Replace the resolved part's hover cursor with LimonitePaint's. The arena still owns hit testing.
             cursor::request(ui.ctx(), hover, CursorPriority::Part);
         }
     }

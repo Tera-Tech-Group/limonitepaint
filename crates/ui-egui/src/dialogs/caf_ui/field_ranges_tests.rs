@@ -1,4 +1,4 @@
-//! Fill opacity reports the shared clamp through PhotoCraft's existing alert host.
+//! Fill opacity reports the shared clamp through LimonitePaint's existing alert host.
 
 use egui::accesskit::Role;
 use egui::{Key, Modifiers};

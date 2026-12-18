@@ -26,12 +26,12 @@
     "zip_crc": "PASSED",
     "portable_marker": "PRESENT",
     "pe_headers": {
-      "photocraft.exe": {
+      "limonitepaint.exe": {
         "signature": "PE",
         "machine": "0x8664 (x64)",
         "size": 149296640
       },
-      "photocraft-cli.exe": {
+      "limonitepaint-cli.exe": {
         "signature": "PE",
         "machine": "0x8664 (x64)",
         "size": 107922432
@@ -50,7 +50,7 @@
     {
       "platform": "FreeBSD aarch64",
       "job_id": 123425395796,
-      "reason": "VM provisioning failed because pkg could not find cmake in configured repositories; no PhotoCraft build executed."
+      "reason": "VM provisioning failed because pkg could not find cmake in configured repositories; no LimonitePaint build executed."
     }
   ],
   "build_run_status": "in_progress",

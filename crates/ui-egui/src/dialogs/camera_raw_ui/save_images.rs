@@ -144,7 +144,7 @@ pub(super) fn inputs(app: &PhotocraftApp, raws: &[usize]) -> Vec<RawSaveInput> {
 }
 
 /// Starts saving raws `raws` with `options`: in the background where the app has workers, else at once. A refusal
-/// (an automation policy, an option PhotoCraft can't honour) ends the save in the workspace and is the error.
+/// (an automation policy, an option LimonitePaint can't honour) ends the save in the workspace and is the error.
 pub(super) fn start(app: &mut PhotocraftApp, raws: &[usize], options: SaveImagesOptions) -> Result<Value, String> {
     let checked = authorize(app).and_then(|()| raw_save_problem(&options).map_or(Ok(()), Err));
     if let Err(error) = checked {

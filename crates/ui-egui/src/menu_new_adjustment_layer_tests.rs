@@ -42,7 +42,7 @@ fn the_submenu_has_the_four_measured_groups_with_the_missing_kinds_greyed() {
             last.push(label.as_str());
         }
     }
-    // Brightness/Contrast… holds Light…'s place until PhotoCraft has a Light kind.
+    // Brightness/Contrast… holds Light…'s place until LimonitePaint has a Light kind.
     let expected: Vec<Vec<&str>> = vec![
         vec!["Brightness/Contrast…", "Color and vibrance…", "Clarity and dehaze…", "Grain…"],
         vec!["Levels…", "Curves…", "Exposure…"],

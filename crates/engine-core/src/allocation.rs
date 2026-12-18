@@ -41,7 +41,7 @@ pub fn capacity<T>(len: usize, purpose: &str) -> Result<Vec<T>> {
     }
     // On Linux the system grants nearly any request and the out-of-memory killer ends the
     // process once the pages are used, so asking alone protects nothing: a large buffer first
-    // makes room against PhotoCraft's own memory limit, moving image tiles to the scratch disk,
+    // makes room against LimonitePaint's own memory limit, moving image tiles to the scratch disk,
     // and is refused only when that can't free enough.
     if bytes >= ADMIT_FROM_BYTES {
         photocraft_raster::memory::make_room(bytes as u64).map_err(|why| error(purpose, &why))?;

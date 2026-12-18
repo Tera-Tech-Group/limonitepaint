@@ -42,7 +42,7 @@ fn opened(settings: ColorSettings) -> (H, DialogId) {
     (h, id)
 }
 
-/// The dialog open on PhotoCraft's own defaults.
+/// The dialog open on LimonitePaint's own defaults.
 fn default_dialog() -> (H, DialogId) {
     opened(ColorSettings::default())
 }
@@ -162,7 +162,7 @@ fn each_group_holds_the_reference_controls_in_its_order() {
         for pair in conversion.windows(2) {
             assert!(pair[0] < pair[1], "Conversion Options order: {pair:?}");
         }
-        // Advanced Controls: the gamma row, then what is PhotoCraft's own, below it.
+        // Advanced Controls: the gamma row, then what is LimonitePaint's own, below it.
         assert!(top(&h, "Blend Text Colors Using Gamma") < top(&h, "Reset"), "the extra controls stand under the reference ones");
         assert!(top(&h, "Reset") < top(&h, "Monitor Profile"), "and the monitor row below those");
     });
@@ -213,7 +213,7 @@ fn the_working_space_menus_name_their_profiles_by_description() {
         let (h, id) = default_dialog();
         // The stored settings show as profile descriptions, never as the ids the command takes.
         assert_eq!(menus(&h, "RGB")[0], "sRGB IEC61966-2.1");
-        assert_eq!(menus(&h, "Gray")[0], "Dot Gain 20%-compatible (gamma 1.732, PhotoCraft)");
+        assert_eq!(menus(&h, "Gray")[0], "Dot Gain 20%-compatible (gamma 1.732, LimonitePaint)");
         for key in ["workingRgb", "workingCmyk", "workingGray"] {
             for (id, label) in options(key) {
                 assert_ne!(label, id, "{key}: {id} is not shown as its id");

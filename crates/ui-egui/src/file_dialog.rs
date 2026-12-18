@@ -11,8 +11,8 @@
 //! another event arrives (#673).
 //!
 //! One dialog at a time: asking while one is open is refused. On Linux, the user can move the
-//! pending request into PhotoCraft if the system dialog is out of sight. A later request made while
-//! that system dialog is still up goes straight to PhotoCraft's picker instead of waiting behind it.
+//! pending request into LimonitePaint if the system dialog is out of sight. A later request made while
+//! that system dialog is still up goes straight to LimonitePaint's picker instead of waiting behind it.
 
 use std::path::{Path, PathBuf};
 
@@ -219,10 +219,10 @@ impl PhotocraftApp {
             return;
         }
         let prompt = StandardPrompt::custom(tl!(
-            "If you can't see the system file picker, you can continue in PhotoCraft. Its file picker shows only folders PhotoCraft already has access to."
+            "If you can't see the system file picker, you can continue in LimonitePaint. Its file picker shows only folders LimonitePaint already has access to."
         ))
         .title(tl!("File Picker"))
-        .button(PromptChoice::Proceed, tl!("Use PhotoCraft File Picker"))
+        .button(PromptChoice::Proceed, tl!("Use LimonitePaint File Picker"))
         .button(PromptChoice::Cancel, tl!("Keep Waiting"))
         .instance(("file-dialog-recovery", pending.id.0));
         pending.recovery = dialogs.open_unless_open(prompt).ok();

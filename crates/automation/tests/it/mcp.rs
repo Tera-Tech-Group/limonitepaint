@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::io::Write;
 
 use base64::Engine as _;
-use photocraft_automation::{AuthorizedWorkspace, PhotocraftMcp};
+use photocraft_automation::{AuthorizedWorkspace, LimonitePaintMcp};
 use rmcp::model::{CallToolRequestParams, CallToolResult, ClientConfig};
 use rmcp::service::RunningService;
 use rmcp::{ClientHandler, RoleClient, ServiceExt};
@@ -21,7 +21,7 @@ impl ClientHandler for Client {
     }
 }
 
-async fn connect(server: PhotocraftMcp) -> RunningService<RoleClient, Client> {
+async fn connect(server: LimonitePaintMcp) -> RunningService<RoleClient, Client> {
     let (s, c) = tokio::io::duplex(1 << 20);
     tokio::spawn(async move {
         if let Ok(running) = server.serve(s).await {
@@ -75,14 +75,14 @@ fn cleanup(path: &std::path::Path) {
     std::fs::remove_dir_all(path).expect("remove test workspace after server shutdown");
 }
 
-fn headless_in(root: &std::path::Path) -> PhotocraftMcp {
+fn headless_in(root: &std::path::Path) -> LimonitePaintMcp {
     let workspace = AuthorizedWorkspace::new(Some(root), Some(root)).expect("test workspace");
-    PhotocraftMcp::headless_with_workspace(workspace)
+    LimonitePaintMcp::headless_with_workspace(workspace)
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn lists_expected_tools() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let tools = client.list_all_tools().await.unwrap();
     let names: Vec<String> = tools.iter().map(|t| t.name.to_string()).collect();
     for n in [
@@ -179,7 +179,7 @@ async fn headless_edit_render_save_roundtrip() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn command_list_filters() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let all = json_of(&call(&client, "command_list", json!({})).await);
     let n_all = all.as_array().unwrap().len();
     assert!(n_all > 20);
@@ -212,7 +212,7 @@ async fn command_list_filters() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn command_list_supports_compact_discovery_and_exact_lookup() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let all = json_of(&call(&client, "command_list", json!({})).await);
     let compact = json_of(&call(&client, "command_list", json!({"compact": true})).await);
     assert!(compact.to_string().len() < all.to_string().len());
@@ -277,7 +277,7 @@ fn strict_schema_problems(path: &str, schema: &Value, out: &mut Vec<String>) {
 async fn tool_schemas_pass_strict_validators() {
     // #1782: `ui_pointer`'s `items: true` and `command_batch`'s `$ref`/`$defs` made strict
     // providers (e.g. Moonshot via Volcano Ark) reject the whole request.
-    let client = connect(PhotocraftMcp::bridge("127.0.0.1:1", CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge("127.0.0.1:1", CONTROL_TOKEN).unwrap()).await;
     let tools = client.list_all_tools().await.unwrap();
     let mut problems = Vec::new();
     for t in &tools {
@@ -330,7 +330,7 @@ fn id_examples(schema: &Value, out: &mut Vec<String>) {
 #[tokio::test(flavor = "multi_thread")]
 async fn command_ids_in_tool_schemas_exist() {
     // Agents copy these examples verbatim (#378).
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let all = json_of(&call(&client, "command_list", json!({})).await);
     let ids: Vec<&str> = all.as_array().unwrap().iter().filter_map(|c| c["id"].as_str()).collect();
     let tools = client.list_all_tools().await.unwrap();
@@ -367,7 +367,7 @@ fn ui_set_fields() -> Vec<String> {
 /// three fields missing when the issue was filed.
 #[tokio::test(flavor = "multi_thread")]
 async fn ui_set_description_names_every_accepted_field() {
-    let client = connect(PhotocraftMcp::bridge("127.0.0.1:1", CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge("127.0.0.1:1", CONTROL_TOKEN).unwrap()).await;
     let tools = client.list_all_tools().await.unwrap();
     let tool = tools.iter().find(|t| t.name == "ui_set").expect("ui_set tool");
     let schema = Value::Object((*tool.input_schema).clone());
@@ -380,7 +380,7 @@ async fn ui_set_description_names_every_accepted_field() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn errors_are_tool_errors_not_crashes() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let r = call(&client, "command_run", json!({"id": "no.such.command"})).await;
     assert_eq!(r.is_error, Some(true));
     assert_eq!(r.structured_content.as_ref().unwrap()["code"], "unknown_command");
@@ -413,7 +413,7 @@ async fn errors_are_tool_errors_not_crashes() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn preview_budget_failure_preserves_the_mcp_session() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     json_of(&call(&client, "doc_new", json!({"width": 2049, "height": 1})).await);
     for side in [0, 2049] {
         let reply = call(&client, "doc_render_preview", json!({"max_side": side})).await;
@@ -431,7 +431,7 @@ async fn preview_budget_failure_preserves_the_mcp_session() {
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_doc_save_rejects_headless_only_options_instead_of_saving_with_defaults() {
     // Options the desktop cannot apply must fail before the bridge sends a save.
-    let server = PhotocraftMcp::bridge("127.0.0.1:1", &"a".repeat(64)).unwrap();
+    let server = LimonitePaintMcp::bridge("127.0.0.1:1", &"a".repeat(64)).unwrap();
     let client = connect(server).await;
     for params in [
         json!({"path": "out.png", "format": "png"}),
@@ -450,7 +450,7 @@ async fn bridge_doc_save_rejects_headless_only_options_instead_of_saving_with_de
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_doc_export_forwards_exact_quality_and_tiff_layers() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     for (tool, path, quality) in [("doc_export", "out.jpg", 38), ("doc_save", "out.webp", 73)] {
         let r = json_of(&call(&client, tool, json!({"path": path, "quality": quality})).await);
         assert_eq!(r["saved"], json!({"path": path, "qualityPercent": quality}));
@@ -469,7 +469,7 @@ async fn bridge_doc_export_forwards_exact_quality_and_tiff_layers() {
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_doc_save_without_path_forwards_app_save_for_write_back() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     let saved = json_of(&call(&client, "doc_save", json!({})).await);
     assert_eq!(saved, json!({"saved": {}}), "no `path` is sent, not even null");
     let saved = json_of(&call(&client, "doc_save", json!({"path": "out.psd"})).await);
@@ -483,7 +483,7 @@ async fn bridge_doc_save_without_path_forwards_app_save_for_write_back() {
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_doc_save_forwards_targa_bits() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     let saved = json_of(&call(&client, "doc_save", json!({"path": "out.tga", "tgaBits": 24})).await);
     assert_eq!(saved, json!({"saved": {"path": "out.tga", "tgaBits": 24}}));
     let r = call(&client, "doc_save", json!({"path": "out.tga", "tgaBits": 16})).await;
@@ -526,7 +526,7 @@ async fn headless_doc_save_writes_targa_bits() {
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_doc_save_forwards_dds_options() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     let saved = json_of(&call(&client, "doc_save", json!({"path": "out.dds", "ddsCompression": "DXT5", "ddsMipmaps": true})).await);
     assert_eq!(saved, json!({"saved": {"path": "out.dds", "ddsCompression": "bc3", "ddsMipmaps": true}}));
     for bad in ["bc7", "bc4", "ATI2"] {
@@ -569,7 +569,7 @@ async fn headless_doc_save_writes_dds_options() {
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_doc_save_forwards_tiff_options() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     let saved = json_of(&call(&client, "doc_save", json!({"path": "out.tif", "tiffCompression": "lzw", "tiffTransparency": false, "tiffPyramid": true})).await);
     assert_eq!(saved, json!({"saved": {"path": "out.tif", "tiffLayers": false, "tiffCompression": "lzw", "tiffTransparency": false, "tiffPyramid": true}}));
 
@@ -681,7 +681,7 @@ async fn headless_doc_export_layers_takes_maximize_compatibility() {
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_doc_save_forwards_maximize_compatibility() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     let saved = json_of(&call(&client, "doc_save", json!({"path": "out.psd", "maximizeCompatibility": false})).await);
     assert_eq!(saved, json!({"saved": {"path": "out.psd", "maximizeCompatibility": false}}));
     let saved = json_of(&call(&client, "doc_save", json!({"path": "out.psd"})).await);
@@ -746,7 +746,7 @@ async fn doc_open_of_an_open_file_returns_that_document() {
     write_image(&dir, "in.png", photocraft_codecs::Format::Png);
     write_image(&dir, "other.png", photocraft_codecs::Format::Png);
     let read_only = AuthorizedWorkspace::with_read_roots([dir.as_path()], None).unwrap();
-    for mcp in [headless_in(&dir), PhotocraftMcp::headless_with_workspace(read_only)] {
+    for mcp in [headless_in(&dir), LimonitePaintMcp::headless_with_workspace(read_only)] {
         let client = connect(mcp).await;
         let first = json_of(&call(&client, "doc_open", json!({"path": "in.png"})).await);
         assert_eq!(first["index"], 0);
@@ -929,7 +929,7 @@ async fn ordered_read_roots_preserve_save_identity_over_mcp() {
     let original_library = std::fs::read(library.join("same.pcraft")).unwrap();
     let original_work = std::fs::read(work.join("same.pcraft")).unwrap();
     let workspace = AuthorizedWorkspace::with_read_roots([library.as_path(), work.as_path()], Some(work.as_path())).unwrap();
-    let client = connect(PhotocraftMcp::headless_with_workspace(workspace)).await;
+    let client = connect(LimonitePaintMcp::headless_with_workspace(workspace)).await;
 
     assert_eq!(json_of(&call(&client, "doc_open", json!({"path": "same.pcraft"})).await)["width"], 11);
     json_of(&call(&client, "command_run", json!({"id": "layer.new.layer", "params": {"name": "Library edit"}})).await);
@@ -1198,7 +1198,7 @@ async fn doc_export_layers_reports_skipped_layers() {
 /// The template workflow stays in memory, including saving nested contents back to the parent.
 #[tokio::test(flavor = "multi_thread")]
 async fn embedded_smart_objects_can_be_edited_saved_and_unpacked_without_file_authority() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let run = async |id: &str, params: Value| json_of(&call(&client, "command_run", json!({"id": id, "params": params})).await);
     json_of(&call(&client, "doc_new", json!({"width": 16, "height": 12, "background": "white"})).await);
     let outer = run("layer.smartObjects.convertToSmartObject", json!({})).await["layer"].clone();
@@ -1340,7 +1340,7 @@ async fn bridge_poll_keeps_cancelled_outputs_and_typed_memory_refusals() {
     ];
     for (command, job, expected) in cases {
         let (addr, app) = fake_app_with_responses(None, Some(job)).await;
-        let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+        let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
         let reply = call(&client, "command_run", json!({"id": command})).await;
         assert_eq!(reply.is_error, Some(true));
         let payload = reply.structured_content.as_ref().unwrap();
@@ -1361,7 +1361,7 @@ async fn action_path_refusals_keep_the_code_and_partial_report_in_both_backends(
     let mut headless = Headless::new();
     let blocked = Action::new("Blocked", vec![ActionStep::new("file.open", json!({"path": "blocked.png"}))]);
     headless.session.actions_mut().list.push(blocked).unwrap();
-    let client = connect(PhotocraftMcp::with_backend(Backend::Headless(Arc::new(Mutex::new(headless))))).await;
+    let client = connect(LimonitePaintMcp::with_backend(Backend::Headless(Arc::new(Mutex::new(headless))))).await;
     let args = json!({"id": "actions.play", "params": {"action": "Blocked"}});
     let actual = call(&client, "command_run", args.clone()).await;
     assert_eq!(actual.is_error, Some(true));
@@ -1372,7 +1372,7 @@ async fn action_path_refusals_keep_the_code_and_partial_report_in_both_backends(
     client.cancel().await.unwrap();
 
     let (addr, app) = fake_app_with_responses(None, Some(json!({"id": 7, "state": "done", "result": actual["partialResult"]}))).await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     let bridged = call(&client, "command_run", args).await;
     assert_eq!(bridged.is_error, Some(true));
     assert_eq!(bridged.structured_content.unwrap(), actual);
@@ -1383,7 +1383,7 @@ async fn action_path_refusals_keep_the_code_and_partial_report_in_both_backends(
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_forwards_to_control_protocol() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
 
     let ui = json_of(&call(&client, "ui_inspect", json!({})).await);
     assert_eq!(ui["tool"], "brush");
@@ -1485,7 +1485,7 @@ async fn bridge_previews_downscale_before_enforcing_the_png_budget() {
     assert!(source_png.len() > MAX_PNG_BYTES, "fixture must exceed the PNG budget");
 
     let (addr, app) = fake_app_with_screenshot(Some(source_png)).await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
 
     for (tool, args) in [("ui_screenshot", json!({"max_side": 32})), ("doc_render_preview", json!({"max_side": 32}))] {
         let reply = call(&client, tool, args).await;
@@ -1508,7 +1508,7 @@ async fn bridge_previews_downscale_before_enforcing_the_png_budget() {
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_previews_reject_document_indices() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     let mut errors = Vec::new();
     for tool in ["ui_screenshot", "doc_render_preview"] {
         let args = json!({"index": 0, "max_side": 20}).as_object().unwrap().clone();
@@ -1549,7 +1549,7 @@ pub(super) const HEADLESS_FILE_TOOLS: [(&str, &str); 5] = [
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_hides_and_refuses_headless_file_tools() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     // Open the mock app's single connection so it can report everything it saw.
     assert_eq!(call(&client, "ui_inspect", json!({})).await.is_error, Some(false));
     let tools = client.list_all_tools().await.unwrap();
@@ -1571,7 +1571,7 @@ async fn bridge_hides_and_refuses_headless_file_tools() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn headless_previews_preserve_document_indices() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     json_of(&call(&client, "doc_new", json!({"width": 12, "height": 6, "background": "white"})).await);
     json_of(&call(&client, "doc_new", json!({"width": 6, "height": 12, "background": "black"})).await);
     for (args, dimensions, pixel) in [(json!({"index": 0, "max_side": 6}), (6, 3), [255, 255, 255, 255]), (json!({"max_side": 6}), (3, 6), [0, 0, 0, 255])] {
@@ -1595,10 +1595,10 @@ async fn headless_previews_preserve_document_indices() {
 
 #[test]
 fn bridge_rejects_non_loopback() {
-    assert!(PhotocraftMcp::bridge("10.0.0.5:7878", CONTROL_TOKEN).is_err());
-    assert!(PhotocraftMcp::bridge("127.0.0.1:7878", CONTROL_TOKEN).is_ok());
-    assert!(PhotocraftMcp::bridge("localhost:1", CONTROL_TOKEN).is_ok());
-    assert!(PhotocraftMcp::bridge("localhost:1", "short").is_err());
+    assert!(LimonitePaintMcp::bridge("10.0.0.5:7878", CONTROL_TOKEN).is_err());
+    assert!(LimonitePaintMcp::bridge("127.0.0.1:7878", CONTROL_TOKEN).is_ok());
+    assert!(LimonitePaintMcp::bridge("localhost:1", CONTROL_TOKEN).is_ok());
+    assert!(LimonitePaintMcp::bridge("localhost:1", "short").is_err());
 }
 
 /// A bridge with the wrong token stops at the app's challenge proof, before any control method.
@@ -1606,7 +1606,7 @@ fn bridge_rejects_non_loopback() {
 async fn bridge_rejects_wrong_token_before_control_methods() {
     let (addr, app) = fake_app().await;
     let wrong = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    let client = connect(PhotocraftMcp::bridge(&addr, wrong).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, wrong).unwrap()).await;
     let r = call(&client, "ui_inspect", json!({})).await;
     assert_eq!(r.is_error, Some(true));
     // The app's challenge proof does not match the client's token, so nothing more is sent.
@@ -1617,7 +1617,7 @@ async fn bridge_rejects_wrong_token_before_control_methods() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_reports_unreachable_app() {
-    let client = connect(PhotocraftMcp::bridge("127.0.0.1:1", CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge("127.0.0.1:1", CONTROL_TOKEN).unwrap()).await;
     let r = call(&client, "ui_inspect", json!({})).await;
     assert_eq!(r.is_error, Some(true));
     assert!(text(&r).contains("--control"), "{}", text(&r));
@@ -1626,7 +1626,7 @@ async fn bridge_reports_unreachable_app() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn command_batch_description_exposes_non_atomic_semantics_when_tools_are_listed() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let tools = client.list_all_tools().await.unwrap();
     let tool = tools.iter().find(|tool| tool.name == "command_batch").expect("command_batch tool");
     let description = tool.description.as_deref().expect("command_batch description");
@@ -1638,7 +1638,7 @@ async fn command_batch_description_exposes_non_atomic_semantics_when_tools_are_l
 
 #[tokio::test(flavor = "multi_thread")]
 async fn invalid_edit_parameters_do_not_modify_the_document() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     json_of(&call(&client, "doc_new", json!({"width": 8, "height": 8})).await);
     let before = json_of(&call(&client, "doc_inspect", json!({})).await);
     for (id, params, expected) in [
@@ -1666,7 +1666,7 @@ async fn invalid_edit_parameters_do_not_modify_the_document() {
 /// extends the canvas that way, and Reveal All always crops to a frame larger than the canvas.
 #[tokio::test(flavor = "multi_thread")]
 async fn gated_sessions_still_crop_past_the_canvas() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     json_of(&call(&client, "doc_new", json!({"width": 8, "height": 8})).await);
     let size = |doc: &Value| (doc["width"].as_u64().unwrap(), doc["height"].as_u64().unwrap());
     let run = |id: &'static str, params: Value| {
@@ -1690,7 +1690,7 @@ async fn gated_sessions_still_crop_past_the_canvas() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn command_batch_runs_steps_in_order() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     json_of(&call(&client, "doc_new", json!({"width": 32, "height": 32})).await);
     let r = json_of(
         &call(
@@ -1714,7 +1714,7 @@ async fn command_batch_runs_steps_in_order() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn command_batch_step_without_waiting_starts_a_background_job() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     json_of(&call(&client, "doc_new", json!({"width": 600, "height": 400})).await);
     let blur = json!({"id": "filter.blur.gaussianBlur", "params": {"radius": 40}, "wait": false});
     let r = json_of(
@@ -1745,7 +1745,7 @@ async fn command_batch_step_without_waiting_starts_a_background_job() {
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_command_batch_forwards_each_steps_wait() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     let steps = json!([{"id": "filter.blur.gaussianBlur", "wait": false}, {"id": "layer.new.layer"}, {"id": "view.zoomIn"}]);
     let r = json_of(&call(&client, "command_batch", json!({"steps": steps})).await);
     assert_eq!(r["completed"], 3, "{r}");
@@ -1763,7 +1763,7 @@ async fn bridge_command_batch_forwards_each_steps_wait() {
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_ui_pointer_forwards_the_button_and_rejects_unknown_arguments() {
     let (addr, app) = fake_app().await;
-    let client = connect(PhotocraftMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
+    let client = connect(LimonitePaintMcp::bridge(&addr, CONTROL_TOKEN).unwrap()).await;
     let events = json!([{"kind": "down", "x": 5, "y": 6}, {"kind": "up", "x": 5, "y": 6}]);
     let sent = json_of(&call(&client, "ui_pointer", json!({"events": events, "button": "right", "modifiers": {"command": true}})).await);
     assert_eq!(sent, json!({"events": events, "button": "right", "modifiers": {"command": true}}));
@@ -1785,7 +1785,7 @@ async fn bridge_ui_pointer_forwards_the_button_and_rejects_unknown_arguments() {
 /// #368: agents can open the clipboard as a document of its own.
 #[tokio::test(flavor = "multi_thread")]
 async fn new_from_clipboard_opens_the_copy_as_a_document() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     json_of(&call(&client, "doc_new", json!({"width": 40, "height": 30})).await);
     let r = json_of(
         &call(
@@ -1809,7 +1809,7 @@ async fn new_from_clipboard_opens_the_copy_as_a_document() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn command_batch_rejects_too_many_steps() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let steps: Vec<Value> = (0..=photocraft_automation::security::MAX_BATCH_STEPS).map(|_| json!({"id": "command.list"})).collect();
     let r = call(&client, "command_batch", json!({"steps": steps})).await;
     assert_eq!(r.is_error, Some(true));
@@ -1819,7 +1819,7 @@ async fn command_batch_rejects_too_many_steps() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn convention_tools_have_titles_hints_and_strict_schemas() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let tools = client.list_all_tools().await.unwrap();
     assert!(tools.iter().any(|t| t.name == "render_preview"));
     assert!(tools.iter().all(|t| t.name != "doc_render_preview"));
@@ -1869,8 +1869,8 @@ async fn convention_tool_hints_match_what_each_tool_does() {
     let bridge_only =
         [("ui_inspect", READ), ("ui_screenshot", READ), ("ui_pointer", EDITS), ("ui_menu_invoke", EDITS), ("ui_set", EDITS), ("control_call", EDITS)];
     for (mode, server, extra) in [
-        ("headless", PhotocraftMcp::headless(), headless_only.as_slice()),
-        ("bridge", PhotocraftMcp::bridge("127.0.0.1:1", CONTROL_TOKEN).unwrap(), bridge_only.as_slice()),
+        ("headless", LimonitePaintMcp::headless(), headless_only.as_slice()),
+        ("bridge", LimonitePaintMcp::bridge("127.0.0.1:1", CONTROL_TOKEN).unwrap(), bridge_only.as_slice()),
     ] {
         let mut expected: BTreeMap<_, _> = shared.iter().chain(extra).copied().collect();
         let client = connect(server).await;
@@ -1893,7 +1893,7 @@ async fn convention_tool_hints_match_what_each_tool_does() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn convention_unknown_arguments_name_the_key_without_side_effects() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     for (name, args) in [
         ("doc_new", json!({"widht": 8})),
         ("session_list", json!({"surprise": true})),
@@ -1921,7 +1921,7 @@ async fn unknown_tool_does_not_resolve_the_live_backend() {
         CONSULTED.store(true, Ordering::Relaxed);
         false
     };
-    let client = connect(PhotocraftMcp::live(config)).await;
+    let client = connect(LimonitePaintMcp::live(config)).await;
     let result = client.call_tool(CallToolRequestParams::new("not_a_photocraft_tool")).await;
     assert!(result.is_err(), "an unknown tool must return a protocol error");
     assert!(!CONSULTED.load(Ordering::Relaxed));
@@ -1931,7 +1931,7 @@ async fn unknown_tool_does_not_resolve_the_live_backend() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn convention_resources_are_live_json() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let resources = client.list_all_resources().await.unwrap();
     for uri in ["photocraft://document", "photocraft://commands"] {
         assert!(resources.iter().any(|r| r.uri == uri));
@@ -1966,7 +1966,7 @@ async fn convention_resources_are_live_json() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn indexed_document_resources_read_an_inactive_document_without_selecting_it() {
-    let client = connect(PhotocraftMcp::headless()).await;
+    let client = connect(LimonitePaintMcp::headless()).await;
     let templates = client.list_resource_templates(None).await.unwrap();
     let templates = serde_json::to_value(templates).unwrap();
     assert_eq!(templates["resourceTemplates"][0]["uriTemplate"], "photocraft://document/{index}");

@@ -12,7 +12,7 @@ use crate::PhotocraftApp;
 
 type H = Harness<'static, Box<PhotocraftApp>>;
 
-/// The whole app in a window with its own title bar and Windows' captions, whatever the OS or `PHOTOCRAFT_TITLEBAR`.
+/// The whole app in a window with its own title bar and Windows' captions, whatever the OS or `LIMONITEPAINT_TITLEBAR`.
 fn windowed() -> H {
     let mut h = Harness::builder().with_size(vec2(1440.0, 900.0)).with_step_dt(1.0 / 60.0).with_max_steps(64).build_eframe(|cc| {
         use craft::window::policy::{CaptionFamily, Captions, Decision, Desktop, DesktopKind, Frame};

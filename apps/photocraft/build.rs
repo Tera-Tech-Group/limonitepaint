@@ -1,5 +1,5 @@
 //! Records the checkout's git commit for `--version` (`git_checkout.rs`, every target), and on
-//! Windows only embeds the app icon and version info (VERSIONINFO) into `photocraft.exe`.
+//! Windows only embeds the app icon and version info (VERSIONINFO) into `limonitepaint.exe`.
 //!
 //! On every other target the Windows part does nothing. A missing resource compiler is a warning, so a
 //! cross-compile from macOS or Linux still links, unless `PHOTOCRAFT_REQUIRE_WINRES=1` (set by the
@@ -27,8 +27,8 @@ fn main() {
             std::process::exit(1);
         }
     };
-    println!("cargo:rerun-if-changed=../../assets/app-icon/photocraft.ico");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/photocraft-nightly.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/limonitepaint.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/limonitepaint-nightly.ico");
     println!("cargo:rerun-if-env-changed=PHOTOCRAFT_REQUIRE_WINRES");
     println!("cargo:rerun-if-changed=git_checkout.rs");
     git_checkout::emit();
@@ -63,12 +63,12 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "PhotoCraft Nightly" } else { "PhotoCraft" })
-        .set("FileDescription", if nightly { "PhotoCraft Nightly image editor" } else { "PhotoCraft image editor" })
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the PhotoCraft authors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "photocraft.exe")
-        .set("InternalName", "photocraft");
+        .set("ProductName", if nightly { "LimonitePaint Nightly" } else { "LimonitePaint" })
+        .set("FileDescription", if nightly { "LimonitePaint Nightly image editor" } else { "LimonitePaint image editor" })
+        .set("CompanyName", "Norite")
+        .set("LegalCopyright", "Copyright © Norite. Based on PhotoCraft (MIT OR Apache-2.0).")
+        .set("OriginalFilename", "limonitepaint.exe")
+        .set("InternalName", "limonitepaint");
     if nightly {
         // Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", &built_version);
@@ -77,6 +77,6 @@ fn main() {
         if std::env::var_os("PHOTOCRAFT_REQUIRE_WINRES").is_some() {
             panic!("embedding Windows resources failed: {e}");
         }
-        println!("cargo:warning=photocraft.exe built without icon/version resources: {e}");
+        println!("cargo:warning=limonitepaint.exe built without icon/version resources: {e}");
     }
 }

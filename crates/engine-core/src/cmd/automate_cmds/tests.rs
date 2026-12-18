@@ -167,8 +167,8 @@ fn droplets_are_written_and_run() {
         let shim = r["shim"].as_str().unwrap();
         let text = std::fs::read_to_string(shim).unwrap();
         assert!(text.starts_with("#!/bin/sh") && text.contains("droplet"));
-        assert!(text.contains("/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli"));
-        assert!(text.contains("${PHOTOCRAFT_CLI:-}"), "an explicit CLI path must take priority");
+        assert!(text.contains("/Applications/LimonitePaint.app/Contents/MacOS/limonitepaint-cli"));
+        assert!(text.contains("${LIMONITEPAINT_CLI:-}"), "an explicit CLI path must take priority");
         use std::os::unix::fs::PermissionsExt;
         assert_ne!(std::fs::metadata(shim).unwrap().permissions().mode() & 0o111, 0, "executable");
     }
@@ -301,7 +301,7 @@ fn droplet_shim_passes_shell_metacharacters_as_a_literal_path() {
     let output = std::process::Command::new(shim)
         .arg(&input)
         .current_dir(&dir)
-        .env("PHOTOCRAFT_CLI", &cli)
+        .env("LIMONITEPAINT_CLI", &cli)
         .env("PHOTOCRAFT_CAPTURE", &capture)
         .env("PHOTOCRAFT_EXPECTED_INPUT", &input)
         .output()

@@ -1,4 +1,4 @@
-German morphology-derived word list for PhotoCraft
+German morphology-derived word list for LimonitePaint
 
 Derived from German part-of-speech dictionary (german-pos-dict), Daniel Naber
 and contributors. Original source: Morphy by Wolfgang Lezius, extended by

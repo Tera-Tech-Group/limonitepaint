@@ -27,7 +27,7 @@ for one agent working sequentially (calibration in
 
 The core workflows a typical Photoshop professional runs every day, checked end to end on the main
 platform (macOS, 0.6.0), including saving and reopening the work. Any **no**, or a **partial**
-that blocks the workflow, would make PhotoCraft pre-alpha.
+that blocks the workflow, would make LimonitePaint pre-alpha.
 
 The **Hours to pass** column uses the [2026-10-10 calibration](target-app-parity.md#remaining-effort-and-calibration).
 
@@ -41,7 +41,7 @@ The **Hours to pass** column uses the [2026-10-10 calibration](target-app-parity
 | Exchange PSDs with Photoshop users: open a client PSD, edit, send a PSD back | partial (not blocking for alpha; blocking for beta) | Photoshop-authored oracle 133/256 render as Photoshop does; most exports open in Photoshop (smart objects verified), but some don't (#9091, #11602 open; #1281 closed 2026-11-10; #2469 duplicate of #7698, fixed by #7773 merged 2026-10-21); Photoshop re-open of our exports is not test-covered | 0 for alpha; 150–250 h for beta (G1) |
 
 **Result: passes.** Every core workflow completes end to end and the work saves and reopens in
-PhotoCraft; the partial rows are depth and fidelity gaps with workarounds, not blockers. Ready for
+LimonitePaint; the partial rows are depth and fidelity gaps with workarounds, not blockers. Ready for
 real work is ~45%, inside the alpha band (~40–75%), but close to its floor.
 
 ## Milestones
@@ -62,7 +62,7 @@ real work is ~45%, inside the alpha band (~40–75%), but close to its floor.
 | M11 Automation + formats | 🟡 | MCP (headless + live bridge), batch, Image Processor, prefs over MCP; DoD test passes (10 agent tasks over MCP, `automation/tests/it/agent_tasks.rs`); since 2026-10-07 the CLI rejects unknown flags and answers `<subcommand> --help`, batch runs report same-name outputs instead of overwriting them, MCP `command_batch` steps can start background jobs, and headless saves never flatten over the opened file; JP2 / DICOM / DPX / C2PA pending |
 | M12 Pro parity | 🟡 | CMYK / Lab / Indexed / Bitmap / Duotone, ICC + soft proofing, channels + Quick Mask, smart-object stack modes, artboards, layer comps; print, HDR, timeline pending; Photomerge is implemented, with real-world quality validation still open |
 
-Releases, as published on [GitHub Releases](https://github.com/storytold/photocraft/releases),
+Releases, as published on [GitHub Releases](https://norite.studio/limonitepaint),
 oldest first (dates from the release entries; every published release name maps 1:1 to its tag;
 nightly pre-releases are not listed):
 

@@ -1,6 +1,6 @@
-# PhotoCraft release regression
+# LimonitePaint release regression
 
-The existing PhotoCraft Release workflow reads [brush-pressure.json](brush-pressure.json) after packaging and verifying the universal macOS DMG. The catalog runs only in the release profile. Brush pressure is required. The broader suite is advisory while the macOS Actions runner is qualified.
+The existing LimonitePaint Release workflow reads [brush-pressure.json](brush-pressure.json) after packaging and verifying the universal macOS DMG. The catalog runs only in the release profile. Brush pressure is required. The broader suite is advisory while the macOS Actions runner is qualified.
 
 The shared Python runner checks the package hash and embedded build commit, mounts the DMG, and calls the Python scenario in the catalog. Each scenario uses only the Python standard library and the shared runner helpers. The desktop cases use isolated settings, temporary documents, and authenticated loopback control. Brush pressure and MCP drive the bundled headless CLI. CI uploads evidence separately from the app download.
 
@@ -18,7 +18,7 @@ The shared Python runner checks the package hash and embedded build commit, moun
 
 These are Apple Silicon slices. The plan also calls for platform-specific installs, real-device behavior, native input, a broader PSD corpus, recovery permissions and migration, and comparisons against reference behavior. The published Dec 15 Nightly disables desktop control. Use a control-enabled release package for this catalog.
 
-The synthetic [pressure samples](fixtures/brush-pressure.json) and [marker geometry](fixtures/transform-marker.json) are authored for PhotoCraft under its repository license. The [PNG generator](document_smoke.py) and PhotoCraft itself create all documents used by the new scenarios at runtime.
+The synthetic [pressure samples](fixtures/brush-pressure.json) and [marker geometry](fixtures/transform-marker.json) are authored for LimonitePaint under its repository license. The [PNG generator](document_smoke.py) and LimonitePaint itself create all documents used by the new scenarios at runtime.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ staged=/path/to/staged
 catalog=tests/regression/brush-pressure.json
 
 python3 -B "$runner" check-release --manifest "$catalog" --target macos-arm64 \
-  --artifacts-dir "$staged" --artifact macos-universal-dmg PhotoCraft.dmg \
+  --artifacts-dir "$staged" --artifact macos-universal-dmg LimonitePaint.dmg \
   --output /path/to/new-release-evidence
 ```
 
@@ -38,7 +38,7 @@ To iterate on a case, use the inventory from a previous run or generate it with 
 
 ```sh
 python3 -B "$runner" inventory --manifest "$catalog" --artifacts-dir "$staged" \
-  --artifact macos-universal-dmg PhotoCraft.dmg > /path/to/candidate.json
+  --artifact macos-universal-dmg LimonitePaint.dmg > /path/to/candidate.json
 
 python3 -B "$runner" run --manifest "$catalog" --profile release --target macos-arm64 \
   --scenario desktop-pixels-and-masks --candidate /path/to/candidate.json \

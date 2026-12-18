@@ -11,7 +11,7 @@ use photocraft_raster::Surface;
 
 use crate::linked::{LibraryLink, embedded_uuids, encode_library_linked_file, is_embedded, is_library_linked, library_link, library_uuids};
 
-/// A smart object embedding a 2×2 PhotoCraft document filled with `grey`.
+/// A smart object embedding a 2×2 LimonitePaint document filled with `grey`.
 fn smart_layer(name: &str, grey: f32) -> Layer {
     let mut contents = Document::new("contents", Size::new(2, 2), ColorMode::Rgb, SampleType::U8);
     let mut pixels = Surface::new(contents.pixel_format());

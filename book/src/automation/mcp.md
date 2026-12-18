@@ -25,9 +25,9 @@ photocraft-cli mcp --bridge 127.0.0.1:7878 --control-token-file /private/path/co
 Use absolute root paths in MCP client configurations, since a relative root is resolved from the
 client's launch directory. In bridge mode the roots are configured on the desktop app, and root
 flags on `photocraft-cli mcp --bridge` are rejected. Explicit `--control-token` and
-`--control-token-file` flags require `--bridge` (or `PHOTOCRAFT_CONTROL_PORT`) and are mutually
-exclusive; bridge credentials can also come from `PHOTOCRAFT_CONTROL_TOKEN` or
-`PHOTOCRAFT_CONTROL_TOKEN_FILE`. `--headless`, `--gpu`, `--no-gpu` and `--help`/`-h` take no value. Other launch options
+`--control-token-file` flags require `--bridge` (or `LIMONITEPAINT_CONTROL_PORT`) and are mutually
+exclusive; bridge credentials can also come from `LIMONITEPAINT_CONTROL_TOKEN` or
+`LIMONITEPAINT_CONTROL_TOKEN_FILE`. `--headless`, `--gpu`, `--no-gpu` and `--help`/`-h` take no value. Other launch options
 take one non-empty value; only `--automation-read-root` may repeat, adding ordered read directories. Stray positional arguments,
 missing values and options for the wrong mode are usage errors (exit 2) reported on stderr before
 the server starts.
@@ -40,13 +40,13 @@ The release packages ship `photocraft-cli` alongside the desktop app, so no buil
 
 | Install | CLI |
 |---|---|
-| Windows (MSI) | `%LOCALAPPDATA%\Programs\ArtCraft\PhotoCraft\photocraft-cli.exe` by default (`C:\Program Files\ArtCraft\PhotoCraft\photocraft-cli.exe` for an all-users install, under `Program Files (x86)` instead for the 32-bit build, or wherever you installed it otherwise), not on `PATH` |
-| Linux (deb, rpm) | `/usr/bin/photocraft-cli` |
+| Windows (MSI) | `%LOCALAPPDATA%\Programs\Norite\LimonitePaint\limonitepaint-cli.exe` by default (`C:\Program Files\Norite\LimonitePaint\limonitepaint-cli.exe` for an all-users install, under `Program Files (x86)` instead for the 32-bit build, or wherever you installed it otherwise), not on `PATH` |
+| Linux (deb, rpm) | `/usr/bin/limonitepaint-cli` |
 | macOS | the separate `photocraft-cli-<version>-macos-<arch>.zip` release asset (the `.app` holds only the desktop app) |
 
 ```sh
 # Windows (PowerShell), default install folder
-claude mcp add photocraft -- "$env:LOCALAPPDATA\Programs\ArtCraft\PhotoCraft\photocraft-cli.exe" mcp --headless --automation-read-root <dir> --automation-write-root <dir>
+claude mcp add photocraft -- "$env:LOCALAPPDATA\Programs\Norite\LimonitePaint\limonitepaint-cli.exe" mcp --headless --automation-read-root <dir> --automation-write-root <dir>
 # Linux, or macOS with the CLI unzipped onto PATH
 claude mcp add photocraft -- photocraft-cli mcp --headless --automation-read-root <dir> --automation-write-root <dir>
 ```
@@ -62,7 +62,7 @@ The launcher's switch (off by default) opens the same loopback, token-authentica
 listener as `--control`, with a token the app keeps in its settings folder (`agent-control.token`,
 user-only on Unix; delete it for a new one). The folders chosen in Preferences › AI Integrations
 are the desktop process's roots, and the roots of a `mcp` headless session only when agents may
-use the app and *When PhotoCraft is closed* is set to work without a window.
+use the app and *When LimonitePaint is closed* is set to work without a window.
 
 The current server does not issue scoped sessions or distinguish trusted tools from high-impact tools. Authentication proves possession of the token; it does not restrict an authenticated client to document-only access. Do not expose either transport through an untrusted broker, shell, proxy, or remote service without adding an external policy boundary.
 

@@ -832,7 +832,7 @@ fn save_dng_with_keywords(big_endian: bool, tuned: bool, tag: u16, value: Val) -
     let encoded = photocraft_io::export(&raw.document, "keywords.psd", &Default::default()).unwrap();
     let saved = import("keywords.psd", &encoded.bytes).unwrap().document.metadata;
     let exif = saved.exif.as_deref().expect("EXIF remains in the PSD");
-    assert_eq!(photocraft_algo::exif::read(exif).make.as_deref(), Some("Photocraft"));
+    assert_eq!(photocraft_algo::exif::read(exif).make.as_deref(), Some("LimonitePaint"));
     let tiff = craft_tiff::Tiff::parse(exif).unwrap();
     let gps = tiff.ifds[0].gps.as_ref().expect("the GPS directory survives the PSD save");
     assert_eq!(gps.string(tags::GPS_LATITUDE_REF).as_deref(), Some("N"));

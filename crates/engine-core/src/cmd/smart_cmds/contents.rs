@@ -205,7 +205,7 @@ pub(super) fn convert_to_embedded_layers(s: &mut Session, ids: &[LayerId]) -> Re
 const SHAPE_SLACK: f64 = 1e-3;
 
 /// The contents' box in source pixels: what the placement maps into the document, so the frame
-/// the art stands in. Contents PhotoCraft can't decode itself (a native AI, PDF or EPS vector
+/// the art stands in. Contents LimonitePaint can't decode itself (a native AI, PDF or EPS vector
 /// with no display preview, #11529) keep the frame their PSD placed layer recorded.
 ///
 /// This is also why the frame needs no extra state on the object: it is the placement of the current
@@ -407,11 +407,11 @@ pub(super) fn compose_fit(sm: &mut SmartObject, m: &Affine, rebase: Option<&Affi
 /// showed it in instead of being scaled by the two sizes' ratio and shifted off it (#10553).
 ///
 /// `None` when there is nothing to restate: no `SoLd` record, contents that can't be measured, or
-/// a stored size that already is the contents' pixel size (every file PhotoCraft writes), so the
+/// a stored size that already is the contents' pixel size (every file LimonitePaint writes), so the
 /// placement stays exactly as it was.
 pub(super) fn psd_units_fit(doc: &Document, sm: &SmartObject) -> Option<(Affine, [f64; 4])> {
     let stored = placed_frame(sm)?;
-    // A native vector's preview frame is the exact (possibly fractional) size PhotoCraft stores;
+    // A native vector's preview frame is the exact (possibly fractional) size LimonitePaint stores;
     // its rounded display canvas must not stand in for it.
     let pixels = preview_frame_box(doc, sm).or_else(|| source_box(doc, sm))?;
     let m = fit_map(stored, pixels, Fit::Contents)?;

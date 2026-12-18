@@ -146,7 +146,7 @@ fn gpu_display_shadows_match_independent_icc_reference_at_all_depths() {
         eprintln!("skipping: no GPU adapter");
         return;
     };
-    if !gpu_canvas::supports_f16_canvas(&rs.adapter) || std::env::var("PHOTOCRAFT_CANVAS_F16").as_deref() == Ok("0") {
+    if !gpu_canvas::supports_f16_canvas(&rs.adapter) || std::env::var("LIMONITEPAINT_CANVAS_F16").as_deref() == Ok("0") {
         eprintln!("skipping: adapter can't render/filter Rgba16Float");
         return;
     }

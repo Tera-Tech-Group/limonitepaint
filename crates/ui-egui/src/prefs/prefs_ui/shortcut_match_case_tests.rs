@@ -1,6 +1,6 @@
 //! #14317: Edit › Keyboard Shortcuts has a Match Case box beside Search, off when the dialog opens.
 //! The box and its matching are craft-menu's (`Options::match_case`, with its own trials); this
-//! checks that PhotoCraft's dialog turns it on and that ticking it changes what the search finds.
+//! checks that LimonitePaint's dialog turns it on and that ticking it changes what the search finds.
 
 use egui::accesskit::{Role, Toggled};
 use egui_kittest::kittest::{NodeT, Queryable};

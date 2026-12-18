@@ -1,4 +1,4 @@
-//! Smart objects and smart filters made in PhotoCraft survive a PSD save and open (#215): the
+//! Smart objects and smart filters made in LimonitePaint survive a PSD save and open (#215): the
 //! layer comes back as a live smart object (not pixels) with the same nested document (embedded
 //! in `lnk2` as a PSB), transform, filter list and filter mask, and re-renders like before.
 //!
@@ -981,7 +981,7 @@ fn replace_contents_and_via_copy_keep_a_psd_placed_layer_in_its_frame() {
 }
 
 /// #10518: a PSD opened in a fresh session with an original smart object ("Design") and two
-/// copies of it, both named "Fold", whose warp is stored in a style PhotoCraft can't read.
+/// copies of it, both named "Fold", whose warp is stored in a style LimonitePaint can't read.
 /// Returns the session, the import warnings, the copies' ids and the original's id.
 fn unreadable_warp_copies() -> (Session, Vec<String>, Vec<u64>, u64) {
     use photocraft_geom::warp::{Warp, WarpStyle};
@@ -1012,7 +1012,7 @@ fn unreadable_warp_copies() -> (Session, Vec<String>, Vec<u64>, u64) {
     })
     .unwrap();
     let psd = photocraft_io::export(&s.active().unwrap().doc, "psd", &Default::default()).unwrap().bytes;
-    // The copy's warp as a style PhotoCraft doesn't know (same length, so the file stays well formed).
+    // The copy's warp as a style LimonitePaint doesn't know (same length, so the file stays well formed).
     let (from, to) = (b"warpArc".as_slice(), b"warpZzz".as_slice());
     let at: Vec<usize> = psd.windows(from.len()).enumerate().filter(|(_, w)| *w == from).map(|(i, _)| i).collect();
     assert!(!at.is_empty(), "the copy's warp is in the file");
@@ -1043,7 +1043,7 @@ fn assert_one_warp_line_per_copy(out: &serde_json::Value, folds: &[u64]) {
     assert!(!warnings.iter().any(|w| w.contains("\"Design\"")), "the original's placement reads: {out}");
 }
 
-/// #10518: a linked copy whose PSD warp PhotoCraft can't read opens with the warped pixels the
+/// #10518: a linked copy whose PSD warp LimonitePaint can't read opens with the warped pixels the
 /// file stored, so nothing looks wrong until Replace Contents re-renders it from the new source
 /// without that warp. Both steps say so; the original, whose placement reads, stays quiet. Two
 /// such copies share one name, as mockup copies often do: each still gets its own line.

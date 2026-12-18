@@ -41,7 +41,7 @@ fn the_menus_tab_starts_at_the_built_in_default_set() {
     let mut s = crate::session();
     let r = menus(&mut s, json!({}));
     assert_eq!(r["activeSet"], json!(""), "no saved set is in use");
-    assert_eq!(r["defaultsName"], json!("PhotoCraft Defaults"), "the built-in set's name");
+    assert_eq!(r["defaultsName"], json!("LimonitePaint Defaults"), "the built-in set's name");
     assert_eq!(r["sets"], json!([]), "nothing saved yet");
     assert_eq!(r["modified"], json!(false), "the menus are the built-in set");
 }
@@ -84,7 +84,7 @@ fn new_always_makes_a_set_from_the_menus_in_use() {
 #[test]
 fn delete_is_refused_for_the_built_in_set_and_the_menus_stay() {
     let mut s = crate::session();
-    let err = s.execute("edit.menus", json!({"deleteSet": "PhotoCraft Defaults"})).unwrap_err().to_string();
+    let err = s.execute("edit.menus", json!({"deleteSet": "LimonitePaint Defaults"})).unwrap_err().to_string();
     assert!(err.contains("built-in"), "{err}");
     s.execute("edit.menus", json!({"hide": ["edit.fade"], "saveSet": "Mine"})).unwrap();
     s.execute("edit.menus", json!({"hide": ["edit.paste"]})).unwrap();
@@ -110,7 +110,7 @@ fn loading_a_set_applies_before_the_call_s_own_changes() {
     assert_eq!(s.prefs().menus.colors["edit.fill"], "red");
     assert_eq!(menus(&mut s, json!({}))["modified"], json!(true), "that extra edit is unsaved");
     // The built-in set by name, as the dropdown's first entry.
-    s.execute("edit.menus", json!({"useSet": "PhotoCraft Defaults"})).unwrap();
+    s.execute("edit.menus", json!({"useSet": "LimonitePaint Defaults"})).unwrap();
     assert!(s.prefs().menus.hidden.is_empty() && s.prefs().menus.colors.is_empty());
     let err = s.execute("edit.menus", json!({"useSet": "Nope"})).unwrap_err().to_string();
     assert!(err.contains("no menu set named `Nope`"), "{err}");
@@ -237,7 +237,7 @@ fn a_save_of_a_legacy_set_keeps_the_row_the_engine_cannot_hide() {
 fn a_saved_set_holds_only_valid_colours_and_a_bounded_count() {
     let mut s = crate::session();
     assert!(s.execute("edit.menus", json!({"sets": {"A": {"colors": {"edit.fill": "plaid"}}}})).is_err(), "unknown colour");
-    assert!(s.execute("edit.menus", json!({"sets": {"PhotoCraft Defaults": {}}})).is_err(), "the built-in name is reserved");
+    assert!(s.execute("edit.menus", json!({"sets": {"LimonitePaint Defaults": {}}})).is_err(), "the built-in name is reserved");
     let many: serde_json::Map<String, Value> = (0..=64).map(|i| (format!("S{i}"), json!({}))).collect();
     assert!(s.execute("edit.menus", json!({"sets": many})).is_err(), "65 sets in one call");
     for i in 0..64 {
@@ -341,7 +341,7 @@ fn a_set_written_to_a_file_reads_back_as_the_same_set() {
     // The issue's "writes and reads the measured layout": one element per changed item, and every
     // one of those changes comes back.
     let s = set(&["file.new", "edit.fade"], &[("edit.fade", "red"), ("layer.mergeVisible", "gray")]);
-    let read = from_mnu(&to_mnu("Darkroom", &s, &[])).expect("what PhotoCraft writes reads back");
+    let read = from_mnu(&to_mnu("Darkroom", &s, &[])).expect("what LimonitePaint writes reads back");
     assert_eq!(hidden_of(&read.set), vec!["edit.fade".to_string(), "file.new".to_string()]);
     assert_eq!(read.set.colors, s.colors, "both colours came back, gray as number 7");
     assert!(read.kept.is_empty(), "every row was ours: {read:?}");
@@ -402,7 +402,7 @@ fn the_measured_command_numbers_name_our_commands_in_both_directions() {
     }
     // Only the measured ids: a row of another number is an unknown entry, not a guess. The file
     // browser rows (1520, 1530), Paste Special (1298) and the Info panel rows (3127, 7959) name
-    // items PhotoCraft's menu tree has no command for yet.
+    // items LimonitePaint's menu tree has no command for yet.
     assert_eq!(REF_ITEMS.len(), measured.len(), "no number beyond the measured list");
     for number in [1520, 1530, 1298, 3127, 7959] {
         assert_eq!(ref_command(number), None, "{number} is not one of ours");
@@ -678,7 +678,7 @@ fn a_refused_move_leaves_the_old_file_and_no_staging() {
 #[test]
 fn a_file_the_reference_application_wrote_reads_as_a_set() {
     // Photoshop's own file: its root name, the byte-order mark its writer puts first, and two rows
-    // for File › Close — a colour and a hide. An item PhotoCraft can colour but not hide (#14335)
+    // for File › Close — a colour and a hide. An item LimonitePaint can colour but not hide (#14335)
     // still reads as hidden here, which is what the settings-file path does too:
     // `a_hand_edited_set_leaves_an_item_that_cannot_be_hidden_shown` pins that the menus show it.
     let text = format!(
@@ -756,7 +756,7 @@ fn a_name_that_works_names_one_file_and_names_the_set_back() {
     // The names the row and the Save dialog really produce still get their one file in the folder,
     // and the file names that set back (`set_name_of(path_of(name)) == name`).
     let (_tmp, dir) = folder_with(&[]);
-    for name in ["Mine", "Dark Room", "Web.v2", "PhotoCraft Defaults Copy", "Menus (modified)", ".Hidden"] {
+    for name in ["Mine", "Dark Room", "Web.v2", "LimonitePaint Defaults Copy", "Menus (modified)", ".Hidden"] {
         let want = file_name(name);
         let path = path_of(&dir, name).expect("`{name}` names a set file");
         assert_eq!(path, dir.join(&want), "one file inside the folder, not a path through it");

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for macOS, compile step only (no signing material):
 #
-#   $DIST/photocraft-<version>-macos-$ARCH-nightly.zip   PhotoCraft Nightly.app, unsigned
+#   $DIST/limonitepaint-<version>-macos-$ARCH-nightly.zip   LimonitePaint Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64|x86_64
 #
@@ -31,15 +31,15 @@ nightly_refuse_signing_env
 nightly_init macos "$ARCH" "$ARCH-apple-darwin"
 # Keep in sync with LSMinimumSystemVersion in Info.plist.in (as package.sh).
 export MACOSX_DEPLOYMENT_TARGET=11.0
-OUTPUT="$DIST/photocraft-$VERSION-macos-$ARCH-nightly.zip"
+OUTPUT="$DIST/limonitepaint-$VERSION-macos-$ARCH-nightly.zip"
 [[ ! -e "$OUTPUT" && ! -L "$OUTPUT" ]] || nightly_die 'refusing to replace an existing nightly archive'
 nightly_compile_gui
 
 APP="$NIGHTLY_WORK/stage/$MAC_NIGHTLY_APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/docs"
-cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/PhotoCraft"
-chmod 755 "$APP/Contents/MacOS/PhotoCraft"
-cp "$ROOT/assets/app-icon/photocraft-nightly.icns" "$APP/Contents/Resources/photocraft-nightly.icns"
+cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/LimonitePaint"
+chmod 755 "$APP/Contents/MacOS/LimonitePaint"
+cp "$ROOT/assets/app-icon/limonitepaint-nightly.icns" "$APP/Contents/Resources/limonitepaint-nightly.icns"
 # Launcher admits notices under Resources/docs, not beside the icon.
 nightly_copy_notices "$APP/Contents/Resources/docs"
 # The private mktemp cwd is the helper authority root: stage the template inside it.

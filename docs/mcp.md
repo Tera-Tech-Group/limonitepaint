@@ -2,7 +2,7 @@
 
 ## Set up
 
-Agents use PhotoCraft through its own CLI alone: `photocraft-cli mcp` is an MCP server on stdio.
+Agents use LimonitePaint through its own CLI alone: `photocraft-cli mcp` is an MCP server on stdio.
 
 1. Install `photocraft-cli` onto `PATH` with `cargo install --path apps/photocraft-cli --locked`
    ([details below](#install-and-register)), or use the one a release ships
@@ -23,7 +23,7 @@ With `--headless`, as above, the agent can open files only below the read root a
 below the write root; leaving a root out denies that direction of file access. See [Start a session](#start-a-session) for more
 read roots and what a write root allows. `--headless` runs an in-process engine session without
 a window; without it, a build with the suite's experimental `AI-MCP` flag may reach the open
-PhotoCraft window instead. To drive a running PhotoCraft from scripts or tests, start it with
+LimonitePaint window instead. To drive a running LimonitePaint from scripts or tests, start it with
 `photocraft --control <port>` and use `photocraft-cli mcp --bridge` (below).
 
 ## Install and register
@@ -51,7 +51,7 @@ Register the installed command with the configuration in [Set up](#set-up); agen
 a command line for adding servers take the same command and arguments for the server they start:
 `photocraft-cli mcp --headless --automation-read-root /work/project --automation-write-root /work/project`.
 
-Linux `.deb` and `.rpm` packages already install `/usr/bin/photocraft-cli`; those users
+Linux `.deb` and `.rpm` packages already install `/usr/bin/limonitepaint-cli`; those users
 can skip the source install. Other release locations are listed in the
 [installed-release guide](../book/src/automation/mcp.md#from-an-installed-release).
 Installing the CLI does not start or register an MCP server automatically.
@@ -65,7 +65,7 @@ not put the CLI on `PATH`.
 
 ## Start a session
 
-PhotoCraft follows the same conventions as FilmCraft #28. Start a headless session:
+LimonitePaint follows the same conventions as FilmCraft #28. Start a headless session:
 
 ```sh
 photocraft-cli mcp --headless \
@@ -106,15 +106,15 @@ Bridge mode uses `--bridge` and `--control-token-file` as described in
 [development.md](development.md). Configure all roots on the desktop process; passing root flags
 to `photocraft-cli mcp --bridge` is a usage error because the bridge cannot grant them.
 UI tools require a running desktop app. The desktop environment variable
-`PHOTOCRAFT_AUTOMATION_READ_ROOT` supplies one fallback directory only when no explicit read-root
+`LIMONITEPAINT_AUTOMATION_READ_ROOT` supplies one fallback directory only when no explicit read-root
 flags are present; explicit flags replace it, preserving CLI order. Similarly, one explicit
-write-root flag overrides `PHOTOCRAFT_AUTOMATION_WRITE_ROOT`. These variables do not grant
+write-root flag overrides `LIMONITEPAINT_AUTOMATION_WRITE_ROOT`. These variables do not grant
 headless CLI file access.
 
 A client has the full rights of the roots it is given: it can read any file below the read
 root, and `doc_save`, `doc_export` and the export tools can create files anywhere below the
 write root. `doc_save` and `doc_export` replace an existing file only when its extension is an
-image or document format PhotoCraft writes (PNG, JPEG, TIFF, PSD, PSB, .pcraft, OpenRaster,
+image or document format LimonitePaint writes (PNG, JPEG, TIFF, PSD, PSB, .pcraft, OpenRaster,
 PDF, …) or its bytes are an image; anything else (`src/main.rs`, `.env`) is refused and left
 untouched. The multi-file exports (layers, data sets) never replace a file. An agent reads
 text from documents (layer names, metadata) that may try to steer it, so prefer a dedicated
@@ -123,15 +123,15 @@ output folder as the write root over a whole project.
 Use absolute root paths in MCP client configurations, since a relative root is resolved from
 the client's launch directory. In bridge mode, configure roots on the **desktop app**; root
 flags on `photocraft-cli mcp --bridge` are rejected. Explicit `--control-token` and
-`--control-token-file` flags require `--bridge` (or `PHOTOCRAFT_CONTROL_PORT`) and are mutually
-exclusive. Bridge credentials can also come from `PHOTOCRAFT_CONTROL_TOKEN` or `PHOTOCRAFT_CONTROL_TOKEN_FILE`.
+`--control-token-file` flags require `--bridge` (or `LIMONITEPAINT_CONTROL_PORT`) and are mutually
+exclusive. Bridge credentials can also come from `LIMONITEPAINT_CONTROL_TOKEN` or `LIMONITEPAINT_CONTROL_TOKEN_FILE`.
 
 MCP and `serve` switches such as `--headless`, `--gpu`, `--no-gpu` and `--help`/`-h` take no
 value. Value options take one non-empty value each; `--automation-read-root` may repeat to
 add ordered read directories, while other launch options cannot be repeated. Missing values, stray positional arguments and options for the wrong mode are
 usage errors (exit 2), reported on stderr before the server starts; stdout stays available for
 protocol messages. For `serve`, explicit credential flags require `--port` (or
-`PHOTOCRAFT_CONTROL_PORT`); stdio needs no control token.
+`LIMONITEPAINT_CONTROL_PORT`); stdio needs no control token.
 
 ## Tools and resources
 

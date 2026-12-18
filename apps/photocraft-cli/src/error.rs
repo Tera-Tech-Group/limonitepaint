@@ -44,7 +44,7 @@ pub(crate) enum CliError {
     PathNotUtf8 { what: &'static str, path: PathBuf },
     #[error("{0} file(s) failed")]
     FilesFailed(usize),
-    #[error("invalid value '{0}' for 'PHOTOCRAFT_GPU': expected '1' or '0'")]
+    #[error("invalid value '{0}' for 'LIMONITEPAINT_GPU': expected '1' or '0'")]
     GpuEnvironment(String),
     #[error("{0}")]
     Other(String),

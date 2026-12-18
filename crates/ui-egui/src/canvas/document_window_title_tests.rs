@@ -100,7 +100,7 @@ fn desktop() -> (Harness<'static, App>, Rc<RefCell<Host>>) {
     let shared = host.clone();
     egui::Context::set_immediate_viewport_renderer(move |ctx, viewport| Host::render(&shared, ctx, viewport));
     let mut h = Harness::builder().with_size(vec2(900.0, 700.0)).with_step_dt(1.0 / 60.0).with_max_steps(64).build_eframe(|cc| {
-        // The app's own frame with Windows' captions, whatever the OS or `PHOTOCRAFT_TITLEBAR`: the bar these tests drive
+        // The app's own frame with Windows' captions, whatever the OS or `LIMONITEPAINT_TITLEBAR`: the bar these tests drive
         // has Minimize, Maximize and Close.
         use craft::window::policy::{CaptionFamily, Captions, Decision, Desktop, DesktopKind, Frame};
         let frame = Frame::Integrated(Captions { family: CaptionFamily::Windows, layout: craft::window::Layout::default() });

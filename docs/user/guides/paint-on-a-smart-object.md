@@ -1,6 +1,6 @@
 ---
 title: Paint on a Smart Object
-description: Why painting tools and the Classic gradient can't change a Smart Object's pixels in PhotoCraft, and three ways to paint on one anyway.
+description: Why painting tools and the Classic gradient can't change a Smart Object's pixels in LimonitePaint, and three ways to paint on one anyway.
 order: 60
 ---
 

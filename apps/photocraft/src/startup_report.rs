@@ -1,7 +1,7 @@
 //! Telling the user why a launch failed when there is no window to say it in (#7643).
 //!
 //! A desktop launch has no console — release builds are GUI-subsystem apps on Windows — so the
-//! `Err` that ends `main` used to vanish and PhotoCraft "just closed". This shows one native
+//! `Err` that ends `main` used to vanish and LimonitePaint "just closed". This shows one native
 //! dialog with the error, the renderer that was tried and the log file to attach. The text is
 //! English diagnostics, like Help › System Info, so a bug report reads the same in every language.
 //!
@@ -38,7 +38,7 @@ fn has_display() -> bool {
 /// The dialog's text: the error, the renderer that was tried and why it wasn't the preference,
 /// the version and, when one was opened, the log file.
 pub fn text(error: &str, renderer: &str, note: Option<&str>, version: &str, log: Option<&Path>) -> String {
-    body("PhotoCraft could not start.", error, renderer, note, version, log)
+    body("LimonitePaint could not start.", error, renderer, note, version, log)
 }
 
 /// [`text`] for a window that had been open: the app started fine and then lost its window (a
@@ -46,7 +46,14 @@ pub fn text(error: &str, renderer: &str, note: Option<&str>, version: &str, log:
 /// the wrong path. Crash recovery can only offer what autosave had written before the window
 /// was lost, so the wording stays conditional.
 pub fn closed_text(error: &str, renderer: &str, note: Option<&str>, version: &str, log: Option<&Path>) -> String {
-    body("PhotoCraft closed unexpectedly. Documents with unsaved changes may be offered for recovery at the next start.", error, renderer, note, version, log)
+    body(
+        "LimonitePaint closed unexpectedly. Documents with unsaved changes may be offered for recovery at the next start.",
+        error,
+        renderer,
+        note,
+        version,
+        log,
+    )
 }
 
 fn body(headline: &str, error: &str, renderer: &str, note: Option<&str>, version: &str, log: Option<&Path>) -> String {
@@ -76,7 +83,7 @@ pub struct Report {
 /// The log line's headline for a launch that ended with an error, in English like the rest of
 /// the log; `started`: the window had shown its first frames.
 pub fn log_headline(started: bool) -> &'static str {
-    if started { "PhotoCraft closed unexpectedly" } else { "PhotoCraft could not start" }
+    if started { "LimonitePaint closed unexpectedly" } else { "LimonitePaint could not start" }
 }
 
 /// The [`Report`] for a launch that ended with `error`; `started`: the window had shown its first
@@ -84,12 +91,12 @@ pub fn log_headline(started: bool) -> &'static str {
 pub fn report(started: bool, error: &str, renderer: &str, note: Option<&str>, version: &str, log: Option<&Path>) -> Report {
     if started {
         Report {
-            title: photocraft_ui_egui::i18n::t("PhotoCraft closed unexpectedly"),
+            title: photocraft_ui_egui::i18n::t("LimonitePaint closed unexpectedly"),
             body: closed_text(error, renderer, note, version, log),
             kind: "unexpected-exit",
         }
     } else {
-        Report { title: photocraft_ui_egui::i18n::t("PhotoCraft could not start"), body: text(error, renderer, note, version, log), kind: "startup-failure" }
+        Report { title: photocraft_ui_egui::i18n::t("LimonitePaint could not start"), body: text(error, renderer, note, version, log), kind: "startup-failure" }
     }
 }
 
@@ -122,14 +129,14 @@ mod tests {
 
     #[test]
     fn the_text_names_the_error_renderer_version_and_log() {
-        let log = Path::new("/home/me/.config/photocraft/logs/photocraft.log");
+        let log = Path::new("/home/me/.config/limonitepaint/logs/limonitepaint.log");
         let body = text("no adapter for Vulkan", "dx12", None, "0.15.1 (abc1234)", Some(log));
         for part in [
             "could not start",
             "no adapter for Vulkan",
             "Renderer: dx12",
             "Version: 0.15.1 (abc1234)",
-            "Log file: /home/me/.config/photocraft/logs/photocraft.log",
+            "Log file: /home/me/.config/limonitepaint/logs/limonitepaint.log",
         ] {
             assert!(body.contains(part), "{part:?} missing from {body:?}");
         }
@@ -140,7 +147,7 @@ mod tests {
 
     #[test]
     fn a_window_lost_after_starting_does_not_say_it_could_not_start() {
-        let log = Path::new("/home/me/.config/photocraft/logs/photocraft.log");
+        let log = Path::new("/home/me/.config/limonitepaint/logs/limonitepaint.log");
         let note = "the previous start didn't finish on vulkan; using gl";
         let body = closed_text("winit EventLoopError: Exit Failure: 1", "gl", Some(note), "0.18.0", Some(log));
         let startup = format!("Startup: {note}");
@@ -151,7 +158,7 @@ mod tests {
             "Renderer: gl",
             startup.as_str(),
             "Version: 0.18.0",
-            "Log file: /home/me/.config/photocraft/logs/photocraft.log",
+            "Log file: /home/me/.config/limonitepaint/logs/limonitepaint.log",
         ] {
             assert!(body.contains(part), "{part:?} missing from {body:?}");
         }
@@ -161,16 +168,16 @@ mod tests {
     #[test]
     fn the_report_follows_whether_the_window_had_shown() {
         let closed = report(true, "boom", "vulkan", None, "0.18.0", None);
-        assert_eq!((closed.title, closed.kind), ("PhotoCraft closed unexpectedly", "unexpected-exit"));
+        assert_eq!((closed.title, closed.kind), ("LimonitePaint closed unexpectedly", "unexpected-exit"));
         assert_eq!(closed.body, closed_text("boom", "vulkan", None, "0.18.0", None));
-        assert_eq!(log_headline(true), "PhotoCraft closed unexpectedly");
+        assert_eq!(log_headline(true), "LimonitePaint closed unexpectedly");
 
         let failed = report(false, "boom", "vulkan", None, "0.18.0", None);
-        assert_eq!((failed.title, failed.kind), ("PhotoCraft could not start", "startup-failure"));
+        assert_eq!((failed.title, failed.kind), ("LimonitePaint could not start", "startup-failure"));
         assert_eq!(failed.body, text("boom", "vulkan", None, "0.18.0", None));
         assert!(failed.body.contains("could not start"), "{:?}", failed.body);
         assert!(!failed.body.contains("recovery") && !failed.body.contains("closed unexpectedly"), "{:?}", failed.body);
-        assert_eq!(log_headline(false), "PhotoCraft could not start");
+        assert_eq!(log_headline(false), "LimonitePaint could not start");
     }
 
     /// A crash fallback is the confusing case: the app picks a renderer the user never chose, so

@@ -1,7 +1,7 @@
 //! Edit › Color Settings, built as the reference application's dialog (#14227): the four groups
 //! Working Spaces, Color Management Policies, Conversion Options and Advanced Controls, paired side
 //! by side where the dialog has room, each with the reference's control names and in the reference's order. The controls
-//! PhotoCraft's command has no parameter for (an Engine, scene-referred compensation) are left out,
+//! LimonitePaint's command has no parameter for (an Engine, scene-referred compensation) are left out,
 //! not faked.
 //!
 //! The rows are built here rather than parsed from the command's params doc, so the captions are the
@@ -101,7 +101,7 @@ fn check(key: &'static str, label: &'static str, default: bool) -> Param {
 }
 
 /// The rows of the dialog: the Settings menu on top, then the reference's four groups in its order,
-/// then the controls that are PhotoCraft's own. `app` supplies the monitor line's cell.
+/// then the controls that are LimonitePaint's own. `app` supplies the monitor line's cell.
 pub(crate) fn rows(app: &PhotocraftApp) -> Vec<Param> {
     let installed = photocraft_engine::installed_profiles::installed();
     let mut list = vec![
@@ -111,7 +111,7 @@ pub(crate) fn rows(app: &PhotocraftApp) -> Vec<Param> {
         choice("workingRgb", tl!("RGB"), profile_options(&WORKING_RGB, "workingRgb", &installed), WORKING_RGB[0]),
         choice("workingCmyk", tl!("CMYK"), profile_options(&WORKING_CMYK, "workingCmyk", &installed), WORKING_CMYK[0]),
         choice("workingGray", tl!("Gray"), profile_options(&WORKING_GRAY, "workingGray", &installed), WORKING_GRAY[0]),
-        // The reference's Spot entry is a menu of dot gains, which PhotoCraft has no list of yet; its
+        // The reference's Spot entry is a menu of dot gains, which LimonitePaint has no list of yet; its
         // dot-gain field stays, under the reference's name for the row.
         Param::new("spotDotGain", tl!("Spot"), ParamKind::range(SPOT_MIN, SPOT_MAX, SPOT_DEFAULT, SliderScale::Linear)),
         Param::section(tl!("Color Management Policies")).beside(),
@@ -129,7 +129,7 @@ pub(crate) fn rows(app: &PhotocraftApp) -> Vec<Param> {
         check("dither", tl!("Use Dither (8-bit/channel images)"), true),
         Param::section(tl!("Advanced Controls")).beside(),
         Param::new("blendTextGamma", tl!("Blend Text Colors Using Gamma"), ParamKind::range(GAMMA_MIN, GAMMA_MAX, GAMMA_DEFAULT, SliderScale::Linear)),
-        // PhotoCraft's own controls stand under the reference's groups, outside Advanced Controls.
+        // LimonitePaint's own controls stand under the reference's groups, outside Advanced Controls.
         Param::section_end("photocraftControls"),
         check("reset", tl!("Reset"), false),
         choice("monitorProfile", tl!("Monitor Profile"), monitor_options(&installed), MONITOR_PROFILES[0]),

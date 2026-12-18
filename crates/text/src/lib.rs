@@ -1,4 +1,4 @@
-//! PhotoCraft's type engine.
+//! LimonitePaint's type engine.
 //!
 //! * [`fonts::FontDb`]: bundled fonts (Inter, JetBrains Mono; always available, including on the
 //!   web), optional system fonts from platform directory scans plus Fontconfig's Linux file list,
@@ -212,7 +212,7 @@ impl TextEngine {
 static SHARED: warm::Warm<std::sync::Mutex<TextEngine>> = warm::Warm::new();
 
 /// Whether [`shared`] scans the installed fonts (native builds, outside tests, unless
-/// `PHOTOCRAFT_NO_SYSTEM_FONTS` is set). Without the scan it is cheap to build.
+/// `LIMONITEPAINT_NO_SYSTEM_FONTS` is set). Without the scan it is cheap to build.
 fn uses_system_fonts() -> bool {
     scans_system_fonts(cfg!(not(target_arch = "wasm32")) && !cfg!(test), |name| std::env::var_os(name).is_some())
 }
@@ -227,7 +227,7 @@ fn uses_system_fonts() -> bool {
 /// the GPU tests, and tests would depend on the fonts the machine has installed (#15377). Tests
 /// that want installed fonts build their own engine with [`TextEngine::with_system_fonts`].
 fn scans_system_fonts(native: bool, set: impl Fn(&str) -> bool) -> bool {
-    native && !set("PHOTOCRAFT_NO_SYSTEM_FONTS") && !set("NEXTEST")
+    native && !set("LIMONITEPAINT_NO_SYSTEM_FONTS") && !set("NEXTEST")
 }
 
 fn new_shared() -> std::sync::Mutex<TextEngine> {

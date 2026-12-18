@@ -1,5 +1,5 @@
 //! Edit › Keyboard Shortcuts and Menus: the framework's Keyboard Shortcuts dialog over a draft
-//! keymap, with PhotoCraft's Menus tab beside it.
+//! keymap, with LimonitePaint's Menus tab beside it.
 //!
 //! The session holds everything the dialog edits: the draft keymap, the shortcut sets, the Menus
 //! draft and the text of a set waiting to be reviewed. Cancel drops it and the runtime never saw
@@ -60,7 +60,7 @@ fn is_tool(b: &craft::keymap::CommandDef) -> bool {
     matches!(b.kind, craft::keymap::CommandKind::Tool { .. })
 }
 
-/// The commands of the panels' own flyout menus, and the keys used inside a workspace: PhotoCraft has
+/// The commands of the panels' own flyout menus, and the keys used inside a workspace: LimonitePaint has
 /// no rows for either yet (#25169 brings the flyout rows, #25170 the keys used
 /// inside a workspace), so these two categories are empty. The panel toggles and the commands that
 /// open a workspace stay under Application Menus, in the menu that lists them.
@@ -97,7 +97,7 @@ pub(crate) fn category_of(b: &craft::keymap::CommandDef) -> &'static str {
     } else if is_taskspace(b) {
         TASKSPACES_AREA
     } else {
-        // The application menus, and everything PhotoCraft has no menu row for.
+        // The application menus, and everything LimonitePaint has no menu row for.
         MENU_AREA
     }
 }
@@ -419,7 +419,7 @@ pub(crate) struct SetDelete {
 /// this dialog, so one key covers the question; the Delete question has no such box.
 pub const SWITCH_PREF: &str = "edit.menus.switchSet";
 
-/// The built-in sets: PhotoCraft's defaults.
+/// The built-in sets: LimonitePaint's defaults.
 fn builtins() -> [(&'static str, Overrides); 1] {
     [(DEFAULTS_NAME, Overrides::new())]
 }
@@ -636,7 +636,7 @@ fn options(platform: Platform) -> Options {
     Options::default().with(|o| {
         o.title = Some(tl!("Keyboard Shortcuts and Menus").to_string());
         o.areas = shortcuts_for();
-        // The Shortcuts For dropdown offers PhotoCraft's four categories and nothing else, and opens
+        // The Shortcuts For dropdown offers LimonitePaint's four categories and nothing else, and opens
         // on the first of them. A category without rows yet stays in it, and the list says so (#14315).
         o.own_areas = true;
         o.visible = Some(listed_in_dialog);
@@ -856,7 +856,7 @@ fn pass(app: &mut PhotocraftApp, ui: &mut egui::Ui, press_ok: bool) {
 }
 
 /// The alert ticking Use Legacy Undo Shortcuts shows, and unticking it in a run that started with it on.
-pub(crate) const LEGACY_UNDO_NOTE: &str = "This change will take effect the next time you start PhotoCraft.";
+pub(crate) const LEGACY_UNDO_NOTE: &str = "This change will take effect the next time you start LimonitePaint.";
 
 /// Use Legacy Undo Shortcuts (#14319), under the Set row. The keys of this run were chosen when it started, so the
 /// list and the set don't change.
@@ -1345,7 +1345,7 @@ pub(crate) fn answer(app: &mut PhotocraftApp, _ctx: &egui::Context, answer: &mut
 
 /// The Menus tab's Set row: the set dropdown with the built-in set first and "(modified)" on the
 /// one in use, and Save, New and Delete as icon buttons with the measured tooltips and enablement
-/// (#14450). The framework's own Set row stays on its tab, so this row is PhotoCraft's.
+/// (#14450). The framework's own Set row stays on its tab, so this row is LimonitePaint's.
 fn set_row(ui: &mut egui::Ui, draft: &mut MenusDraft) {
     let entries = set_entries(draft);
     let mut picked = draft.set.clone();

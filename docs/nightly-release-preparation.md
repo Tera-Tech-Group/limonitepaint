@@ -68,11 +68,11 @@ run builds every listed platform for one all-or-nothing release (one failed or
 skipped platform stops that night's release, Windows included), and the release-ref signer admits
 platforms only from the protected policy, so there is no separate Linux or macOS caller job and
 the signer caller has no platform input. The shared Linux leg runs the app's
-`packaging/linux/nightly.sh --arch x86_64` (GUI-only `photocraft-<version>-linux-x86_64-nightly.tar.gz`)
+`packaging/linux/nightly.sh --arch x86_64` (GUI-only `limonitepaint-<version>-linux-x86_64-nightly.tar.gz`)
 and signs with the stable OpenPGP key; each macOS leg runs `packaging/macos/nightly.sh --arch aarch64`
 (`macos-aarch64`) or `--arch x86_64` (`macos-x86_64`) unsigned on main, then `packaging/macos/nightly-sign.sh` (stable `import-cert.sh`, Developer ID,
 hardened runtime, notarization and stapling) and `nightly-verify.sh` from the protected release
-checkout. Those scripts are owned by PhotoCraft's Linux and macOS packaging authors, not by these
+checkout. Those scripts are owned by LimonitePaint's Linux and macOS packaging authors, not by these
 callers. Neither leg has run on hosted runners: launch, profile isolation beside stable and the
 Launcher install still need Linux and macOS desktop QA.
 This is not a hosted no-key test, a native signing result or a working nightly feed.
@@ -88,7 +88,7 @@ Read on 2026-11-23, with the Sonar gate and debt re-read on 2026-11-24; re-read 
 | `producer_tooling_revision`, `signer_tooling_revision`, `producer_workflow_ref` | `8389cad8…` (craft-common-actions #375, with #371, #370, #369, #367 and #364) | The callers' pin |
 | `manual_actors` / `automatic_signer_actors` | the five release managers / `[]` | release-managers team (id 19837241) members who can push (4 admin, FredApps write); equals the producer caller's `manual-actors` |
 | `max_age_seconds`, `max_artifact_bytes` | `86400`, `2147483648` | Go-live checklist (Linux tarball is about 126 MB) |
-| `platforms` | four rows (`macos-x86_64` uses the same Apple team as `macos-aarch64`) | v0.23.1 stable identities, as in the example; the Windows publisher subject was confirmed by reading the stable v0.23.1 `photocraft.exe` Authenticode signature on Windows |
+| `platforms` | four rows (`macos-x86_64` uses the same Apple team as `macos-aarch64`) | v0.23.1 stable identities, as in the example; the Windows publisher subject was confirmed by reading the stable v0.23.1 `limonitepaint.exe` Authenticode signature on Windows |
 | `candidate_policy.required_workflows` | CI (`ci.yml`, workflow `371199934`), 19 jobs | Workflow list API; jobs that succeeded on every recent main push run (the only always-run main workflow without path filters) |
 | `candidate_policy.sonar` | `storytold` / `storytold_photocraft`, app `12526` | `sonar-project.properties`; the SonarCloud check on main commits |
 | Sonar conditions | `new_security_rating` accepted (max 5); the other five required | Quality gate of main analysis `19880b44` (commit `27c629f7`, 2026-11-24 12:40 UTC) |
@@ -104,7 +104,7 @@ advanced to.
 ## Ownership and interface
 
 - `.github/workflows/nightly.yml`: default-main registration of the unsigned producer, named
-  `PhotoCraft unsigned nightly`, enabled for manual dispatch by `manual-actors`; no signing secrets
+  `LimonitePaint unsigned nightly`, enabled for manual dispatch by `manual-actors`; no signing secrets
   may be passed or inherited.
 - `.github/workflows/nightly-dispatch.yml`: completion transport only, still literally off until a
   schedule is approved. On activation it accepts
@@ -128,7 +128,7 @@ advanced to.
   request inputs are consistently `producer_run_id` and `producer_run_attempt`, while
   `tooling-revision` keeps its existing hyphen spelling. Confirm the final landed interface
   before any future pin update or activation. Unsigned inputs are `tooling-revision`, `app-name`,
-  `manual-actors` (default `[]`), `craft-fonts-ref` and `platforms`; PhotoCraft's title is reviewed source,
+  `manual-actors` (default `[]`), `craft-fonts-ref` and `platforms`; LimonitePaint's title is reviewed source,
   not an `app-title` input. The reusable caller grants maximum permissions only; each
   callee job must narrow them independently.
   Shared code owns attestation validation, candidate quality, archive bounds, native signing,
@@ -154,7 +154,7 @@ without `platform`, `unsigned_artifact_name` and `windows_publisher_subject`, pl
 
 | Field | Required source of authority |
 |---|---|
-| `repository`, `repository_id` | Exact PhotoCraft repository and authenticated numeric ID |
+| `repository`, `repository_id` | Exact LimonitePaint repository and authenticated numeric ID |
 | `producer_workflow_id`, `producer_workflow_path` | Real default-branch registration ID and `.github/workflows/nightly.yml` |
 | `producer_tooling_revision`, `producer_workflow_ref` | Approved shared unsigned producer/attester commit and exact reusable path at that commit |
 | `signer_workflow_path`, `signer_tooling_revision` | `.github/workflows/nightly-sign.yml` and reviewed public shared signer commit |
@@ -281,7 +281,7 @@ The same suite covers all three callers for the no-cache/no-platform-secret boun
 requires `nightly-dispatch.yml`'s jobs to stay explicitly off (a top-level OR cannot override
 false), checks the enabled producer and signer for their exact context guards (every `if:` form
 and continuation line is read), requires the manual actors to be exactly the release managers in
-both the caller and the policy, and refuses any registered nightly schedule. It also rejects changed root serialization: the fixed PhotoCraft nightly group, `queue: max`,
+both the caller and the policy, and refuses any registered nightly schedule. It also rejects changed root serialization: the fixed LimonitePaint nightly group, `queue: max`,
 and `cancel-in-progress: false` must remain literal. Mutation regressions reject invalid queue
 values, cancellation and request-dependent groups. Packaging lint runs this suite in its
 independent contents-read-only `nightly-source-contract` job, including config-only changes;

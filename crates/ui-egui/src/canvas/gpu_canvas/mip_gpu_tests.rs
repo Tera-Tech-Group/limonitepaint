@@ -278,7 +278,7 @@ fn mip_levels_after_an_odd_width_stay_in_place() {
     let gpu = GpuCanvas::new(&rs);
     let (w, h) = (6466u32, 64u32);
     if gpu.tile < w {
-        // `read_mips` reads one tile; a smaller tile (`PHOTOCRAFT_GPU_TILE`) splits this canvas.
+        // `read_mips` reads one tile; a smaller tile (`LIMONITEPAINT_GPU_TILE`) splits this canvas.
         eprintln!("skipping mip placement check: a {}-px tile splits the {w}-px canvas", gpu.tile);
         return;
     }

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Build photocraft as an OCI container layout and push it to GitHub Container Registry (GHCR)
+# Build limonitepaint as an OCI container layout and push it to GitHub Container Registry (GHCR)
 # for consumption by Flatpak OCI clients (flatpak-oci-specs).
 #
 # Usage:
 #   packaging/linux/flatpak-oci.sh [--push] [TARBALL]
 #
 # Environment variables:
-#   REGISTRY       Target registry image (default: ghcr.io/storytold/photocraft)
+#   REGISTRY       Target registry image. Required to push. ghcr.io/storytold/* is refused.
 #   TAG            Target image tag (default: $VERSION-$ARCH, also tags stable-$ARCH)
 #   GITHUB_TOKEN   Token for GHCR authentication when --push is used
 set -euo pipefail
@@ -32,7 +32,7 @@ case "$ARCH" in
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
 
-BASENAME="photocraft-$VERSION-linux-$ARCH"
+BASENAME="limonitepaint-$VERSION-linux-$ARCH"
 OUT_OCI="$DIST/$BASENAME-oci"
 
 echo "==> Building Flatpak OCI layout for $BASENAME"
@@ -40,8 +40,16 @@ echo "==> Building Flatpak OCI layout for $BASENAME"
 
 [[ -d "$OUT_OCI" ]] || { echo "error: $OUT_OCI layout not generated" >&2; exit 1; }
 
-REGISTRY="${REGISTRY:-ghcr.io/storytold/photocraft}"
 TAG="${TAG:-$VERSION-$ARCH}"
+if [[ "${REGISTRY:-}" == ghcr.io/storytold/* ]]; then
+  echo "error: LimonitePaint does not publish Flatpak OCI images to ghcr.io/storytold" >&2
+  exit 1
+fi
+if [[ "$PUSH" = 1 && -z "${REGISTRY:-}" ]]; then
+  echo "error: REGISTRY is required to push. LimonitePaint does not publish a default Flatpak OCI image." >&2
+  exit 1
+fi
+REGISTRY="${REGISTRY:-local/limonitepaint}"
 
 echo "==> OCI layout ready at $OUT_OCI (Target: $REGISTRY:$TAG)"
 

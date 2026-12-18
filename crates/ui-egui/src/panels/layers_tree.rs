@@ -876,7 +876,7 @@ pub(crate) const COLLAPSE_ALL: &str = "layersPanel:collapseAll";
 pub(crate) const GROUP_THIS: &str = "layersPanel:groupThis";
 /// The arrow menu's Close All Other Groups (Open Other Groups) (#17358).
 pub(crate) const GROUP_OTHERS: &str = "layersPanel:groupOthers";
-/// The group menus' Layer Cleanup, always greyed: the reference greys it on every group measured and PhotoCraft
+/// The group menus' Layer Cleanup, always greyed: the reference greys it on every group measured and LimonitePaint
 /// has no such command.
 pub(crate) const LAYER_CLEANUP: &str = "layersPanel:layerCleanup";
 /// The effects menu's Disable (Enable) Layer Effects: the Effects row's eye, run on the clicked layer (#18488).

@@ -9,7 +9,7 @@ use photocraft_compose::Buffer;
 
 use super::{Result, other};
 
-const MODEL_PATH: &str = "PHOTOCRAFT_MOCKUP_DEPTH_MODEL";
+const MODEL_PATH: &str = "LIMONITEPAINT_MOCKUP_DEPTH_MODEL";
 const RUNTIME_PATH: &str = "ORT_DYLIB_PATH";
 const MEAN: [f32; 3] = [0.485, 0.456, 0.406];
 const STD: [f32; 3] = [0.229, 0.224, 0.225];

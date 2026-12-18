@@ -1,16 +1,16 @@
 //! Photoshop Actions files (`.atn`): Load Actions (`actions.load`) and Save Actions
 //! (`actions.save`), plus the two step commands a Photoshop set needs: `actions.stopMessage`
-//! (Photoshop's Insert Stop) and `actions.photoshopStep` (a step PhotoCraft has no command for
+//! (Photoshop's Insert Stop) and `actions.photoshopStep` (a step LimonitePaint has no command for
 //! yet, kept verbatim so Save Actions writes it back unchanged).
 //!
 //! Parsing and writing live in `craft-psd` (`atn`); this module maps Photoshop *events*
 //! (`gaussianBlur` with `Rds`, `make` of an adjustment layer, `set` of the selection…) onto
-//! PhotoCraft commands and back. An event is keyed by both its four-character code (`GsnB`,
+//! LimonitePaint commands and back. An event is keyed by both its four-character code (`GsnB`,
 //! older files) and its string name (`gaussianBlur`, Photoshop 2024 and later), as the two are
 //! interchangeable in Photoshop. The table ([`EVENTS`]) is bidirectional: a step that was
 //! imported exports to the same event. Events outside it become `actions.photoshopStep` steps,
 //! which fail at playback with the step's Photoshop name, so an action never silently skips
-//! work. The reserved `photocraftCommand` event carries a PhotoCraft command id and JSON
+//! work. The reserved `photocraftCommand` event carries a LimonitePaint command id and JSON
 //! parameters for library round trips; malformed instances remain verbatim
 //! `actions.photoshopStep` steps. Tool selections and other steps with no document effect are
 //! imported switched off.
@@ -108,12 +108,12 @@ pub use steps_perspective_crop::{CROP_SOURCE, crop_playback_params};
 #[cfg(test)]
 use tables::{blend_label, blend_ps, channel_ref};
 
-/// A step PhotoCraft cannot play yet, kept verbatim (`{"event", "name", "descriptor": base64}`).
+/// A step LimonitePaint cannot play yet, kept verbatim (`{"event", "name", "descriptor": base64}`).
 pub const PHOTOSHOP_STEP: &str = "actions.photoshopStep";
 /// Photoshop's Insert Stop: `{"message", "allowContinue"}`.
 pub const STOP_MESSAGE: &str = "actions.stopMessage";
 /// The set name Save Actions uses for actions that came from no set.
-pub const DEFAULT_SET: &str = "PhotoCraft Actions";
+pub const DEFAULT_SET: &str = "LimonitePaint Actions";
 
 fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
     EngineError::BadParams { cmd: cmd.into(), msg: msg.into() }
@@ -135,7 +135,7 @@ fn stop_message(_: &mut Session, p: &Value) -> Result<Value> {
 fn photoshop_step_run(_: &mut Session, p: &Value) -> Result<Value> {
     let name = jstr(p, "name").filter(|n| !n.is_empty()).unwrap_or("this step");
     let event = jstr(p, "event").unwrap_or("?");
-    Err(EngineError::Other(format!("Photoshop step \"{name}\" ({event}) has no PhotoCraft equivalent yet; switch it off in the Actions panel to skip it")))
+    Err(EngineError::Other(format!("Photoshop step \"{name}\" ({event}) has no LimonitePaint equivalent yet; switch it off in the Actions panel to skip it")))
 }
 
 pub use files::validate_replacement;
@@ -157,7 +157,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Load Actions…",
             menu: &[],
             shortcut: None,
-            params: r##"{"path":".atn file"?,"data":base64 bytes?,"set":name? (override the file's set name),"replace":bool=true (replace the actions of a set of the same name),"encoding":"auto"|label="auto" (the encoding of 8-bit step names: shift_jis, gbk, big5, euc-kr, windows-1252, macintosh…; auto works it out)} → {set, actions:[names], steps, unsupported:[{action, step, event, name}], functionKeys:[{action, key}], warnings, encoding}. Photoshop steps PhotoCraft cannot play become actions.photoshopStep steps (kept for Save Actions; they fail at playback with the step's name); tool selections and other steps with no document effect are imported switched off. Layer references by name replay in any document."##,
+            params: r##"{"path":".atn file"?,"data":base64 bytes?,"set":name? (override the file's set name),"replace":bool=true (replace the actions of a set of the same name),"encoding":"auto"|label="auto" (the encoding of 8-bit step names: shift_jis, gbk, big5, euc-kr, windows-1252, macintosh…; auto works it out)} → {set, actions:[names], steps, unsupported:[{action, step, event, name}], functionKeys:[{action, key}], warnings, encoding}. Photoshop steps LimonitePaint cannot play become actions.photoshopStep steps (kept for Save Actions; they fail at playback with the step's name); tool selections and other steps with no document effect are imported switched off. Layer references by name replay in any document."##,
             enabled: always,
             run: load,
             journal: false,
@@ -167,7 +167,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Save Actions…",
             menu: &[],
             shortcut: None,
-            params: r##"{"path":".atn file"? (else the bytes come back as base64 `data`),"set":name? (that set's actions, none for an empty New Set set; default: every action, as the set "PhotoCraft Actions"),"action":name|index? (one action),"skipUnsupported":bool=false (leave out steps with no Photoshop equivalent instead of storing them as PhotoCraft library events)} → {set, actions:[names], steps, bytes, skipped:[{action, step, id}], path|data}"##,
+            params: r##"{"path":".atn file"? (else the bytes come back as base64 `data`),"set":name? (that set's actions, none for an empty New Set set; default: every action, as the set "LimonitePaint Actions"),"action":name|index? (one action),"skipUnsupported":bool=false (leave out steps with no Photoshop equivalent instead of storing them as LimonitePaint library events)} → {set, actions:[names], steps, bytes, skipped:[{action, step, id}], path|data}"##,
             enabled: always,
             run: save,
             journal: false,
@@ -197,7 +197,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Photoshop Step",
             menu: &[],
             shortcut: None,
-            params: r##"{"event":id,"name":str,"descriptor":base64?,"nameBytes":base64?,"nameBytesLabel":str?} (a step from a .atn file PhotoCraft has no command for: fails at playback, written back by actions.save; nameBytes are the file's own panel-name bytes, written back while name still equals nameBytesLabel)"##,
+            params: r##"{"event":id,"name":str,"descriptor":base64?,"nameBytes":base64?,"nameBytesLabel":str?} (a step from a .atn file LimonitePaint has no command for: fails at playback, written back by actions.save; nameBytes are the file's own panel-name bytes, written back while name still equals nameBytesLabel)"##,
             enabled: always,
             run: photoshop_step_run,
             journal: true,

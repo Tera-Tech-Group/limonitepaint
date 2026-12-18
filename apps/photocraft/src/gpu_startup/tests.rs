@@ -593,7 +593,7 @@ fn native_dxgi_adapter_descriptor_matches_the_sdk_layout() {
 /// hidden window on a thread that pumps no messages. A system keyboard-layout switch through its
 /// hotkey (Ctrl+Shift+<n>) runs its activation inside our process and blocks on notifying that
 /// window: while the native Save As dialog is up, the blocked thread is the dialog's own modal
-/// pump, and PhotoCraft stops answering entirely (a taskbar switch activates it in explorer.exe
+/// pump, and LimonitePaint stops answering entirely (a taskbar switch activates it in explorer.exe
 /// instead, which is why that path doesn't freeze the app). With any Direct3D 12 adapter listed,
 /// `auto` on Windows must not start OpenGL at all; OpenGL stays only where DX12 lists no adapter
 /// at all, which means no Direct3D 12 runtime: Windows 10 and later list WARP even on old

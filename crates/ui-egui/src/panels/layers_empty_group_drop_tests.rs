@@ -1,6 +1,6 @@
 //! #21728: a layer dragged onto the middle of a group made just now, which holds nothing yet, lands inside it, as it
 //! does on a group that already has layers. The drop zones are craft-layers' (storytold/craft-libs#6758); these drive
-//! them through PhotoCraft's Layers panel, its drop rules and `layer.moveTo`, from the footer's New Group button as
+//! them through LimonitePaint's Layers panel, its drop rules and `layer.moveTo`, from the footer's New Group button as
 //! in the report.
 
 use egui::{Modifiers, Pos2};

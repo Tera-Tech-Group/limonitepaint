@@ -11,7 +11,7 @@
 //! `--layers` layers, the first `--full` of them canvas-sized (the rest 1024×1024 patches);
 //! `--selection` starts from an elliptical selection; `--render` also tessellates and paints
 //! each frame on the GPU (with a readback, about 7 ms here), otherwise only the app's logic runs.
-//! `PHOTOCRAFT_GPU_SYNC=1` makes a canvas refresh wait for the GPU.
+//! `LIMONITEPAINT_GPU_SYNC=1` makes a canvas refresh wait for the GPU.
 
 use photocraft_engine::color_cmds::ColorExt;
 use std::time::Instant;

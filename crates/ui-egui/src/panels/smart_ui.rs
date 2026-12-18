@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use crate::PhotocraftApp;
 
 /// The display name of a smart filter (its command's label without the ellipsis). A Photoshop
-/// filter PhotoCraft doesn't implement shows its own name and is marked as kept as is.
+/// filter LimonitePaint doesn't implement shows its own name and is marked as kept as is.
 pub(crate) fn filter_label(f: &photocraft_doc::SmartFilter) -> String {
     if f.params["__mockupSurface"] == true {
         return tl!("Mockup Settings").to_string();

@@ -1,5 +1,5 @@
 //! #24829: `actions.delete` marks a Batch or Create Droplet step that called the deleted action
-//! with `actionDeleted`. The marker is PhotoCraft's own playback guard, not a setting of the
+//! with `actionDeleted`. The marker is LimonitePaint's own playback guard, not a setting of the
 //! step, so the `.atn` exporters write the step by name exactly as before the delete.
 
 use super::*;

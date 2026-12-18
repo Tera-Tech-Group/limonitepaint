@@ -604,7 +604,7 @@ fn action_folder_preferences_of_missing_sets_are_dropped_at_attach() {
 
 #[test]
 fn an_actions_file_that_failed_to_load_is_not_overwritten() {
-    // e.g. written by a newer PhotoCraft: skipped on load, so recording an action must not replace it.
+    // e.g. written by a newer LimonitePaint: skipped on load, so recording an action must not replace it.
     let mem = MemBackend::default();
     let newer = br#"{"version":2,"actions":[{"name":"Keep","steps":[]}]}"#.to_vec();
     mem.files.lock().unwrap().insert(ACTIONS_FILE.into(), newer.clone());
@@ -621,7 +621,7 @@ fn an_actions_file_that_failed_to_load_is_not_overwritten() {
     assert!(!s.preset_store_mut().unwrap().take_warnings().is_empty());
 }
 
-// A PhotoCraft actions file that keyed calls and shortcuts by stored action id loads with names
+// A LimonitePaint actions file that keyed calls and shortcuts by stored action id loads with names
 // only: the calls and the `actions.playById:<id>` keys move to the names loading gave the ids, and
 // the file is written back once without them.
 #[test]

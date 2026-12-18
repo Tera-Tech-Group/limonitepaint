@@ -1,4 +1,4 @@
-//! Cursor feedback over the live gradient through PhotoCraft's native canvas input.
+//! Cursor feedback over the live gradient through LimonitePaint's native canvas input.
 
 use craft::behavior::{Cursor, CursorIcon, PaintedCursor, PointerGlyph};
 use craft::ui::runtime::cursor;

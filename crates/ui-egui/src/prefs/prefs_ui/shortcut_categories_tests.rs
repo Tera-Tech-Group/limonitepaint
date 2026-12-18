@@ -145,7 +145,7 @@ fn every_row_of_the_catalog_has_exactly_one_category() {
 
 /// A panel toggle and a workspace-opening command stay under Application Menus, where their menus
 /// list them. Panel Menus holds the panels' own flyout commands and Taskspaces the keys used inside
-/// a workspace; PhotoCraft has neither yet, so only the tool rail leaves Application Menus.
+/// a workspace; LimonitePaint has neither yet, so only the tool rail leaves Application Menus.
 #[test]
 fn panel_toggles_and_workspace_openers_stay_under_application_menus() {
     let mut h = harness();

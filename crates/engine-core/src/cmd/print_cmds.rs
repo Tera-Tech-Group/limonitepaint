@@ -11,7 +11,7 @@
 //! Where `lp` is not on the path (a Flatpak has none), the job goes to CUPS over IPP in-process
 //! (`photocraft-ipp`, through the sandbox's `--socket=cups`), and when no print server or no
 //! printer is reachable, to the app's spooler, the XDG Print portal (`PrintExt::print_spooler`;
-//! `PHOTOCRAFT_PRINT_PORTAL=1` prefers it, `=0` removes it). `"printServer"` names a server for
+//! `LIMONITEPAINT_PRINT_PORTAL=1` prefers it, `=0` removes it). `"printServer"` names a server for
 //! one job and always takes the IPP route; `file.printers` lists the queues (#2728).
 //!
 //! Paths to Illustrator writes the document's paths as an Adobe Illustrator 3 compatible
@@ -1257,7 +1257,7 @@ fn render_and_spool(doc: &Document, p: &Value, cmd: &str, spooler: Option<&Spool
         printer: p.get("printer").and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_string),
         copies,
         title: doc.name.clone(),
-        // PhotoCraft already placed and scaled the image on its physical sheet. Scaling again
+        // LimonitePaint already placed and scaled the image on its physical sheet. Scaling again
         // in the driver would change the preview, print resolution and crop-mark positions.
         scaling: craft_print::Scaling::Exact,
         ..Default::default()
@@ -1421,11 +1421,11 @@ pub fn last_print(s: &Session) -> Option<Value> {
     s.file_menu.last_print.clone().or_else(|| s.prefs().dialogs.get(REMEMBERED).filter(|v| v.is_object()).cloned())
 }
 
-/// The printer profile the Print dialog offers first for PhotoCraft Manages Colors.
+/// The printer profile the Print dialog offers first for LimonitePaint Manages Colors.
 pub const DEFAULT_PRINTER_PROFILE: &str = "coated-cmyk";
 
 /// Separations print only a CMYK document. Remembered settings that chose them fall back to
-/// PhotoCraft Manages Colors on any other document, for Print One Copy as for the Print dialog
+/// LimonitePaint Manages Colors on any other document, for Print One Copy as for the Print dialog
 /// (#23552), with the dialog's default printer profile when none (or no usable name) was
 /// remembered: separations ignore the profile, so it may have been null or empty.
 pub fn fit_color_handling(settings: &mut Value, cmyk: bool) {
@@ -1660,7 +1660,7 @@ fn printer_page(_: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// `file.print.page` with printing turned off or not (`disabled`). A test passes `false` to reach the printer route,
-/// which `printing_disabled` never is once a test of the process or CI's `PHOTOCRAFT_NO_PRINT` turned it off.
+/// which `printing_disabled` never is once a test of the process or CI's `LIMONITEPAINT_NO_PRINT` turned it off.
 fn page_of_printer(p: &Value, disabled: bool) -> Result<Value> {
     // Checked before the printer, so a bad value is the error whether or not a printer answers.
     let landscape = match p.get("orientation").filter(|v| !v.is_null()) {
@@ -1675,7 +1675,7 @@ fn page_of_printer(p: &Value, disabled: bool) -> Result<Value> {
     // A driver query is still a call into a printer driver, which can hang (and holds SPOOLER
     // while it does), so a process that turned printing off asks no driver here either.
     if disabled {
-        return Err(other("printing is disabled in this process (disable_printing or PHOTOCRAFT_NO_PRINT); file.print.page asks no printer driver"));
+        return Err(other("printing is disabled in this process (disable_printing or LIMONITEPAINT_NO_PRINT); file.print.page asks no printer driver"));
     }
     let printer = printer_name(p)?;
     if let Some(landscape) = landscape {
@@ -1700,20 +1700,20 @@ fn page_of_printer(p: &Value, disabled: bool) -> Result<Value> {
 static PRINTING_DISABLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Refuse to spool anything, or ask a printer driver for its page, from this process from now on
-/// (tests, fuzzing). The `PHOTOCRAFT_NO_PRINT` environment variable does the same for a whole
+/// (tests, fuzzing). The `LIMONITEPAINT_NO_PRINT` environment variable does the same for a whole
 /// shell (CI).
 pub fn disable_printing() {
     PRINTING_DISABLED.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// Whether spooling is blocked by [`disable_printing`] or `PHOTOCRAFT_NO_PRINT`.
+/// Whether spooling is blocked by [`disable_printing`] or `LIMONITEPAINT_NO_PRINT`.
 pub fn printing_disabled() -> bool {
-    PRINTING_DISABLED.load(std::sync::atomic::Ordering::Relaxed) || std::env::var_os("PHOTOCRAFT_NO_PRINT").is_some_and(|v| !v.is_empty() && v != "0")
+    PRINTING_DISABLED.load(std::sync::atomic::Ordering::Relaxed) || std::env::var_os("LIMONITEPAINT_NO_PRINT").is_some_and(|v| !v.is_empty() && v != "0")
 }
 
 fn require_printing_enabled() -> Result<()> {
     if printing_disabled() {
-        Err(other("printing is disabled in this process (photocraft_engine::print_cmds::disable_printing or PHOTOCRAFT_NO_PRINT); use dryRun: true"))
+        Err(other("printing is disabled in this process (photocraft_engine::print_cmds::disable_printing or LIMONITEPAINT_NO_PRINT); use dryRun: true"))
     } else {
         Ok(())
     }
@@ -1949,7 +1949,7 @@ fn build_package(mut doc: Document, document: Option<&str>, name: &str, ext: &st
                     missing.push(path.clone());
                     continue;
                 }
-                // Only a file PhotoCraft can place is copied; anything else is packaged as missing.
+                // Only a file LimonitePaint can place is copied; anything else is packaged as missing.
                 match read_file(&file.to_string_lossy()).ok().filter(|bytes| crate::file_cmds::import(&fname, bytes).is_ok()) {
                     Some(bytes) => {
                         write_file(&join(&build_links, &fname), &bytes)?;
@@ -2099,7 +2099,7 @@ pub fn paths_to_ai_titled_with(
         }
     }
     let mut s = String::new();
-    s.push_str("%!PS-Adobe-2.0\n%%Creator: PhotoCraft\n");
+    s.push_str("%!PS-Adobe-2.0\n%%Creator: LimonitePaint\n");
     s.push_str(&format!("%%Title: ({})\n", ps_comment_text(title.unwrap_or(&doc.name)).replace([')', '(', '\\'], "_")));
     s.push_str("%%DocumentNeededResources: procset Adobe_packedarray 2.0 0\n%%+ procset Adobe_IllustratorA_AI3 1.0 1\n%%ColorUsage: Black&White\n");
     let (hw, hh) = (ai_points(w), ai_points(h));

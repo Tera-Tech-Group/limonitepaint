@@ -87,7 +87,7 @@ pub fn load_actions(text: &str, name: Option<&str>) -> Result<(Steps, Vec<Action
 }
 
 /// [`load_actions`] for a file on disk: a Photoshop Actions file (`.atn`, by extension or by
-/// its version word, 12 or 16) is converted first; the played action's steps with no PhotoCraft
+/// its version word, 12 or 16) is converted first; the played action's steps with no LimonitePaint
 /// equivalent come back as warnings (they fail at playback, as in Photoshop when a step can't run).
 pub fn load_actions_file(path: &Path, name: Option<&str>) -> Result<(Steps, Vec<Action>, Vec<String>), ActionsError> {
     let bytes = std::fs::read(path).map_err(|source| ActionsError::Read { path: path.to_path_buf(), source })?;
@@ -98,7 +98,7 @@ pub fn load_actions_file(path: &Path, name: Option<&str>) -> Result<(Steps, Vec<
         let (steps, set) = load_actions(text, name)?;
         return Ok((steps, set, Vec::new()));
     }
-    // The import admits a PhotoCraft command step only after checking it against the installed
+    // The import admits a LimonitePaint command step only after checking it against the installed
     // command registry; a conflicting install shows at the first command run.
     let _ = photocraft_engine::install();
     let imp = photocraft_engine::atn_cmds::import(&bytes).map_err(|message| ActionsError::Atn { path: path.to_path_buf(), message })?;
@@ -116,7 +116,7 @@ pub fn load_actions_file(path: &Path, name: Option<&str>) -> Result<(Steps, Vec<
         .unsupported
         .iter()
         .filter(|u| u.action == action.name)
-        .map(|u| format!("`{}` step {}: Photoshop's \"{}\" ({}) has no PhotoCraft equivalent yet", u.action, u.step + 1, u.name, u.event))
+        .map(|u| format!("`{}` step {}: Photoshop's \"{}\" ({}) has no LimonitePaint equivalent yet", u.action, u.step + 1, u.name, u.event))
         .chain(imp.warnings.iter().cloned())
         .collect();
     let play = vec![("actions.play".to_string(), json!({"action": action.name}))];
@@ -127,7 +127,7 @@ pub fn load_actions_file(path: &Path, name: Option<&str>) -> Result<(Steps, Vec<
 mod tests {
     use super::*;
 
-    /// An untrusted ATN file can carry a PhotoCraft command event for any command id. Loading it
+    /// An untrusted ATN file can carry a LimonitePaint command event for any command id. Loading it
     /// must not turn a command that changes the installation into a step Batch would play.
     #[test]
     fn an_atn_command_event_for_plugin_install_is_not_loaded_as_a_step() {
@@ -138,7 +138,7 @@ mod tests {
             .with("params", D::Text(UnicodeString::new_nul(r#"{"name":"x","data":"AAAA"}"#)));
         let item = AtnItem {
             event: AtnEvent::name("photocraftCommand"),
-            dictionary: b"PhotoCraft Command".to_vec(),
+            dictionary: b"LimonitePaint Command".to_vec(),
             descriptor: Some(descriptor),
             ..Default::default()
         };

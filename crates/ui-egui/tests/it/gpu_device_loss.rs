@@ -374,9 +374,9 @@ mod gpu_tests {
     #[test]
     fn tiled_canvas_keeps_tiles_in_place() {
         use photocraft_ui_egui::gpu_canvas::ViewParams;
-        let tile_override = std::env::var("PHOTOCRAFT_GPU_TILE").ok().and_then(|v| v.parse::<u32>().ok());
+        let tile_override = std::env::var("LIMONITEPAINT_GPU_TILE").ok().and_then(|v| v.parse::<u32>().ok());
         if tile_override.is_some_and(|tile| tile > 64) {
-            eprintln!("skipping: PHOTOCRAFT_GPU_TILE must be at most 64 for this two-tile test");
+            eprintln!("skipping: LIMONITEPAINT_GPU_TILE must be at most 64 for this two-tile test");
             return;
         }
         let _gpu = gpu_lock();

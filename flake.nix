@@ -1,5 +1,5 @@
 {
-  description = "PhotoCraft — a native image editor in Rust";
+  description = "LimonitePaint — a native image editor in Rust";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -40,7 +40,7 @@
           default = {
             type = "app";
             program = "${self.packages.${system}.default}/bin/photocraft";
-            meta.description = "Launch PhotoCraft";
+            meta.description = "Launch LimonitePaint";
           };
         }
       );

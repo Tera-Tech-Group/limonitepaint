@@ -456,7 +456,7 @@ fn a_type_layer_with_a_missing_font_transforms_its_pixels() {
     assert!((saved.m[4] - 35.0).abs() < 1e-9 && (saved.m[5] - 55.0).abs() < 1e-9, "the saved TySh follows: {saved:?}");
 }
 
-/// PhotoCraft's own fallback render is redrawn at the transformed size, including after a
+/// LimonitePaint's own fallback render is redrawn at the transformed size, including after a
 /// native save and reopen. Resampling the old pixels would keep the old glyph rasterization.
 #[test]
 fn native_fallback_text_redraws_at_its_transformed_size() {

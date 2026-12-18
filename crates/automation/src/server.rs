@@ -37,7 +37,7 @@ pub enum Backend {
 }
 
 #[derive(Clone)]
-pub struct PhotocraftMcp {
+pub struct LimonitePaintMcp {
     backend: Arc<Backend>,
     tool_router: ToolRouter<Self>,
     last_headless_catalog: Arc<AtomicBool>,
@@ -672,7 +672,7 @@ fn apply_tiff_layers_choice(params: &mut Value, tiff_layers: bool, is_tiff: bool
     }
 }
 
-impl PhotocraftMcp {
+impl LimonitePaintMcp {
     pub fn headless() -> Self {
         Self::with_backend(Backend::Headless(Arc::new(Mutex::new(Headless::new()))))
     }
@@ -713,7 +713,7 @@ impl PhotocraftMcp {
             strict_schema(&mut schema);
             route.attr.input_schema = Arc::new(schema);
         }
-        PhotocraftMcp { backend: Arc::new(backend), tool_router, last_headless_catalog: Arc::default() }
+        LimonitePaintMcp { backend: Arc::new(backend), tool_router, last_headless_catalog: Arc::default() }
     }
 
     /// Serve MCP over stdin/stdout until the client disconnects.
@@ -767,9 +767,9 @@ impl PhotocraftMcp {
     fn gui_unavailable(&self, name: &str) -> Result<CallToolResult, McpError> {
         let message = if matches!(&*self.backend, Backend::Live(_)) {
             format!(
-                "`{name}` needs the PhotoCraft desktop app, and this MCP session is running headless. \
+                "`{name}` needs the LimonitePaint desktop app, and this MCP session is running headless. \
                  Save any headless work you want to keep before restarting. \
-                 Open PhotoCraft with agent connections allowed, then restart this MCP session."
+                 Open LimonitePaint with agent connections allowed, then restart this MCP session."
             )
         } else {
             format!(
@@ -862,7 +862,7 @@ fn downscale_png(png: &[u8], max_side: u32) -> Result<Option<Vec<u8>>, Automatio
 // ---------------------------------------------------------------------------
 
 #[tool_router]
-impl PhotocraftMcp {
+impl LimonitePaintMcp {
     #[tool(description = "List open documents (index, name, size, dirty) and the active index.")]
     async fn session_list(&self) -> Result<CallToolResult, McpError> {
         if let Some(r) = self.headless_op(|h| Ok(h.session_list())).await {
@@ -1277,7 +1277,7 @@ fn same_target(a: Option<&Target>, b: Option<&Target>) -> bool {
     }
 }
 
-impl PhotocraftMcp {
+impl LimonitePaintMcp {
     async fn run_command(&self, id: String, params: Value, wait: bool) -> Result<CallToolResult, McpError> {
         to_result(self.step(id, params, wait, &mut Waiter::new(None), (0, 1)).await)
     }
@@ -1329,7 +1329,7 @@ impl PhotocraftMcp {
                 failed += 1;
                 results.push(json!({
                     "ok": false,
-                    "error": "PhotoCraft restarted (or the session changed) during the batch; this step and the ones after it did not run",
+                    "error": "LimonitePaint restarted (or the session changed) during the batch; this step and the ones after it did not run",
                     "code": crate::AutomationErrorCode::InternalError,
                 }));
                 break;
@@ -1632,7 +1632,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread")]
     async fn mcp_reports_invalid_filter_parameters_without_changing_history() {
-        let mcp = PhotocraftMcp::headless();
+        let mcp = LimonitePaintMcp::headless();
         mcp.headless_op(|h| h.command_run("file.new", json!({"width":8,"height":8}))).await.unwrap().unwrap();
         let before = mcp.headless_op(|h| h.inspect(None)).await.unwrap().unwrap();
         for (params, key) in
@@ -1650,7 +1650,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread")]
     async fn a_panicking_command_does_not_wedge_the_session() {
-        let mcp = PhotocraftMcp::headless();
+        let mcp = LimonitePaintMcp::headless();
         let r = mcp.headless_op(|_| -> Result<(), AutomationError> { panic!("boom") }).await.unwrap();
         assert!(r.is_err());
         let r = mcp.headless_op(|h| h.command_run("file.new", json!({"width": 8, "height": 8}))).await.unwrap();
@@ -1662,7 +1662,7 @@ mod tests {
     /// client lost every step result.
     #[tokio::test(flavor = "multi_thread")]
     async fn mcp_command_batch_stopped_by_the_budget_keeps_its_step_results() {
-        let mcp = PhotocraftMcp::headless();
+        let mcp = LimonitePaintMcp::headless();
         let step = |id: &str, params: Value| RunParams { id: id.into(), params: Some(params), wait: None };
         let mut steps: Vec<RunParams> = (0..MAX_BATCH_STEPS - 1).map(|_| step("command.list", json!({}))).collect();
         steps.push(step("file.new", json!({"width": 8, "height": 8})));
@@ -1682,7 +1682,7 @@ mod tests {
     /// command would): the job that starts afterwards is cancelled too, not left running.
     #[tokio::test(flavor = "multi_thread")]
     async fn a_wait_dropped_before_its_job_starts_cancels_the_job() {
-        let mcp = PhotocraftMcp::headless();
+        let mcp = LimonitePaintMcp::headless();
         mcp.headless_op(|h| {
             h.command_run("file.new", json!({"width": 6000, "height": 6000}))?;
             h.command_run("filter.noise.addNoise", json!({"amount": 50}))
@@ -1723,7 +1723,7 @@ mod tests {
     async fn cancelled_queued_commands_never_start() {
         use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
-        let mcp = PhotocraftMcp::headless();
+        let mcp = LimonitePaintMcp::headless();
         mcp.headless_op(|h| h.command_run("file.new", json!({"width": 8, "height": 8}))).await.unwrap().unwrap();
         let before = mcp.headless_op(|h| h.inspect(None)).await.unwrap().unwrap();
         let Backend::Headless(session) = &*mcp.backend else { panic!("headless") };
@@ -1849,7 +1849,7 @@ mod tests {
                 }
             }
         });
-        let mcp = PhotocraftMcp::with_backend(Backend::Bridge(Arc::new(BridgeClient::new(addr, TOKEN).unwrap())));
+        let mcp = LimonitePaintMcp::with_backend(Backend::Bridge(Arc::new(BridgeClient::new(addr, TOKEN).unwrap())));
         let mut waited = Box::pin(mcp.run_command("filter.blur.gaussianBlur".into(), json!({"radius": 4}), true));
         tokio::select! {
             result = &mut waited => panic!("the running job answered before its wait was dropped: {result:?}"),
@@ -1863,7 +1863,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread")]
     async fn mcp_doc_open_schema_and_structured_error() {
-        let schema = &PhotocraftMcp::tool_router().map["doc_open"].attr.input_schema;
+        let schema = &LimonitePaintMcp::tool_router().map["doc_open"].attr.input_schema;
         assert_eq!(schema["properties"]["approve_high_memory"]["type"], "boolean");
         let omitted: OpenParams = serde_json::from_value(json!({"path": "file.psd"})).unwrap();
         assert!(!omitted.approve_high_memory);
@@ -1894,7 +1894,7 @@ mod tests {
     /// typed `required`/`hardLimit` fields and claims nothing about a soft limit or capacity.
     #[tokio::test(flavor = "multi_thread")]
     async fn mcp_doc_place_schema_approval_and_structured_hard_error() {
-        let schema = &PhotocraftMcp::tool_router().map["doc_place"].attr.input_schema;
+        let schema = &LimonitePaintMcp::tool_router().map["doc_place"].attr.input_schema;
         assert_eq!(schema["properties"]["approve_high_memory"]["type"], "boolean");
         let omitted: PlaceParams = serde_json::from_value(json!({"path": "file.psd"})).unwrap();
         assert!(!omitted.approve_high_memory);
@@ -1944,7 +1944,7 @@ mod tests {
     /// The MCP server applies finished jobs before every tool call too (#503).
     #[tokio::test(flavor = "multi_thread")]
     async fn mcp_tools_see_a_finished_background_job() {
-        let mcp = PhotocraftMcp::headless();
+        let mcp = LimonitePaintMcp::headless();
         mcp.headless_op(|h| {
             h.command_run("file.new", json!({"width": 64, "height": 48}))?;
             h.command_run("filter.noise.addNoise", json!({"amount": 50}))?;

@@ -396,7 +396,7 @@ mod tests {
     #[cfg(any(unix, windows))]
     #[test]
     fn abrupt_exit_does_not_leave_permanent_scratch_files() {
-        const CHILD_DIR: &str = "PHOTOCRAFT_SCRATCH_EXIT_TEST_DIR";
+        const CHILD_DIR: &str = "LIMONITEPAINT_SCRATCH_EXIT_TEST_DIR";
         if let Some(dir) = std::env::var_os(CHILD_DIR) {
             let file = ScratchFile::create(Path::new(&dir)).unwrap();
             file.write(b"unreleased pixels").unwrap();

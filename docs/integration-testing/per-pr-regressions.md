@@ -86,7 +86,7 @@ assert!(e.contains("did you mean `command.list`") && e.contains("protocol method
 `errors_are_tool_errors_not_crashes` setup/action excerpt:
 
 ```rust
-let client = connect(PhotocraftMcp::headless()).await;
+let client = connect(LimonitePaintMcp::headless()).await;
     let r = call(&client, "command_run", json!({"id": "no.such.command"})).await;
     assert_eq!(r.is_error, Some(true));
     assert!(text(&r).contains("unknown command"));
@@ -1857,7 +1857,7 @@ assert_eq!(names.len(), encoded.len());
 
   - Perform the explicit artifact inspection below; mark BLOCKED if fixtures are absent.
 
-- Expected: ZIP has photocraft.pdb, photocraft_cli.pdb and symbols.txt. Each PDB GUID/age matches its same-run executable; debugger/profiler resolves a PhotoCraft function. Portable/MSI launches without optional symbols.
+- Expected: ZIP has limonitepaint.pdb, limonitepaint_cli.pdb and symbols.txt. Each PDB GUID/age matches its same-run executable; debugger/profiler resolves a LimonitePaint function. Portable/MSI launches without optional symbols.
 - Separate coverage / prerequisites: Inspect PE CodeView/PDB identity, record run/job/artifact IDs and hashes. Same SHA rebuilt is not the same PDB identity. Source lines are not required because release omits line tables. Missing packaging artifacts/identity evidence is BLOCKED; do not publish a release just for fixtures.
 - Status: NOT RUN
 - Actual:
@@ -2743,12 +2743,12 @@ assert_eq!(reached.len(), painted.len(), "the line breaks along {path:?}");
 
 ## PR-4742: fix(macos): bundle photocraft-cli and resolve it from droplet scripts
 
-- Fixture/setup: Frozen-SHA macOS bundle containing executable Contents/MacOS/photocraft-cli; synthetic droplet and image paths with spaces.
+- Fixture/setup: Frozen-SHA macOS bundle containing executable Contents/MacOS/limonitepaint-cli; synthetic droplet and image paths with spaces.
 - Action: run each command separately:
 
   - `cargo test -p photocraft-engine --locked droplets_are_written_and_run -- --nocapture`
 
-- Expected: Explicit PHOTOCRAFT_CLI wins, then supported /Applications and ~/Applications bundles, then PATH. Arguments remain separate; the intended action runs without standalone CLI installation; ordinary signature verification succeeds.
+- Expected: Explicit LIMONITEPAINT_CLI wins, then supported /Applications and ~/Applications bundles, then PATH. Arguments remain separate; the intended action runs without standalone CLI installation; ordinary signature verification succeeds.
 - Separate coverage / prerequisites: Use an authorized test installation; do not replace user's app. Installed-bundle resolution is BLOCKED if required bundle is absent. Finder dropping onto a plain shell shim is not promised; app wrapper is separate.
 - Status: NOT RUN
 - Actual:
@@ -4271,7 +4271,7 @@ Expected assertion context (overlapping windows merged):
 - Tester/date:
 - Tested SHA:
 
-## PR-4547: fix(icons): PhotoCraft icon corner radius matches other Craft apps (#4478)
+## PR-4547: fix(icons): LimonitePaint icon corner radius matches other Craft apps (#4478)
 
 - Fixture/setup and action: execute **all** identified changed regression functions below on the final frozen tree. Their checked-in setup constructs the concrete inputs; preserve those inputs, capability prerequisites and assertions.
 
@@ -4285,7 +4285,7 @@ Expected assertion context (overlapping windows merged):
 
 ```rust
 // rx=112 of 512 leaves (10, 10) of a 256 px render transparent; the old crop filled it (#4478).
-        let png = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png");
+        let png = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/studio.norite.limonitepaint.png");
         let icon = eframe::icon_data::from_png_bytes(png).unwrap();
         assert_eq!(icon.width, 256);
         assert_eq!(icon.rgba[(10 * 256 + 10) * 4 + 3], 0, "corner is transparent");

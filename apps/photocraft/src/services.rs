@@ -41,7 +41,7 @@ pub(crate) fn block_on<T>(future: impl Future<Output = T>) -> T {
     }
 }
 
-/// Per-user settings directory: `PHOTOCRAFT_CONFIG_DIR`, else `<exe dir>/PhotoCraftData` in
+/// Per-user settings directory: `LIMONITEPAINT_CONFIG_DIR`, else `<exe dir>/LimonitePaintData` in
 /// portable mode, else the platform convention. Everything the app persists lives under it
 /// except, on Windows and Linux, crash-recovery autosaves; see [`crate::app_dirs`].
 pub fn config_dir() -> Option<PathBuf> {
@@ -408,7 +408,7 @@ fn unreadable_file_message(path: &std::path::Path, error: &std::io::Error, flatp
     let Some(app_id) = flatpak_id.filter(|id| !id.is_empty()) else { return message };
     let folder = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(path);
     format!(
-        "{message}. PhotoCraft runs as a Flatpak and can only read files in folders it has access to: open the file with File › Open, or share its folder with `flatpak override --user --filesystem={} {app_id}`, then restart PhotoCraft and paste again.",
+        "{message}. LimonitePaint runs as a Flatpak and can only read files in folders it has access to: open the file with File › Open, or share its folder with `flatpak override --user --filesystem={} {app_id}`, then restart LimonitePaint and paste again.",
         shell_literal(&flatpak_filesystem_path(&folder.display().to_string()))
     )
 }
@@ -481,7 +481,7 @@ fn x11_clipboard_has_uri_list_blocking(deadline: std::time::Instant) -> Option<b
     let clipboard = intern(b"CLIPBOARD")?;
     let targets = intern(b"TARGETS")?;
     let uri_list = intern(b"text/uri-list")?;
-    let property = intern(b"PHOTOCRAFT_CLIPBOARD_TARGETS")?;
+    let property = intern(b"LIMONITEPAINT_CLIPBOARD_TARGETS")?;
     if conn.get_selection_owner(clipboard).ok()?.reply().ok()?.owner == x11rb::NONE {
         return None;
     }
@@ -726,7 +726,7 @@ fn clipboard_answer(cb: &mut arboard::Clipboard, request: Request) -> Answer {
 /// last arboard handle dropped hands what the app copied to a clipboard manager, and a text read
 /// tries six formats and waits up to 4 s for each, so the wait is 25 s. On the compositor's
 /// data-control protocol, where a read may never end and nothing is handed over, there is no wait.
-/// On the BSDs, where PhotoCraft can't tell which of the two arboard opened, the wait is 25 s. The
+/// On the BSDs, where LimonitePaint can't tell which of the two arboard opened, the wait is 25 s. The
 /// reads' worker runs this after it opens its handle, since asking the compositor talks to it.
 #[cfg(all(unix, not(target_os = "macos")))]
 fn clipboard_reads_finish() -> std::time::Duration {
@@ -767,7 +767,7 @@ fn clipboard_reader(unopened: Arc<std::sync::atomic::AtomicBool>, finish: clipbo
 /// The OS clipboard's arboard handles, opened on first use. On Linux and the BSDs paste reads run
 /// on a worker with a handle of its own ([`clipboard_reads`]): a text or file-list read waits 2 s
 /// at most for the app that copied, a bitmap read 10 s, and while one has no answer later reads
-/// fail at once, until a copy in PhotoCraft replaces the clipboard's contents (with at most
+/// fail at once, until a copy in LimonitePaint replaces the clipboard's contents (with at most
 /// [`clipboard_reads::MAX_RETIRED`] workers left unanswered). Elsewhere reads use
 /// the write handle.
 #[derive(Default)]
@@ -802,7 +802,7 @@ impl OsClipboard {
         }
     }
 
-    /// Takes the reads out of use when their read is unanswered, after a copy in PhotoCraft
+    /// Takes the reads out of use when their read is unanswered, after a copy in LimonitePaint
     /// ([`clipboard_reads::forget_unanswered`]).
     #[cfg(all(unix, not(target_os = "macos")))]
     fn forget_unanswered(&mut self) {

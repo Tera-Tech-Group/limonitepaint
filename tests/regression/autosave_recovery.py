@@ -1,4 +1,4 @@
-"""Verify that a packaged PhotoCraft restores a real unsaved edit after a forced stop."""
+"""Verify that a packaged LimonitePaint restores a real unsaved edit after a forced stop."""
 
 import hashlib
 import json
@@ -15,7 +15,7 @@ from document_smoke import (
 )
 
 
-# Five minutes is the shortest interval PhotoCraft exposes in File Handling.
+# Five minutes is the shortest interval LimonitePaint exposes in File Handling.
 AUTOSAVE_MINUTES = 5
 
 
@@ -28,7 +28,7 @@ def wait_for_snapshot(recovery, name):
             if entry.get("document_name") == name and (bundle / "manifest.json").is_file():
                 return entry, bundle, sidecar
         time.sleep(0.5)
-    raise Invalid("PhotoCraft did not publish an autosave for the unsaved document")
+    raise Invalid("LimonitePaint did not publish an autosave for the unsaved document")
 
 
 def file_hash(path):
@@ -52,7 +52,7 @@ def exercise(executable, fixture, work, evidence, verdict):
     with check(verdict, "unsaved-edit-autosaved-before-forced-stop"):
         with desktop(executable, work, documents, evidence / "desktop.log", crash_on_exit=True) as control:
             require(control.engine("prefs.get", path="fileHandling.autosaveMinutes") == AUTOSAVE_MINUTES,
-                    "PhotoCraft did not load the test autosave interval")
+                    "LimonitePaint did not load the test autosave interval")
             control.call("app.open", path=source.name)
             state = wait_for_document(control, source.name)
             expect_marker(*observe(control, state, fixture, centers, evidence / "opened.json"))

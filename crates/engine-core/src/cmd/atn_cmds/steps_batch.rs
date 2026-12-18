@@ -193,7 +193,7 @@ pub(super) fn batch_from(d: &Descriptor) -> Mapped {
 }
 
 /// `p` without the `actionDeleted` marker `actions.delete` adds to a call: it only stops
-/// PhotoCraft's own playback, so the step still exports by the name it keeps, as Play does.
+/// LimonitePaint's own playback, so the step still exports by the name it keeps, as Play does.
 pub(super) fn without_deleted_marker(p: &Value) -> Option<Value> {
     let mut p = p.clone();
     if p.get("actionDeleted").is_some_and(Value::is_boolean) {

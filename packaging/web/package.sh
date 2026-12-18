@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Build the browser version and zip it:  $DIST/photocraft-web-<version>.zip
+# Build the browser version and zip it:  $DIST/limonitepaint-web-<version>.zip
 #
 # Usage: packaging/web/package.sh [--skip-build]
 #
 # Needs: trunk (brew install trunk / cargo install trunk --locked) and the wasm32-unknown-unknown
-# target. The zip holds a self-contained static site in photocraft-web-<version>/ that works
+# target. The zip holds a self-contained static site in limonitepaint-web-<version>/ that works
 # from any URL path and inside an <iframe>. Hosting notes: packaging/web/README.md.
 #
 # The site holds the app's wasm gzipped and cut into parts (app/), started by the small
-# photocraft-web-boot module, so no file is larger than a part however large the app grows
+# limonitepaint-web-boot module, so no file is larger than a part however large the app grows
 # (issue #5302). dist/web still holds the app as Trunk builds it, in one .wasm.
 set -euo pipefail
 # shellcheck source=../env.sh
@@ -61,17 +61,17 @@ for wasm in "$APP"/*_bg.wasm; do
   WASM="$wasm"
 done
 [[ -n "$WASM" ]] || { echo "error: no .wasm in $APP" >&2; exit 1; }
-STEM="$(basename "$WASM" _bg.wasm)" # photocraft-web-<content hash>
+STEM="$(basename "$WASM" _bg.wasm)" # limonitepaint-web-<content hash>
 GLUE="$APP/$STEM.js"
 [[ -f "$GLUE" ]] || { echo "error: $GLUE missing" >&2; exit 1; }
 
-NAME="photocraft-web-$VERSION"
+NAME="limonitepaint-web-$VERSION"
 WORK="$CARGO_TARGET_DIR/web-package"
 rm -rf "$WORK"
 mkdir -p "$WORK/$NAME/app"
 cp -R "$BOOT/." "$WORK/$NAME/"
 # The boot module imports the app's glue by this name (it can't know Trunk's content hash).
-cp "$GLUE" "$WORK/$NAME/app/photocraft-web.js"
+cp "$GLUE" "$WORK/$NAME/app/limonitepaint-web.js"
 # The glue imports wasm-bindgen's snippets (inline JS from crates such as eframe) relative to
 # itself, as ./snippets/<crate>-<hash>/…, so they ship next to it in app/ (issue #10017). The
 # boot module's own snippets, copied with $BOOT above, stay at the top for it.
@@ -83,7 +83,7 @@ fi
 # the parts itself.
 gzip -9 -n -c "$WASM" | (cd "$WORK/$NAME/app" && split -b "$PART_BYTES" - "$STEM.part-")
 {
-  echo "photocraft-parts 1"
+  echo "limonitepaint-parts 1"
   for part in "$WORK/$NAME/app/$STEM".part-*; do basename "$part"; done
 } >"$WORK/$NAME/app/parts.txt"
 size() { wc -c <"$1" | tr -d ' '; }

@@ -67,7 +67,7 @@ pub fn embedded_uuids(meta: &Metadata) -> std::collections::HashSet<String> {
 }
 
 /// A smart object's link to a graphic in a cloud library, as an external (`liFE`) item of an opened
-/// PSD names it in its linked-file descriptor (#18654). PhotoCraft has no library service: the item
+/// PSD names it in its linked-file descriptor (#18654). LimonitePaint has no library service: the item
 /// stays raw in the preserved block (so saving writes it back unchanged), and the layer renders from
 /// the pixels stored in the file.
 #[derive(Clone, Debug, PartialEq)]

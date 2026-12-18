@@ -34,7 +34,7 @@ pub(crate) fn entries(app: &mut PhotocraftApp, ctx: &egui::Context) -> Vec<HelpE
 }
 
 /// A View › Screen Mode entry fires the window shell's own command, as the F key does. The palette fires its pick from
-/// beneath its modal layer; the PhotoCraft row would fire the shell's command again a pass later, while the runtime
+/// beneath its modal layer; the LimonitePaint row would fire the shell's command again a pass later, while the runtime
 /// still judges it from inside the closed palette and refuses it (#24298). The entry is still found by the row's id.
 fn shell_command(entry: HelpEntry) -> HelpEntry {
     let id = entry.command().id.clone();

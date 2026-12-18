@@ -96,13 +96,13 @@ pub fn device_descriptor(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'sta
 /// feature an adapter lacks fails device creation, and a canvas without GPU timing is far better
 /// than no canvas.
 ///
-/// `PHOTOCRAFT_NO_GPU_TIMING` suppresses the request as well as the timer
+/// `LIMONITEPAINT_NO_GPU_TIMING` suppresses the request as well as the timer
 /// ([`photocraft_gpu::Compositor::measure_gpu_time`]), so the variable also rescues a driver
 /// that advertises the features and then fails or misbehaves on device creation — not only one
 /// whose timestamps come back wrong.
 pub fn timing_features(adapter: &wgpu::Adapter) -> wgpu::Features {
     let want = photocraft_gpu::timing::FEATURES;
-    if std::env::var_os("PHOTOCRAFT_NO_GPU_TIMING").is_some() {
+    if std::env::var_os("LIMONITEPAINT_NO_GPU_TIMING").is_some() {
         return wgpu::Features::empty();
     }
     if adapter.features().contains(want) { want } else { wgpu::Features::empty() }

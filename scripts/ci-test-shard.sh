@@ -24,20 +24,20 @@ case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*)
     xtask=("$archive/target/debug/xtask.exe" ci tests --from "$archive" --shard "$GATE_SHARD")
     # UI tests can create droplet shortcuts even when the CLI tests are on another shard.
-    cli="$archive/target/debug/photocraft-cli.exe"
+    cli="$archive/target/debug/limonitepaint-cli.exe"
     if [[ ! -f "$cli" ]]; then
       echo "::error::Archive is missing $cli" >&2
       exit 1
     fi
-    PHOTOCRAFT_CLI="$(cygpath -aw "$cli")"
-    export PHOTOCRAFT_CLI
+    LIMONITEPAINT_CLI="$(cygpath -aw "$cli")"
+    export LIMONITEPAINT_CLI
     ;;
   Linux*)
     # The CLI may be excluded when no droplet consumers are selected.
     cli="$archive/target/debug/photocraft-cli"
     if [[ -f "$cli" && -x "$cli" ]]; then
-      PHOTOCRAFT_CLI="$(realpath "$cli")"
-      export PHOTOCRAFT_CLI
+      LIMONITEPAINT_CLI="$(realpath "$cli")"
+      export LIMONITEPAINT_CLI
     fi
     ;;
 esac

@@ -44,7 +44,7 @@
       "command": [
         "{python}", "-B", "-m", "craft_regression.macos",
         "{artifact:macos-universal-dmg}", "{work}", "{fixture:brush-pressure}",
-        "PhotoCraft.app", "PhotoCraftBuildCommit", "{revision}",
+        "LimonitePaint.app", "LimonitePaintBuildCommit", "{revision}",
         "{python}", "-B", "tests/regression/brush_pressure.py", "{work}"
       ],
       "timeout_seconds": 240
@@ -68,7 +68,7 @@
       "command": [
         "{python}", "-B", "-m", "craft_regression.macos",
         "{artifact:macos-universal-dmg}", "{work}", "{fixture:transform-marker}",
-        "PhotoCraft.app", "PhotoCraftBuildCommit", "{revision}",
+        "LimonitePaint.app", "LimonitePaintBuildCommit", "{revision}",
         "{python}", "-B", "tests/regression/document_smoke.py", "{work}"
       ],
       "timeout_seconds": 100,
@@ -90,7 +90,7 @@
       "command": [
         "{python}", "-B", "-m", "craft_regression.macos",
         "{artifact:macos-universal-dmg}", "{work}", "{fixture:transform-marker}",
-        "PhotoCraft.app", "PhotoCraftBuildCommit", "{revision}",
+        "LimonitePaint.app", "LimonitePaintBuildCommit", "{revision}",
         "{python}", "-B", "tests/regression/psd_live_shape.py", "{work}"
       ],
       "timeout_seconds": 60
@@ -126,7 +126,7 @@
       "command": [
         "{python}", "-B", "-m", "craft_regression.macos",
         "{artifact:macos-universal-dmg}", "{work}", "{fixture:transform-marker}",
-        "PhotoCraft.app", "PhotoCraftBuildCommit", "{revision}",
+        "LimonitePaint.app", "LimonitePaintBuildCommit", "{revision}",
         "{python}", "-B", "tests/regression/editor_release.py", "{work}"
       ],
       "timeout_seconds": 100
@@ -158,7 +158,7 @@
       "command": [
         "{python}", "-B", "-m", "craft_regression.macos",
         "{artifact:macos-universal-dmg}", "{work}", "{fixture:transform-marker}",
-        "PhotoCraft.app", "PhotoCraftBuildCommit", "{revision}",
+        "LimonitePaint.app", "LimonitePaintBuildCommit", "{revision}",
         "{python}", "-B", "tests/regression/workspace_release.py", "{work}"
       ],
       "timeout_seconds": 100
@@ -188,7 +188,7 @@
       "command": [
         "{python}", "-B", "-m", "craft_regression.macos",
         "{artifact:macos-universal-dmg}", "{work}", "{fixture:transform-marker}",
-        "PhotoCraft.app", "PhotoCraftBuildCommit", "{revision}",
+        "LimonitePaint.app", "LimonitePaintBuildCommit", "{revision}",
         "{python}", "-B", "tests/regression/automation_release.py", "{work}"
       ],
       "timeout_seconds": 60
@@ -205,7 +205,7 @@
       "command": [
         "{python}", "-B", "-m", "craft_regression.macos",
         "{artifact:macos-universal-dmg}", "{work}", "{fixture:transform-marker}",
-        "PhotoCraft.app", "PhotoCraftBuildCommit", "{revision}",
+        "LimonitePaint.app", "LimonitePaintBuildCommit", "{revision}",
         "{python}", "-B", "tests/regression/autosave_recovery.py", "{work}"
       ],
       "timeout_seconds": 440

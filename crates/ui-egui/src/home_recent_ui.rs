@@ -247,7 +247,7 @@ impl RecentThumbs<'_> {
 
 impl ThumbSource<ThumbKey> for RecentThumbs<'_> {
     fn revision(&self, key: &ThumbKey, _request: &ThumbRequest) -> Revision {
-        // The template previews are not PhotoCraft's: it lists none.
+        // The template previews are not LimonitePaint's: it lists none.
         let ThumbKey::Recent(path) = key else { return Revision::new(0) };
         let path = path.to_string_lossy();
         let mut guard = lock(self.cache);
@@ -286,8 +286,8 @@ impl ThumbSource<ThumbKey> for RecentThumbs<'_> {
 }
 
 /// The first `cap` recent files, newest first as the app keeps them, with when each was last opened or saved, its format and its
-/// size for the list's columns. A file opened before open times were kept has no time, one whose extension PhotoCraft
-/// does not name shows the extension, and a missing file has no size. PhotoCraft keeps no created times.
+/// size for the list's columns. A file opened before open times were kept has no time, one whose extension LimonitePaint
+/// does not name shows the extension, and a missing file has no size. LimonitePaint keeps no created times.
 pub(crate) fn recent_files(app: &PhotocraftApp, cap: usize) -> Vec<RecentFile> {
     let opened = &app.session.prefs().file_handling.recent_opened;
     let cache = lock(&app.thumbnail_cache);

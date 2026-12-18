@@ -54,7 +54,7 @@ fn every_tool_has_its_own_preset_key() {
     }
 }
 
-/// The file layout is `craft_psd::tbr`'s; this checks what PhotoCraft puts in it.
+/// The file layout is `craft_psd::tbr`'s; this checks what LimonitePaint puts in it.
 #[test]
 fn a_saved_preset_holds_the_tools_their_letters_and_the_default_toggles() {
     let preset = tbr::read(&save(&mut crate::session())).unwrap();
@@ -64,7 +64,7 @@ fn a_saved_preset_holds_the_tools_their_letters_and_the_default_toggles() {
     assert_eq!(
         ToolbarPreset { toolbar: Vec::new(), extras: Vec::new(), ..preset },
         ToolbarPreset::default(),
-        "settings PhotoCraft has none of yet keep their defaults"
+        "settings LimonitePaint has none of yet keep their defaults"
     );
 }
 

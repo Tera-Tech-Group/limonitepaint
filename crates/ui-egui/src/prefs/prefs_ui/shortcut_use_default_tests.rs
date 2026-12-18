@@ -1,7 +1,7 @@
 //! #14309: Use Default in Edit › Keyboard Shortcuts is greyed while the selected command has its default keys.
 //! Otherwise it puts the default key into the command's cell as a pending edit, with the conflict warning when another
 //! command now holds it; accepting moves the key back, and OK saves it. How the pending cell behaves is craft-menu's
-//! own (its `pending` trials); these tests drive PhotoCraft's dialog through it.
+//! own (its `pending` trials); these tests drive LimonitePaint's dialog through it.
 
 use craft::keymap::{Binding, CommandRef, Policy};
 use egui::accesskit::Role;

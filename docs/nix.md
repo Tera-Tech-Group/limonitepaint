@@ -40,7 +40,7 @@ is required. Update inputs deliberately with `nix flake update`; keep the
 `craft-fonts` URL aligned with `.github/workflows/release.yml`.
 
 On macOS, Nixpkgs supplies the Apple SDK and frameworks. The package installs
-`result/Applications/PhotoCraft.app` using the existing bundle metadata and icon.
+`result/Applications/LimonitePaint.app` using the existing bundle metadata and icon.
 `nix run` launches its executable directly. Its minimum macOS version follows
 the pinned Nixpkgs SDK/toolchain rather than the official DMG's deployment target.
 The bundle is not Developer ID signed
@@ -71,9 +71,9 @@ LD_LIBRARY_PATH="/usr/lib/wsl/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" GALLIUM_
 
 Run this from the checkout. Despite its name, `nixGLIntel` supplies the Mesa
 wrapper used here with D3D12. Keep its Nixpkgs revision aligned with `flake.lock`.
-If PhotoCraft previously saved CPU rendering as a preference, select GPU
+If LimonitePaint previously saved CPU rendering as a preference, select GPU
 rendering and restart, or test with a fresh settings directory by prefixing the
-command with `PHOTOCRAFT_CONFIG_DIR="$(mktemp -d /tmp/photocraft-gpu-test.XXXXXX)"`.
+command with `LIMONITEPAINT_CONFIG_DIR="$(mktemp -d /tmp/photocraft-gpu-test.XXXXXX)"`.
 In Help > System Info, verify that the adapter names the hardware GPU and
 `Image compositor` reports `GPU`; `llvmpipe` indicates software rendering.
 These settings are specific to WSLg and must not be applied to native NixOS.

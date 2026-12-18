@@ -515,7 +515,7 @@ pub(crate) fn local_effect_maps_with<A: BufferAlloc>(layer: &Layer, rect: Rect, 
     }
     static NO_CACHE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     let paged_group = clipped && effects::distant_shadow_in_children(layer);
-    let no_cache = *NO_CACHE.get_or_init(|| std::env::var_os("PHOTOCRAFT_FX_NOCACHE").is_some());
+    let no_cache = *NO_CACHE.get_or_init(|| std::env::var_os("LIMONITEPAINT_FX_NOCACHE").is_some());
     if paged_group || no_cache {
         let generation = photocraft_raster::spill::read_error_generation();
         // A failed tile already present at entry does not advance the generation; never reuse or

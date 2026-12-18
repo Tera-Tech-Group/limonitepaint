@@ -1,7 +1,7 @@
 //! Progress and cancellation for calls that wait. Render Video runs on the existing blocking
 //! worker; other long commands run as engine jobs that the server polls ([`Waiter`]): the headless
 //! session's own, or the app's over the bridge.
-use super::{Arc, AutomationError, BridgeClient, CallToolResult, PhotocraftMcp, PoisonError, Value, fail_coded, json, no_backend, ok_json};
+use super::{Arc, AutomationError, BridgeClient, CallToolResult, LimonitePaintMcp, PoisonError, Value, fail_coded, json, no_backend, ok_json};
 use crate::AutomationErrorCode;
 use crate::bridge::app_reply_error;
 use crate::headless::JobPoll;
@@ -12,7 +12,7 @@ use rmcp::model::ProgressNotificationParam;
 use rmcp::service::RequestContext;
 use std::time::{Duration, Instant};
 
-impl PhotocraftMcp {
+impl LimonitePaintMcp {
     pub(super) async fn render_video_progress(&self, params: Value, context: RequestContext<RoleServer>) -> CallToolResult {
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
         // rmcp may drop the request future on cancellation. The blocking worker owns the
@@ -126,7 +126,7 @@ impl Drop for Abandon {
     }
 }
 
-impl PhotocraftMcp {
+impl LimonitePaintMcp {
     /// Headless: run command `id` for a caller that waits (#8129). A job-capable command runs as
     /// a background job, so the session serves other calls meanwhile; its progress goes to
     /// `waiter` as `step.0 + fraction` of `step.1`, and cancelling the request cancels the job,

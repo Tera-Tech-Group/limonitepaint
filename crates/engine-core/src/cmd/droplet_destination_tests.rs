@@ -510,7 +510,7 @@ fn a_none_droplet_gets_no_shim_even_when_one_is_asked_for() {
     assert!(!std::path::Path::new(&format!("{dir}/NoShim.command")).exists());
     assert!(!std::path::Path::new(&format!("{dir}/NoShim.desktop")).exists());
 
-    // The Windows shortcut starts an installed photocraft-cli.exe and is refused without one (droplet_windows_shim_tests).
+    // The Windows shortcut starts an installed limonitepaint-cli.exe and is refused without one (droplet_windows_shim_tests).
     #[cfg(not(windows))]
     {
         let r = crate::session()

@@ -567,10 +567,10 @@ fn blend_band_budget(budget: usize, fixed_during_bands: usize, unplaced_bytes: u
 }
 
 /// Photomerge's working-memory budget in bytes, from [`budget_from`]: the `memoryBudget` param,
-/// else `PHOTOCRAFT_PHOTOMERGE_BUDGET_MB`, else half of physical memory bounded by the available
+/// else `LIMONITEPAINT_PHOTOMERGE_BUDGET_MB`, else half of physical memory bounded by the available
 /// RAM on Linux. The shared detector includes the process's memory cgroup.
 fn photomerge_memory_budget(p: &Value) -> usize {
-    let env_mb = std::env::var("PHOTOCRAFT_PHOTOMERGE_BUDGET_MB").ok();
+    let env_mb = std::env::var("LIMONITEPAINT_PHOTOMERGE_BUDGET_MB").ok();
     budget_from(p.get("memoryBudget").and_then(Value::as_u64), env_mb.as_deref(), crate::memory::physical_memory(), || {
         if cfg!(target_os = "linux") { photocraft_raster::memory::system::current().available_ram } else { None }
     })

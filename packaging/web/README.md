@@ -1,15 +1,15 @@
-# Hosting PhotoCraft for the web
+# Hosting LimonitePaint for the web
 
-`photocraft-web-<version>.zip` (from the GitHub release, or `packaging/web/package.sh`) holds a
-static site in `photocraft-web-<version>/`:
+`limonitepaint-web-<version>.zip` (from the GitHub release, or `packaging/web/package.sh`) holds a
+static site in `limonitepaint-web-<version>/`:
 
 | File | What it is |
 |---|---|
 | `index.html` | The page. It loads everything through relative URLs. |
-| `photocraft-web-boot-<hash>.js`, `photocraft-web-boot-<hash>_bg.wasm` | A small module (about 120 KB) that starts the app from its parts, with its wasm-bindgen glue |
-| `app/photocraft-web-<hash>.part-aa`, `-ab`, … | The app's WebAssembly, gzipped and cut into parts of at most 20 MiB (see [Sizes](#sizes)) |
+| `limonitepaint-web-boot-<hash>.js`, `limonitepaint-web-boot-<hash>_bg.wasm` | A small module (about 120 KB) that starts the app from its parts, with its wasm-bindgen glue |
+| `app/limonitepaint-web-<hash>.part-aa`, `-ab`, … | The app's WebAssembly, gzipped and cut into parts of at most 20 MiB (see [Sizes](#sizes)) |
 | `app/parts.txt` | The parts, in order |
-| `app/photocraft-web.js` | The app's wasm-bindgen glue (generated, ES module) |
+| `app/limonitepaint-web.js` | The app's wasm-bindgen glue (generated, ES module) |
 | `app/snippets/` | JavaScript the app's glue imports (generated, next to it) |
 | `snippets/` | JavaScript the boot module's glue imports (generated) |
 | `_headers`, `.htaccess` | Sample header rules for Netlify/Cloudflare Pages and Apache |
@@ -29,9 +29,9 @@ From the repository root (Docker is the only build prerequisite). The base image
 
 ```sh
 docker login dhi.io
-docker build --load -t photocraft-web:local .
-docker run -d --name photocraft-web --restart unless-stopped \
-  -p 8080:8080 photocraft-web:local
+docker build --load -t limonitepaint-web:local .
+docker run -d --name limonitepaint-web --restart unless-stopped \
+  -p 8080:8080 limonitepaint-web:local
 ```
 
 Open **http://localhost:8080/**. The multi-stage `Dockerfile` builds the existing Rust/Wasm
@@ -62,13 +62,13 @@ a builder with more memory, pass `--build-arg CARGO_PROFILE_WASM_RELEASE_LTO=fat
 For a public deployment, put an HTTPS reverse proxy or your hosting platform's TLS endpoint
 in front of container port 8080. With a reverse proxy on the same host, bind only loopback
 (`-p 127.0.0.1:8080:8080`); with a proxy container, connect both through a Docker network.
-HTTPS enables WebGPU and browser clipboard APIs. If hosting under `/photocraft/`, redirect
-`/photocraft` to `/photocraft/` and strip that prefix when proxying to the container. Relative
+HTTPS enables WebGPU and browser clipboard APIs. If hosting under `/limonitepaint/`, redirect
+`/limonitepaint` to `/limonitepaint/` and strip that prefix when proxying to the container. Relative
 asset URLs then work without rebuilding. For example, in an existing HTTPS NGINX server:
 
 ```nginx
-location = /photocraft { return 301 /photocraft/; }
-location /photocraft/ {
+location = /limonitepaint { return 301 /limonitepaint/; }
+location /limonitepaint/ {
     proxy_pass http://127.0.0.1:8080/;
 }
 ```
@@ -93,9 +93,9 @@ Measured on 2026-10-13 (0.8.2, `packaging/web/package.sh`):
 
 | File | Size |
 |---|---|
-| `app/photocraft-web-<hash>.part-aa` (the only part today) | 11,401,527 bytes (10.9 MiB) |
-| `app/photocraft-web.js` | about 170 KB (26 KB with gzip) |
-| `photocraft-web-boot-<hash>_bg.wasm` and `.js` | about 120 KB together |
+| `app/limonitepaint-web-<hash>.part-aa` (the only part today) | 11,401,527 bytes (10.9 MiB) |
+| `app/limonitepaint-web.js` | about 170 KB (26 KB with gzip) |
+| `limonitepaint-web-boot-<hash>_bg.wasm` and `.js` | about 120 KB together |
 
 The app's WebAssembly is 25,019,043 bytes (23.9 MiB) before gzip.
 
@@ -111,14 +111,14 @@ without such a cap.
 
 The app is built with the `wasm-release` Cargo profile (fat LTO, size-optimized code with the
 pixel and file-decoding crates kept at speed) plus `wasm-opt -Oz`, and stores the bundled fonts
-(PhotoCraft's and egui's) and the translation catalogs compressed, unpacked on first use.
+(LimonitePaint's and egui's) and the translation catalogs compressed, unpacked on first use.
 
 ## Any path works
 
 All URLs in `index.html` are relative (`public_url = "./"` in `apps/photocraft-web/Trunk.toml`),
 so the site works at a domain root (`https://example.com/`), under a prefix
-(`https://example.com/tools/photocraft/`) and from a CDN bucket. The asset names carry a content
-hash, so they can be cached forever. `index.html`, `app/photocraft-web.js` and `app/parts.txt` keep
+(`https://example.com/tools/limonitepaint/`) and from a CDN bucket. The asset names carry a content
+hash, so they can be cached forever. `index.html`, `app/limonitepaint-web.js` and `app/parts.txt` keep
 their names and need revalidation.
 
 ## Required server settings
@@ -130,17 +130,17 @@ their names and need revalidation.
   are gzip already, and the page inflates them). Their extension is one servers don't
   know, so the usual result, `application/octet-stream` and no compression, is right.
 - **Missing files are 404s:** a host that answers every unknown path with `index.html` (a
-  single-page-app fallback) hides a failed upload. PhotoCraft notices and says the download
+  single-page-app fallback) hides a failed upload. LimonitePaint notices and says the download
   failed, but a 404 is clearer in the server's logs.
 - **Compression:** turn on gzip or Brotli for `.wasm`, `.js` and `.html`. It matters little for
   the download, since the parts are compressed already; it shrinks the two `.js` files and the
   small boot module. You can also precompress and let the server send `Content-Encoding: br`.
 - **Caching:** `Cache-Control: public, max-age=31536000, immutable` on the files whose names
-  carry a hash (the parts and `photocraft-web-boot-<hash>.*`), and `no-cache` on `index.html`,
-  `app/photocraft-web.js`, `app/parts.txt` and everything in `app/snippets/` (their directory names hash the crate and version, not the contents). The sample `_headers` and `.htaccess` do this.
+  carry a hash (the parts and `limonitepaint-web-boot-<hash>.*`), and `no-cache` on `index.html`,
+  `app/limonitepaint-web.js`, `app/parts.txt` and everything in `app/snippets/` (their directory names hash the crate and version, not the contents). The sample `_headers` and `.htaccess` do this.
 - **HTTPS:** WebGPU (and the clipboard) only work in a secure context, which means `https://`
   or `http://localhost`. Over plain HTTP elsewhere, the app falls back to WebGL2.
-- **No special isolation headers:** PhotoCraft doesn't use `SharedArrayBuffer`, so it doesn't
+- **No special isolation headers:** LimonitePaint doesn't use `SharedArrayBuffer`, so it doesn't
   need `Cross-Origin-Opener-Policy` or `Cross-Origin-Embedder-Policy`. If your site already sends
   COEP `require-corp`, also send `Cross-Origin-Resource-Policy: same-origin` (or `cross-origin`
   when the files live on a CDN) on the app's files.
@@ -148,12 +148,12 @@ their names and need revalidation.
 nginx example:
 
 ```nginx
-location /photocraft/ {
+location /limonitepaint/ {
     types { application/wasm wasm; text/javascript js; text/html html; }
     gzip on;
     gzip_types application/wasm text/javascript text/html;
     # The first matching line wins, so the files that keep their names come first.
-    location ~* (index\.html|app/photocraft-web\.js|app/parts\.txt)$ { add_header Cache-Control "no-cache"; }
+    location ~* (index\.html|app/limonitepaint-web\.js|app/parts\.txt)$ { add_header Cache-Control "no-cache"; }
     location ~* (\.(wasm|js)|\.part-[a-z]+)$ { add_header Cache-Control "public, max-age=31536000, immutable"; }
 }
 ```
@@ -199,8 +199,8 @@ fetches them with `fetch()`, so a Content Security Policy needs them allowed by 
 
 ```html
 <iframe
-  src="https://example.com/photocraft/"
-  title="PhotoCraft image editor"
+  src="https://example.com/limonitepaint/"
+  title="LimonitePaint image editor"
   style="width: 100%; height: 720px; border: 0;"
   allow="fullscreen; clipboard-read; clipboard-write"
   allowfullscreen>
@@ -220,7 +220,7 @@ fetches them with `fetch()`, so a Content Security Policy needs them allowed by 
 
 ## Renderer selection and fallback flags
 
-PhotoCraft renders with wgpu. It uses **WebGPU** when the browser has it and falls back to
+LimonitePaint renders with wgpu. It uses **WebGPU** when the browser has it and falls back to
 **WebGL2** on its own. URL query flags override this, and they work on the iframe `src` too:
 
 | Flag | Effect |
@@ -229,6 +229,6 @@ PhotoCraft renders with wgpu. It uses **WebGPU** when the browser has it and fal
 | `?webgl` | Force the WebGL2 backend (useful when a WebGPU driver misbehaves) |
 | `?cpu` | Force the CPU canvas path (slowest, most compatible) |
 
-For example: `<iframe src="https://example.com/photocraft/?webgl" ...>`.
+For example: `<iframe src="https://example.com/limonitepaint/?webgl" ...>`.
 
 A browser with neither WebGPU nor WebGL2 gets a message in place of the app.

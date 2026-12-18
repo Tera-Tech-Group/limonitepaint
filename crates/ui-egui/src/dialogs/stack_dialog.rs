@@ -74,7 +74,7 @@ fn min_files(command: &str) -> usize {
     if command == STATISTICS { 1 } else { 2 }
 }
 
-/// Files PhotoCraft can't open as images leave the list silently, by Folder mode's rule, once the list holds an image
+/// Files LimonitePaint can't open as images leave the list silently, by Folder mode's rule, once the list holds an image
 /// (#14005). A list with no image at all is kept as it is (not measured).
 fn drop_non_images(fields: &mut DialogFields) {
     let Some(list) = fields.list("files") else { return };

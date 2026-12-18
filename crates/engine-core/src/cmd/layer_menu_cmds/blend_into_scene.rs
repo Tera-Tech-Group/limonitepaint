@@ -6,7 +6,7 @@
 //! bounds do not cover the whole canvas in both directions, in an RGB, CMYK or Lab document at
 //! 8 or 16 bits per channel.
 //!
-//! PhotoCraft has no bridge to the shared AI layer yet, so no provider can take the job: running
+//! LimonitePaint has no bridge to the shared AI layer yet, so no provider can take the job: running
 //! the command says so and leaves the document as it was. It never reports success.
 
 use photocraft_color::{ColorMode, SampleType};

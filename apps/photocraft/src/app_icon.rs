@@ -31,14 +31,14 @@ fn icon_png(flavor: crate::build_flavor::BuildFlavor, macos: bool) -> &'static [
     if flavor != crate::build_flavor::BuildFlavor::NightlyV1 {
         PNG
     } else if macos {
-        include_bytes!("../../../assets/app-icon/photocraft-nightly-1024.png")
+        include_bytes!("../../../assets/app-icon/limonitepaint-nightly-1024.png")
     } else {
-        include_bytes!("../../../assets/app-icon/photocraft-nightly.png")
+        include_bytes!("../../../assets/app-icon/limonitepaint-nightly.png")
     }
 }
 
 /// Whether the window gets [`window_icon`] at runtime: everywhere except inside a macOS app
-/// bundle. There the Dock shows the bundle's `PhotoCraft.icns` (`CFBundleIconFile`), which macOS
+/// bundle. There the Dock shows the bundle's `LimonitePaint.icns` (`CFBundleIconFile`), which macOS
 /// renders in its own style (Liquid Glass and its tinted and dark variants); a runtime PNG
 /// replaced it with a flat picture (#5849). `exe` is the running executable.
 pub fn sets_runtime_icon(exe: Option<&std::path::Path>) -> bool {
@@ -64,9 +64,9 @@ fn in_app_bundle(exe: &std::path::Path) -> bool {
 }
 
 #[cfg(target_os = "macos")]
-const PNG: &[u8] = include_bytes!("../../../assets/app-icon/photocraft-1024.png");
+const PNG: &[u8] = include_bytes!("../../../assets/app-icon/limonitepaint-1024.png");
 #[cfg(not(target_os = "macos"))]
-const PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png");
+const PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/studio.norite.limonitepaint.png");
 
 #[cfg(test)]
 mod tests {
@@ -87,7 +87,7 @@ mod tests {
 
     #[test]
     fn nightly_executable_icon_retains_all_six_shell_sizes() {
-        let ico = include_bytes!("../../../assets/app-icon/photocraft-nightly.ico");
+        let ico = include_bytes!("../../../assets/app-icon/limonitepaint-nightly.ico");
         assert_ne!(ico.as_slice(), ICO);
         assert_eq!((u16_at(ico, 0), u16_at(ico, 2)), (0, 1));
         let mut sizes = Vec::new();
@@ -107,8 +107,8 @@ mod tests {
         }
     }
 
-    const ICO: &[u8] = include_bytes!("../../../assets/app-icon/photocraft.ico");
-    const WXS: &str = include_str!("../../../packaging/windows/photocraft.wxs");
+    const ICO: &[u8] = include_bytes!("../../../assets/app-icon/limonitepaint.ico");
+    const WXS: &str = include_str!("../../../packaging/windows/limonitepaint.wxs");
 
     fn u16_at(b: &[u8], i: usize) -> usize {
         u16::from_le_bytes([b[i], b[i + 1]]) as usize
@@ -122,22 +122,22 @@ mod tests {
     #[test]
     fn only_a_macos_app_bundle_skips_the_runtime_icon() {
         use std::path::Path;
-        assert!(in_app_bundle(Path::new("/Applications/PhotoCraft.app/Contents/MacOS/photocraft")));
-        assert!(in_app_bundle(Path::new("/Users/a/Downloads/PhotoCraft Beta.APP/Contents/MacOS/photocraft")));
-        assert!(!in_app_bundle(Path::new("/Users/a/src/photocraft/target/release/photocraft")));
-        assert!(!in_app_bundle(Path::new("/opt/Contents/MacOS/photocraft")), "not inside a .app");
-        assert!(!in_app_bundle(Path::new("/.app/Contents/MacOS/photocraft")), "a bare `.app` is no bundle name");
+        assert!(in_app_bundle(Path::new("/Applications/LimonitePaint.app/Contents/MacOS/limonitepaint")));
+        assert!(in_app_bundle(Path::new("/Users/a/Downloads/LimonitePaint Beta.APP/Contents/MacOS/limonitepaint")));
+        assert!(!in_app_bundle(Path::new("/Users/a/src/photocraft/target/release/limonitepaint")));
+        assert!(!in_app_bundle(Path::new("/opt/Contents/MacOS/limonitepaint")), "not inside a .app");
+        assert!(!in_app_bundle(Path::new("/.app/Contents/MacOS/limonitepaint")), "a bare `.app` is no bundle name");
         assert!(!in_app_bundle(Path::new("photocraft")));
         assert!(sets_runtime_icon(None));
-        assert!(sets_runtime_icon(Some(Path::new("/usr/bin/photocraft"))));
-        assert_eq!(sets_runtime_icon(Some(Path::new("/Applications/PhotoCraft.app/Contents/MacOS/photocraft"))), !cfg!(target_os = "macos"));
+        assert!(sets_runtime_icon(Some(Path::new("/usr/bin/limonitepaint"))));
+        assert_eq!(sets_runtime_icon(Some(Path::new("/Applications/LimonitePaint.app/Contents/MacOS/limonitepaint"))), !cfg!(target_os = "macos"));
     }
 
     /// #7253: omitting `with_icon` made eframe paint its default glyph on the Dock once the window loaded.
     #[test]
     fn viewport_icon_blocks_eframe_default_when_runtime_icon_is_skipped() {
         use std::path::Path;
-        let bundled = Some(Path::new("/Applications/PhotoCraft.app/Contents/MacOS/photocraft"));
+        let bundled = Some(Path::new("/Applications/LimonitePaint.app/Contents/MacOS/limonitepaint"));
         if sets_runtime_icon(bundled) {
             let icon = viewport_icon(bundled);
             assert!(icon.width >= 256 && icon.width == icon.height);
@@ -157,7 +157,7 @@ mod tests {
     #[test]
     fn windows_and_linux_icons_keep_the_round_corners() {
         // rx=112 of 512 leaves (10, 10) of a 256 px render transparent; the old crop filled it (#4478).
-        let png = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png");
+        let png = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/studio.norite.limonitepaint.png");
         let icon = eframe::icon_data::from_png_bytes(png).unwrap();
         assert_eq!(icon.width, 256);
         assert_eq!(icon.rgba[(10 * 256 + 10) * 4 + 3], 0, "corner is transparent");
@@ -188,7 +188,7 @@ mod tests {
             sizes.push(w);
         }
         for want in [16, 24, 32, 48, 64, 256] {
-            assert!(sizes.contains(&want), "photocraft.ico lacks {want}px (has {sizes:?})");
+            assert!(sizes.contains(&want), "limonitepaint.ico lacks {want}px (has {sizes:?})");
         }
     }
 
@@ -220,7 +220,7 @@ mod tests {
             let icon = attr(s, "Icon").expect("shortcuts name their icon");
             assert!(icons.contains(&icon), "shortcut icon {icon} isn't an <Icon>");
             if attr(s, "Advertise") == Some("yes") {
-                // Every shortcut in the MSI targets photocraft.exe.
+                // Every shortcut in the MSI targets limonitepaint.exe.
                 assert!(icon.ends_with(".exe"), "advertised shortcut icon {icon} must end in .exe like its target (ICE50)");
             }
         }

@@ -108,7 +108,7 @@ fn separate_mip_targets_only_for_intel_on_dx12() {
     assert!(!separate_mip_targets(Dx12, amd, None));
     assert!(!separate_mip_targets(Vulkan, intel, None));
     assert!(!separate_mip_targets(Metal, 0, None));
-    // PHOTOCRAFT_SEPARATE_MIPS forces either way; anything else leaves the default.
+    // LIMONITEPAINT_SEPARATE_MIPS forces either way; anything else leaves the default.
     assert!(separate_mip_targets(Dx12, nvidia, Some("1")));
     assert!(!separate_mip_targets(Dx12, intel, Some(" 0 ")));
     assert!(separate_mip_targets(Dx12, intel, Some("yes")));

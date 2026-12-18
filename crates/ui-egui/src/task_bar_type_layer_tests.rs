@@ -17,11 +17,11 @@ type AppHarness = Harness<'static, Box<PhotocraftApp>>;
 /// Reads one on/off style of a run.
 type Flag = fn(&CharStyle) -> bool;
 
-/// A 400 x 300 document with a selected type layer "PhotoCraft" (32 pt at 100,100), viewed at 100 %, with `tool`.
+/// A 400 x 300 document with a selected type layer "LimonitePaint" (32 pt at 100,100), viewed at 100 %, with `tool`.
 fn harness(tool: Tool) -> (AppHarness, LayerId) {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
     app.run("file.new", json!({"width": 400, "height": 300})).unwrap();
-    let id = app.run("type.create", json!({"text": "PhotoCraft", "size": 32, "x": 100, "y": 100})).unwrap()["layer"].as_u64().unwrap();
+    let id = app.run("type.create", json!({"text": "LimonitePaint", "size": 32, "x": 100, "y": 100})).unwrap()["layer"].as_u64().unwrap();
     app.run("layer.select", json!({"layer": id})).unwrap();
     app.sync_views();
     app.ui.extras.rulers = false;

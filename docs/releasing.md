@@ -1,11 +1,11 @@
-# Releasing PhotoCraft
+# Releasing LimonitePaint
 
 Every push to the `release` branch runs `.github/workflows/release.yml`. The workflow builds
 signed installers for macOS, Windows, Linux and the web, plus a FreeBSD tarball, then creates
-or updates a **draft** GitHub Release named `PhotoCraft v<version>`. Nobody sees a draft until a
+or updates a **draft** GitHub Release named `LimonitePaint v<version>`. Nobody sees a draft until a
 maintainer publishes it.
 
-User-facing names say **PhotoCraft**. Files, binaries and ids stay lowercase (`photocraft-<version>-<platform>-<arch>.<ext>`, `ai.storyteller.photocraft`).
+User-facing names say **LimonitePaint**. Files, binaries and ids stay lowercase (`limonitepaint-<version>-<platform>-<arch>.<ext>`, `studio.norite.limonitepaint`).
 
 ## In-app update checks
 
@@ -53,7 +53,7 @@ changes are required: publishing a newer stable GitHub Release makes it discover
    Main CI changes do not need a separate blanket review gate. This procedure does not repair
    the stable workflow's existing mutable dependencies, builds or caches.
 3. **Wait for the draft.** After about 30 to 45 minutes (notarization is the slow part), the
-   Releases page has a draft `PhotoCraft v0.2.0`, tagged `v0.2.0` on the pushed commit, with
+   Releases page has a draft `LimonitePaint v0.2.0`, tagged `v0.2.0` on the pushed commit, with
    every artifact and `SHA256SUMS.txt`. The notes are generated from the merged PRs.
 4. **Check it.** Download an installer or two and look at the job summaries. Any
    `::warning::` there means a signing secret was missing and that artifact is unsigned.
@@ -65,11 +65,7 @@ changes are required: publishing a newer stable GitHub Release makes it discover
    Quote numbers with the baseline's machine and load average.
 6. **Publish** the draft in the GitHub UI. Publishing creates the `v0.2.0` tag. Versions with a
    pre-release suffix (`-rc.1`) are marked as pre-releases.
-   Publishing also starts the Release workflow's `flatpak-oci` job, which pushes the Flatpak OCI
-   images the build staged to `ghcr.io/storytold/photocraft` (`<version>-<arch>` and, for a stable
-   version, `stable-<arch>`). The build itself pushes no registry tag, so nothing reaches Flatpak
-   users while the release is a draft. If that job fails, rerun it, or run the workflow by hand on
-   `release` with `flatpak-oci-tag` set to the tag (`v0.2.0`).
+   LimonitePaint does not publish Flatpak OCI images to `ghcr.io/storytold`.
 
 Pushing to `release` again before you publish rebuilds the same draft and replaces its assets.
 After the draft is published, the workflow refuses to touch that version again, so bump it first.
@@ -121,19 +117,19 @@ are recorded in this procedure.
 
 | Platform | Artifacts | Built on |
 |---|---|---|
-| macOS 11+ (Apple silicon, Intel, and universal) | `photocraft-<v>-macos-<arch>.dmg`, `photocraft-cli-<v>-macos-<arch>.zip` | `macos-15` |
-| Windows 10+ x64 | `photocraft-<v>-windows-x64.msi`, `photocraft-<v>-windows-x64-portable.zip`, `photocraft-<v>-windows-x64-symbols.zip` | `windows-latest` |
-| Windows 10+ x86 (32-bit) | `photocraft-<v>-windows-x86.msi`, `photocraft-<v>-windows-x86-portable.zip`, `photocraft-<v>-windows-x86-symbols.zip` | `windows-latest` |
-| Linux x86_64 | `photocraft-<v>-linux-x86_64.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak}` | `ubuntu-22.04` (Flatpak: `ubuntu-24.04`) |
-| Linux aarch64 | `photocraft-<v>-linux-aarch64.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak}` | `ubuntu-22.04-arm` (Flatpak: `ubuntu-24.04-arm`) |
-| Linux riscv64 (glibc 2.39+) | `photocraft-<v>-linux-riscv64.tar.gz` | cross-compiled on `ubuntu-24.04` (ports.ubuntu.com riscv64 libs); CLI smoke-tested under QEMU |
-| FreeBSD 15.1+ x86_64 | `photocraft-<v>-freebsd-x86_64.tar.gz` | FreeBSD 15.1 VM (shared 15.1-STABLE target) on `ubuntu-latest` |
+| macOS 11+ (Apple silicon, Intel, and universal) | `limonitepaint-<v>-macos-<arch>.dmg`, `photocraft-cli-<v>-macos-<arch>.zip` | `macos-15` |
+| Windows 10+ x64 | `limonitepaint-<v>-windows-x64.msi`, `limonitepaint-<v>-windows-x64-portable.zip`, `limonitepaint-<v>-windows-x64-symbols.zip` | `windows-latest` |
+| Windows 10+ x86 (32-bit) | `limonitepaint-<v>-windows-x86.msi`, `limonitepaint-<v>-windows-x86-portable.zip`, `limonitepaint-<v>-windows-x86-symbols.zip` | `windows-latest` |
+| Linux x86_64 | `limonitepaint-<v>-linux-x86_64.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak}` | `ubuntu-22.04` (Flatpak: `ubuntu-24.04`) |
+| Linux aarch64 | `limonitepaint-<v>-linux-aarch64.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak}` | `ubuntu-22.04-arm` (Flatpak: `ubuntu-24.04-arm`) |
+| Linux riscv64 (glibc 2.39+) | `limonitepaint-<v>-linux-riscv64.tar.gz` | cross-compiled on `ubuntu-24.04` (ports.ubuntu.com riscv64 libs); CLI smoke-tested under QEMU |
+| FreeBSD 15.1+ x86_64 | `limonitepaint-<v>-freebsd-x86_64.tar.gz` | FreeBSD 15.1 VM (shared 15.1-STABLE target) on `ubuntu-latest` |
 | Web | `photocraft-web-<v>.zip` (static site; see [`packaging/web/README.md`](../packaging/web/README.md)) | `ubuntu-latest` |
 
 For macOS, `<arch>` is `aarch64` for Apple silicon, `x86_64` for Intel, or `universal` during the transition.
 
 Every binary reports its version, the commit and the build date: `photocraft --version`,
-`photocraft-cli --version`, and *Help › About PhotoCraft*. CI sets `PHOTOCRAFT_BUILD_SHA` and
+`photocraft-cli --version`, and *Help › About LimonitePaint*. CI sets `PHOTOCRAFT_BUILD_SHA` and
 `PHOTOCRAFT_BUILD_DATE`, and `crates/engine-core/src/build_info.rs` reads them at compile time. A plain
 `cargo build` doesn't set them and reports `0.2.0 (dev build)`; from a git checkout the desktop and CLI
 build scripts add the commit, `0.2.0 (dev build, 3f2a9c1d0)` (a source tarball stays `(dev build)`).
@@ -149,14 +145,14 @@ in `ci.yml`. Build option: `docs/development.md` › Fonts.
 ### macOS
 
 `packaging/macos/package.sh --arch aarch64|x86_64|universal` builds with
-`MACOSX_DEPLOYMENT_TARGET=11.0` and assembles `PhotoCraft.app`. For `aarch64` or `x86_64` it builds
+`MACOSX_DEPLOYMENT_TARGET=11.0` and assembles `LimonitePaint.app`. For `aarch64` or `x86_64` it builds
 only that target and uses its binaries as they are; for `universal` (the default) it builds
 `aarch64-apple-darwin` and `x86_64-apple-darwin` and joins them with `lipo`:
 
-- `Info.plist` is generated from `Info.plist.in`. The bundle id is `ai.storyteller.photocraft`.
+- `Info.plist` is generated from `Info.plist.in`. The bundle id is `studio.norite.limonitepaint`.
   The plist sets `LSMinimumSystemVersion` 11.0, `NSHighResolutionCapable`, and document types:
-  `.pcraft` (Owner), plus PSD/PSB and the image formats PhotoCraft reads (Alternate, so it never
-  takes over Preview's defaults). The icon is `assets/app-icon/photocraft.icns`.
+  `.pcraft` (Owner), plus PSD/PSB and the image formats LimonitePaint reads (Alternate, so it never
+  takes over Preview's defaults). The icon is `assets/app-icon/limonitepaint.icns`.
 - **Signing** goes inside-out with the hardened runtime and a secure timestamp. The executable
   is signed first, then the bundle. There's no `--deep` on the final signature. The
   entitlements (`entitlements.plist`) are deliberately empty.
@@ -167,14 +163,14 @@ only that target and uses its binaries as they are; for `universal` (the default
   DMG to check the app in it, and a copy installed from it, with `codesign --verify --strict --deep`
   (an image made with `makehybrid` failed that, #3034; `packaging/macos/dmg-test.sh` tests it).
   Its Finder window (background, icon size and positions) comes from
-  [`packaging/macos/dmg/`](../packaging/macos/dmg/README.md), and its volume is named `PhotoCraft`
+  [`packaging/macos/dmg/`](../packaging/macos/dmg/README.md), and its volume is named `LimonitePaint`
   without the version, which the window's background needs; the DMG file name keeps the version.
-- **CLI:** `PhotoCraft.app/Contents/MacOS/photocraft-cli` is bundled and signed so generated
+- **CLI:** `LimonitePaint.app/Contents/MacOS/limonitepaint-cli` is bundled and signed so generated
   droplet scripts can run without installing the separate CLI download. The scripts prefer
-  `PHOTOCRAFT_CLI` when set, then the bundled CLI in `/Applications` or `~/Applications`, then
+  `LIMONITEPAINT_CLI` when set, then the bundled CLI in `/Applications` or `~/Applications`, then
   `photocraft-cli` on `PATH`. Finder drag-and-drop onto droplets still requires an app wrapper.
   The standalone `photocraft-cli`, single-architecture or universal, is signed with the same
-  Developer ID, the hardened runtime and a secure timestamp (identifier `ai.storyteller.photocraft-cli`), zipped, and the zip
+  Developer ID, the hardened runtime and a secure timestamp (identifier `studio.norite.limonitepaint-cli`), zipped, and the zip
   is sent to `notarytool`. Only `.app`, `.dmg` and `.pkg` can hold a stapled ticket, not a bare
   Mach-O, so Gatekeeper looks the CLI's ticket up online the first time a downloaded
   (quarantined) copy runs. Offline, that first run can be refused until the Mac is online again.
@@ -207,13 +203,13 @@ redistributable, which matters for a standalone installer and costs only about 1
 goes in `CARGO_TARGET_<TRIPLE>_RUSTFLAGS`, so host build scripts aren't affected.
 
 - `apps/photocraft/build.rs` and `apps/photocraft-cli/build.rs` embed the icon
-  (`assets/app-icon/photocraft.ico`) and VERSIONINFO with the `winresource` crate
+  (`assets/app-icon/limonitepaint.ico`) and VERSIONINFO with the `winresource` crate
   (build dependency `0.1`). They only do this when targeting Windows. Elsewhere each
   script is a no-op, even if `PHOTOCRAFT_REQUIRE_WINRES` is set, and the web build
-  doesn't touch that crate. Both set ProductName to PhotoCraft, CompanyName to
+  doesn't touch that crate. Both set ProductName to LimonitePaint, CompanyName to
   Learning Machines LLC and the same copyright line. The GUI description is
-  "PhotoCraft image editor" (`photocraft.exe`). The CLI description is
-  "PhotoCraft command-line interface", with OriginalFilename `photocraft-cli.exe`
+  "LimonitePaint image editor" (`limonitepaint.exe`). The CLI description is
+  "LimonitePaint command-line interface", with OriginalFilename `limonitepaint-cli.exe`
   and InternalName `photocraft-cli`. Version strings are the Cargo package version,
   so a pre-release tag is kept; the numeric file and product versions are
   winresource's `major.minor.patch.0`. A missing resource compiler warns, so an
@@ -222,12 +218,12 @@ goes in `CARGO_TARGET_<TRIPLE>_RUSTFLAGS`, so host build scripts aren't affected
   not panic.
 - Release builds use the GUI subsystem, so Start Menu launches don't open a console window.
   The CLI stays console subsystem 3 so its output reaches the terminal.
-- `photocraft.wxs` (WiX v5) is a dual-scope package (Microsoft "Single Package Authoring"):
-  it installs per-user by default, without a UAC prompt, into `%LOCALAPPDATA%\Programs\ArtCraft\PhotoCraft`
+- `limonitepaint.wxs` (WiX v5) is a dual-scope package (Microsoft "Single Package Authoring"):
+  it installs per-user by default, without a UAC prompt, into `%LOCALAPPDATA%\Programs\Norite\LimonitePaint`
   (Windows Installer redirects the ProgramFiles folder in a per-user install); the setup
   wizard's "Everyone on this computer" option, or `msiexec ... ALLUSERS=1`, installs per-machine into
-  `Program Files\ArtCraft\PhotoCraft` (`Program Files (x86)` for the 32-bit build). It installs an advertised Start Menu shortcut associated with the
-  `PhotocraftExe` file component. PhotoCraft
+  `Program Files\Norite\LimonitePaint` (`Program Files (x86)` for the 32-bit build). It installs an advertised Start Menu shortcut associated with the
+  `LimonitePaintExe` file component. LimonitePaint
   becomes the default app for `.pcraft` and is listed under "Open with" for PSD/PSB and image
   files (in a per-user install those registrations and the `InstallDir` record live under
   HKCU instead of HKLM; the package's registry roots follow the context automatically). It also
@@ -239,9 +235,9 @@ goes in `CARGO_TARGET_<TRIPLE>_RUSTFLAGS`, so host build scripts aren't affected
 - Double-clicking the MSI opens a setup wizard (WixUI_InstallDir without the licence page; the scope page appears only for a new full-UI install, not for
   maintenance, uninstall or reduced and silent runs):
   a scope page ("Only for me" or "Everyone on this computer"), Welcome, the install folder
-  (remembered for upgrades in `HKLM` or `HKCU\Software\PhotoCraft\InstallDir` according to context),
+  (remembered for upgrades in `HKLM` or `HKCU\Software\LimonitePaint\InstallDir` according to context),
   Ready, a progress page, and a Finish page that says where to find the app, with a ticked "Launch
-  PhotoCraft" box. The pages name the full version (`photocraft.en-us.wxl`). `package.ps1` draws
+  LimonitePaint" box. The pages name the full version (`limonitepaint.en-us.wxl`). `package.ps1` draws
   the wizard's banner and side bitmaps from the app icon, so no WiX stock art ships. `msiexec /qn`
   installs a new product silently per-user unless `ALLUSERS=1` is passed. Maintenance keeps the
   existing installation context, and a major upgrade of an existing per-machine installation without
@@ -251,13 +247,13 @@ goes in `CARGO_TARGET_<TRIPLE>_RUSTFLAGS`, so host build scripts aren't affected
   as the cached icon filename, and an extensionless filename can render as a blank document
   icon. `packaging/windows/check-icons.ps1` checks the references and extensions in CI;
   `package.ps1` also validates the built MSI with ICE50 before signing it.
-- **Portable zip:** it ships `packaging/windows/portable.txt` beside `photocraft.exe`. That
-  marker (or a `PhotoCraft.portable` file) switches on portable mode: preferences, presets,
-  recovery autosaves and the GPU startup marker go to `PhotoCraftData\` next to the exe instead
-  of `%APPDATA%\Photocraft`. If that folder isn't writable the app warns and uses `%APPDATA%`.
+- **Portable zip:** it ships `packaging/windows/portable.txt` beside `limonitepaint.exe`. That
+  marker (or a `LimonitePaint.portable` file) switches on portable mode: preferences, presets,
+  recovery autosaves and the GPU startup marker go to `LimonitePaintData\` next to the exe instead
+  of `%APPDATA%\LimonitePaint`. If that folder isn't writable the app warns and uses `%APPDATA%`.
   The MSI has no marker. The logic is in `apps/photocraft/src/app_dirs.rs` and works the same
   on macOS and Linux.
-- **Symbols zip:** `photocraft.pdb` and `photocraft_cli.pdb` from the same release build, plus
+- **Symbols zip:** `limonitepaint.pdb` and `limonitepaint_cli.pdb` from the same release build, plus
   `packaging/windows/symbols.txt` (how to load them in a profiler). An optional download, so the
   MSI and portable zip stay their size; it lets anyone profile the released exes with function
   names (#688). Only that build's PDBs match its exes, so they can't be rebuilt later; the
@@ -280,7 +276,7 @@ Locally on Windows: `dotnet tool install -g wix --version 5.0.2`,
 ### Linux
 
 `packaging/linux/package.sh` stages one FHS tree and makes every format from it. The tree
-holds both binaries, `ai.storyteller.photocraft.desktop`, hicolor icons from 16 px to 512 px
+holds both binaries, `studio.norite.limonitepaint.desktop`, hicolor icons from 16 px to 512 px
 plus a scalable SVG, AppStream metainfo, a shared-mime-info file for `.pcraft`, `.psb` and
 `.qoi`, and `photocraft-cli`'s man pages and bash, zsh and fish completions. The
 `man-and-completions` example, built with the binaries, writes those; a cross build runs it
@@ -307,7 +303,7 @@ Why these formats:
   Wayland the dock icon comes from the compositor resolving the window's app_id against an
   *installed* `.desktop` file, which an AppImage alone never provides — without this every
   AppImage run shows the generic Wayland logo (#593). Best effort: it installs
-  `~/.local/share/applications/ai.storyteller.photocraft.desktop` with `Exec` rewritten to
+  `~/.local/share/applications/studio.norite.limonitepaint.desktop` with `Exec` rewritten to
   the AppImage's path (`TryExec` dropped, the binary isn't on the host PATH) and the
   hicolor icons beside it, rewriting only when the content changed, and any failure leaves
   the launch untouched. Launcher refresh uses a hidden generated snapshot to preserve
@@ -318,12 +314,12 @@ Why these formats:
   and special files are left alone during both refresh and deduplication; icons still
   install. These checks do not synchronize concurrent changes by other processes.
   This overlaps the deduplication protection proposed in #5168 without depending on it.
-  `PHOTOCRAFT_NO_DESKTOP_INTEGRATION=1` opts out; to uninstall, `rm
-  ~/.local/share/applications/ai.storyteller.photocraft.desktop` and `find
-  ~/.local/share/icons/hicolor -name 'ai.storyteller.photocraft*' -delete`. The script is
+  `LIMONITEPAINT_NO_DESKTOP_INTEGRATION=1` opts out; to uninstall, `rm
+  ~/.local/share/applications/studio.norite.limonitepaint.desktop` and `find
+  ~/.local/share/icons/hicolor -name 'studio.norite.limonitepaint*' -delete`. The script is
   covered by `packaging/linux/apprun-test.sh` in the packaging-lint workflow.
   A leading `--cli` launches the bundled `usr/bin/photocraft-cli`, without desktop
-  integration: `./photocraft-<version>-linux-x86_64.AppImage --cli mcp` serves MCP on
+  integration: `./limonitepaint-<version>-linux-x86_64.AppImage --cli mcp` serves MCP on
   stdio. A symlink named `photocraft-cli` also selects that binary via the runtime's
   `ARGV0`. Arguments and process streams pass through unchanged; the entry point
   uses `exec` so signals and exit status reach the caller directly. CLI routing is
@@ -338,7 +334,7 @@ Why these formats:
 - **Flatpak bundle** (`.flatpak`) is a single file that installs into Flatpak, sandboxed and
   updatable by installing a newer bundle, for people who prefer Flatpak to AppImage.
   `packaging/linux/flatpak-bundle.sh` repackages the job's `.tar.gz` with
-  `packaging/linux/flatpak/ai.storyteller.photocraft.bundle.yml` on the freedesktop 26.08
+  `packaging/linux/flatpak/studio.norite.limonitepaint.bundle.yml` on the freedesktop 26.08
   runtime. It does no Rust build and needs no network inside `flatpak-builder`, so the bundle
   holds the same binaries as the other formats. A separate `flatpak` job per architecture
   (`ubuntu-24.04` and `ubuntu-24.04-arm`, for flatpak-builder 1.4) downloads the Linux job's
@@ -347,8 +343,8 @@ Why these formats:
   it with:
 
   ```sh
-  flatpak install --user photocraft-<v>-linux-x86_64.flatpak   # pulls org.freedesktop.Platform//26.08 from Flathub if missing
-  flatpak run ai.storyteller.photocraft
+  flatpak install --user limonitepaint-<v>-linux-x86_64.flatpak   # pulls org.freedesktop.Platform//26.08 from Flathub if missing
+  flatpak run studio.norite.limonitepaint
   ```
 
   Sandbox permissions (justified in the manifest): Wayland with X11 fallback, IPC (X11
@@ -358,7 +354,7 @@ Why these formats:
   checks and makes the optional loopback `--control` server reachable from the host. Host fonts
   are read from `/run/host/fonts` and `/run/host/user-fonts`. Locally (on Linux, with `flatpak` and
   `flatpak-builder`): `packaging/linux/package.sh --formats tar && packaging/linux/flatpak-bundle.sh`.
-- **Flathub**: `packaging/linux/flatpak/ai.storyteller.photocraft.yml` builds from source and
+- **Flathub**: `packaging/linux/flatpak/studio.norite.limonitepaint.yml` builds from source and
   is ready for a Flathub submission (it keeps the same runtime and `finish-args` as the bundle
   manifest, which packaging-lint checks). CI doesn't build it. A real build needs vendored crate
   sources (`cargo-sources.json` from `flatpak-cargo-generator.py`) and adds 20+ minutes per
@@ -373,7 +369,7 @@ doesn't bundle them. The Flatpak gets them from the freedesktop runtime. Because
 and the tarball can't declare dependencies, `photocraft` checks for the libraries its session
 (X11 or Wayland) needs before it opens a window (`apps/photocraft/src/linux_libs.rs`) and, if
 one is missing, prints the package to install and exits with status 1 instead of crashing.
-`PHOTOCRAFT_SKIP_LIB_CHECK=1` skips the check.
+`LIMONITEPAINT_SKIP_LIB_CHECK=1` skips the check.
 
 Locally (on Linux): install [nfpm](https://nfpm.goreleaser.com/install/), then
 `packaging/linux/package.sh` (or `--formats "deb tar"`).
@@ -384,12 +380,12 @@ Both Flatpak manifests install `photocraft-cli`, alongside the GUI. To start the
 server with a project in the sandbox's allowed Documents directory:
 
 ```sh
-flatpak run --command=photocraft-cli ai.storyteller.photocraft mcp \
+flatpak run --command=photocraft-cli studio.norite.limonitepaint mcp \
   --automation-read-root "$HOME/Documents/project" \
   --automation-write-root "$HOME/Documents/project"
 ```
 
-The automation roots restrict PhotoCraft's file access; they do not grant Flatpak access to
+The automation roots restrict LimonitePaint's file access; they do not grant Flatpak access to
 other host directories. For a project elsewhere, also grant that directory with Flatpak's
 `--filesystem=/absolute/project` run option. Stdio MCP needs no network permission.
 
@@ -405,10 +401,10 @@ Linux packages include the original `mcp.md` and `control-protocol.md` for offli
 For example, read the Flatpak's MCP guide without opening the GUI:
 
 ```sh
-flatpak run --command=cat ai.storyteller.photocraft /app/share/doc/photocraft/mcp.md
+flatpak run --command=cat studio.norite.limonitepaint /app/share/doc/photocraft/mcp.md
 ```
 
-To read an AppImage's guides, run `./PhotoCraft.AppImage --appimage-extract` in a directory
+To read an AppImage's guides, run `./LimonitePaint.AppImage --appimage-extract` in a directory
 where you want its `squashfs-root` contents, using the downloaded file's actual name. Then
 open either guide in `squashfs-root/usr/share/doc/photocraft/`. Extraction is an explicit user
 action; launching the app does not extract documentation into the home directory. These two
@@ -426,7 +422,7 @@ GitHub has no FreeBSD runners, so the `freebsd` job runs `packaging/freebsd/pack
 FreeBSD 15.1 VM (shared 15.1-STABLE target) (`vmactions/freebsd-vm`, pinned by commit), with the same packages as the
 FreeBSD CI workflow (`.github/workflows/freebsd.yml`) plus `bash`. The script builds both
 binaries with `CARGO_BUILD_JOBS=4` (more runs the 12 GB VM out of memory) and writes
-`photocraft-<v>-freebsd-x86_64.tar.gz`. FreeBSD's `uname -m` says `amd64`; the file name uses
+`limonitepaint-<v>-freebsd-x86_64.tar.gz`. FreeBSD's `uname -m` says `amd64`; the file name uses
 `x86_64` like the other artifacts. The tarball is a `/usr/local`-style tree: `bin/photocraft`,
 `bin/photocraft-cli`, and under `share/` the same desktop entry, MIME type, AppStream metainfo
 and hicolor icons as Linux, plus the licences, `NOTICE` and `ATTRIBUTION.md` in
@@ -436,7 +432,7 @@ completions (`share/bash-completion`, `share/zsh/site-functions`, `share/fish`),
 
 ```sh
 pkg install libxkbcommon wayland libX11 libXcursor libXrandr libXi libxcb mesa-libs vulkan-loader gtk3 fontconfig freetype2 alsa-lib
-tar -xzf photocraft-<v>-freebsd-x86_64.tar.gz --strip-components 1 -C /usr/local
+tar -xzf limonitepaint-<v>-freebsd-x86_64.tar.gz --strip-components 1 -C /usr/local
 ```
 
 The job signs nothing, so it runs outside the `release` environment and gets no secrets. The
@@ -496,7 +492,7 @@ The keychain is deleted at the end of the job.
 
 ## Icons
 
-`assets/app-icon/photocraft.svg` is the canonical icon: the owner's ArtCraft drawing of a
+`assets/app-icon/limonitepaint.svg` is the canonical icon: the owner's ArtCraft drawing of a
 nine-tailed kitsune, vectorised (MIT OR Apache-2.0, see `LICENSE.txt` there; palette and
 geometry in `README.md`). `packaging/icons.sh` regenerates the 1024 px PNG, the `.icns`, the `.ico` (packed by
 `cargo xtask ico`) and the hicolor PNGs from it. It needs `resvg`, plus `iconutil` on macOS.

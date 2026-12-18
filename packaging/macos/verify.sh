@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Check the macOS release artifacts exactly as users download them:
 #
-#   $DIST/photocraft-<version>-macos-<arch>.dmg       signed, notarized, ticket stapled; the app
+#   $DIST/limonitepaint-<version>-macos-<arch>.dmg       signed, notarized, ticket stapled; the app
 #                                                    in it, and a copy installed from it, pass
 #                                                    `codesign --verify --strict --deep`
-#   $DIST/photocraft-cli-<version>-macos-<arch>.zip   unpacked here; the binary inside must be
+#   $DIST/limonitepaint-cli-<version>-macos-<arch>.zip   unpacked here; the binary inside must be
 #                                                    Developer ID signed with the hardened runtime,
 #                                                    timestamped and notarized
 #
@@ -41,8 +41,8 @@ case "$ARCH" in
   *) echo "unknown --arch $ARCH" >&2; exit 2 ;;
 esac
 
-DMG="$DIST/photocraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/photocraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/limonitepaint-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/limonitepaint-cli-$VERSION-macos-$ARCH.zip"
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 STRICT=0
 if [[ "$IDENTITY" != "-" ]] && [[ -n "${APPLE_ID:-}" ]] && [[ -n "${APPLE_PASSWORD:-}" ]] && [[ -n "${APPLE_TEAM_ID:-}" ]]; then
@@ -92,7 +92,7 @@ for f in "$DMG" "$CLI_ZIP"; do
   fi
 done
 
-WORK="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/photocraft-verify.XXXXXX")"
+WORK="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/limonitepaint-verify.XXXXXX")"
 MOUNTED_DMG=0
 cleanup() {
   if [[ "$MOUNTED_DMG" = 1 ]]; then
@@ -105,16 +105,16 @@ trap cleanup EXIT
 # ---- CLI zip -----------------------------------------------------------------------------------
 echo "==> $(basename "$CLI_ZIP")"
 ditto -x -k "$CLI_ZIP" "$WORK/cli"
-CLI="$WORK/cli/photocraft-cli-$VERSION-macos-$ARCH/photocraft-cli"
+CLI="$WORK/cli/limonitepaint-cli-$VERSION-macos-$ARCH/limonitepaint-cli"
 if [[ ! -x "$CLI" ]]; then
-  echo "error: $(basename "$CLI_ZIP") has no executable photocraft-cli-$VERSION-macos-$ARCH/photocraft-cli" >&2
+  echo "error: $(basename "$CLI_ZIP") has no executable limonitepaint-cli-$VERSION-macos-$ARCH/limonitepaint-cli" >&2
   exit 1
 fi
 
 have_archs="$(lipo -archs "$CLI" | tr ' ' '\n' | awk 'NF' | sort | paste -sd ' ' -)"
 want_archs="$(printf '%s\n' "$WANT_ARCHS" | tr ' ' '\n' | awk 'NF' | sort | paste -sd ' ' -)"
 if [[ "$have_archs" != "$want_archs" ]]; then
-  echo "error: photocraft-cli architectures mismatch (want: $want_archs, has: $have_archs)" >&2
+  echo "error: limonitepaint-cli architectures mismatch (want: $want_archs, has: $have_archs)" >&2
   exit 1
 fi
 
@@ -124,26 +124,26 @@ details="$(codesign -d --verbose=2 "$CLI" 2>&1)"
 printf '%s\n' "$details" | grep -E '^(Identifier|Format|CodeDirectory|Authority|Timestamp|TeamIdentifier)[= ]' || true
 
 printf '%s\n' "$details" | grep -Eq '^CodeDirectory .*flags=0x[0-9a-f]+\([^)]*runtime' \
-  || fail "photocraft-cli is not signed with the hardened runtime"
+  || fail "limonitepaint-cli is not signed with the hardened runtime"
 printf '%s\n' "$details" | grep -q '^Authority=Developer ID Application:' \
-  || fail "photocraft-cli is not signed with a Developer ID Application identity"
+  || fail "limonitepaint-cli is not signed with a Developer ID Application identity"
 printf '%s\n' "$details" | grep -q '^Timestamp=' \
-  || fail "photocraft-cli signature has no secure timestamp"
+  || fail "limonitepaint-cli signature has no secure timestamp"
 if [[ -n "${APPLE_TEAM_ID:-}" ]]; then
   printf '%s\n' "$details" | grep -qx "TeamIdentifier=$APPLE_TEAM_ID" \
-    || fail "photocraft-cli is signed by a different team"
+    || fail "limonitepaint-cli is signed by a different team"
 fi
 if gk="$(assess --assess --type install -vv "$CLI")"; then
   printf '%s\n' "$gk"
   printf '%s\n' "$gk" | grep -q 'source=Notarized Developer ID' \
-    || fail "Gatekeeper accepts photocraft-cli but not as notarized"
+    || fail "Gatekeeper accepts limonitepaint-cli but not as notarized"
 else
   printf '%s\n' "$gk"
-  fail "Gatekeeper rejects photocraft-cli (not notarized?)"
+  fail "Gatekeeper rejects limonitepaint-cli (not notarized?)"
 fi
 # Run the CLI only once every trust check has passed: a rejected binary must not execute.
 if [[ "$FAILED" != 0 ]]; then
-  echo "error: photocraft-cli failed verification; not running it" >&2
+  echo "error: limonitepaint-cli failed verification; not running it" >&2
   exit 1
 fi
 HOST_ARCH="$(uname -m)"
@@ -152,14 +152,14 @@ if [[ "$ARCH" = universal || ( "$ARCH" = aarch64 && "$HOST_ARCH" = arm64 ) || ( 
 elif [[ "$ARCH" = x86_64 ]] && arch -x86_64 /usr/bin/true 2>/dev/null; then
   arch -x86_64 "$CLI" --version
 else
-  warn "macOS: skipped photocraft-cli --version (cannot execute $ARCH binary on $HOST_ARCH host without Rosetta)"
+  warn "macOS: skipped limonitepaint-cli --version (cannot execute $ARCH binary on $HOST_ARCH host without Rosetta)"
 fi
 
 # ---- DMG ---------------------------------------------------------------------------------------
 echo "==> $(basename "$DMG")"
 codesign --verify --strict --verbose=2 "$DMG"
 # Integrity of the app as users install it (#3034); like the signature, this holds even ad hoc.
-check_dmg_app "$DMG" PhotoCraft.app
+check_dmg_app "$DMG" LimonitePaint.app
 if [[ "$STRICT" = 1 ]]; then
   # A valid, notarized signature from any other developer must not pass: the DMG's signer is ours.
   dmg_details="$(codesign -d --verbose=2 "$DMG" 2>&1)"

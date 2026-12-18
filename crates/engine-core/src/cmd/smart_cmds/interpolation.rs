@@ -50,7 +50,7 @@ pub(super) fn set_interpolation(s: &mut Session, p: &Value) -> Result<Value> {
     if current == Some(interpolation) {
         return Ok(out);
     }
-    // Checked before the edit: a visible filter PhotoCraft doesn't have would be left out of the re-render, so the
+    // Checked before the edit: a visible filter LimonitePaint doesn't have would be left out of the re-render, so the
     // step would replace the cache with pixels that lack its effect, as Reset Transform refuses.
     if let Some(filter) = unapplied_filters(sm).first() {
         return Err(other(format!("the {filter} smart filter is not supported, so the smart object can't be re-rendered with another interpolation")));

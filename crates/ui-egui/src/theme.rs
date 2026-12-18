@@ -24,7 +24,7 @@ use egui::{Color32, CornerRadius, FontData, FontFamily, FontId, Stroke, TextStyl
 use photocraft_engine::prefs::UiFontSize;
 use std::sync::Arc;
 
-/// PhotoCraft's own palettes: the suite themes it draws itself, each in the mode it has one for.
+/// LimonitePaint's own palettes: the suite themes it draws itself, each in the mode it has one for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Palette {
     /// Photoshop-style Spectrum dark: flat charcoal panels, tab strips, blue accents (darkest brightness).
@@ -96,9 +96,9 @@ impl Palette {
     fn label(self) -> &'static str {
         match self {
             Palette::Pro => "Pro (Dark)",
-            Palette::ProMedium => "Pro (Medium Gray)",
+            Palette::ProMedium => "Norite LimonitePaint",
             Palette::ProLightGray => "Pro (Light Gray)",
-            Palette::ProLight => "Pro (Light)",
+            Palette::ProLight => "Norite LimonitePaint Light",
             Palette::Studio => "Studio (Dark)",
             Palette::StudioLight => "Studio (Light)",
             Palette::Classic => "Classic",
@@ -112,18 +112,18 @@ impl Palette {
         }
     }
 
-    /// The Light Theme row of the Appearance settings, in PhotoCraft's order.
+    /// The Light Theme row of the Appearance settings, in LimonitePaint's order.
     const LIGHT_ROW: [Palette; 7] =
         [Palette::ProLight, Palette::ProLightGray, Palette::StudioLight, Palette::Classic, Palette::Adwaita, Palette::BreezeLight, Palette::SoftLight];
 
-    /// The Dark Theme row, in PhotoCraft's order.
+    /// The Dark Theme row, in LimonitePaint's order.
     const DARK_ROW: [Palette; 7] =
         [Palette::ProMedium, Palette::Pro, Palette::Studio, Palette::SolarizedDark, Palette::AdwaitaDark, Palette::BreezeDark, Palette::SoftDark];
 
     /// Photoshop's four interface brightnesses, darkest first.
     const BRIGHTNESSES: [Palette; 4] = [Palette::Pro, Palette::ProMedium, Palette::ProLightGray, Palette::ProLight];
 
-    /// The palette that draws suite theme `id` in the dark or light mode, if PhotoCraft has one.
+    /// The palette that draws suite theme `id` in the dark or light mode, if LimonitePaint has one.
     fn of(id: &ThemeId, dark: bool) -> Option<Palette> {
         Palette::ALL.into_iter().find(|p| p.theme() == (id.as_str(), dark))
     }
@@ -133,15 +133,15 @@ impl Palette {
     }
 }
 
-/// The theme on screen: a suite theme in the mode shown, with the tokens PhotoCraft draws it with.
-/// The themes PhotoCraft has palettes for (see [`AppTheme::all`]) keep them; any other suite theme
+/// The theme on screen: a suite theme in the mode shown, with the tokens LimonitePaint draws it with.
+/// The themes LimonitePaint has palettes for (see [`AppTheme::all`]) keep them; any other suite theme
 /// (a library theme, `craft.graphite`) takes its tokens from craft-theme's resolved tokens.
 #[derive(Clone, Debug)]
 pub struct AppTheme {
     id: ThemeId,
     tokens: Tokens,
     /// The definition the tokens were resolved from, which the runtime resolves its own from;
-    /// `None` for a theme shown with PhotoCraft's palette.
+    /// `None` for a theme shown with LimonitePaint's palette.
     library: Option<Arc<ThemeDef>>,
 }
 
@@ -157,7 +157,7 @@ impl PartialEq for AppTheme {
 }
 
 impl Default for AppTheme {
-    /// The suite default, Pro (Medium Gray).
+    /// The suite default, Norite LimonitePaint.
     fn default() -> Self {
         Self::from(Palette::ProMedium)
     }
@@ -186,7 +186,7 @@ palette_themes! {
 }
 
 impl AppTheme {
-    /// The themes PhotoCraft has palettes for, in the order of its Appearance settings.
+    /// The themes LimonitePaint has palettes for, in the order of its Appearance settings.
     pub fn all() -> [AppTheme; 14] {
         Palette::ALL.map(AppTheme::from)
     }
@@ -206,7 +206,7 @@ impl AppTheme {
         Palette::BRIGHTNESSES.map(AppTheme::from)
     }
 
-    /// PhotoCraft's palette for suite theme `id` in the dark or light mode, if it has one.
+    /// LimonitePaint's palette for suite theme `id` in the dark or light mode, if it has one.
     pub fn palette(id: &ThemeId, dark: bool) -> Option<Self> {
         Palette::of(id, dark).map(Self::from)
     }
@@ -216,7 +216,7 @@ impl AppTheme {
         AppTheme { id: def.id.clone(), tokens: Tokens::from_resolved(&resolved.tokens, dark), library: Some(def) }
     }
 
-    /// The name PhotoCraft's Appearance settings give a theme it has a palette for.
+    /// The name LimonitePaint's Appearance settings give a theme it has a palette for.
     pub fn palette_label(id: &str, dark: bool) -> Option<&'static str> {
         Palette::ALL.into_iter().find(|p| p.theme() == (id, dark)).map(Palette::label)
     }
@@ -225,7 +225,7 @@ impl AppTheme {
         &self.id
     }
 
-    /// The suite definition of a theme PhotoCraft has no palette for.
+    /// The suite definition of a theme LimonitePaint has no palette for.
     pub fn library(&self) -> Option<&Arc<ThemeDef>> {
         self.library.as_ref()
     }
@@ -306,7 +306,7 @@ pub struct Tokens {
 }
 
 impl Tokens {
-    /// The tokens PhotoCraft draws a suite theme with when it has no palette for it: craft-theme's
+    /// The tokens LimonitePaint draws a suite theme with when it has no palette for it: craft-theme's
     /// resolved colours and radii, in the Studio layout.
     fn from_resolved(t: &craft::theme::Tokens, dark: bool) -> Self {
         let c = |token: ColorToken| {
@@ -356,25 +356,32 @@ impl Tokens {
 
     fn for_palette(kind: Palette) -> Self {
         match kind {
-            // Sampled from Photoshop 2026's default brightness (raw display values).
+            // Norite LimonitePaint, dark: Ink and Slate surfaces, Bone type, the Limonite tint as the only accent.
             Palette::ProMedium => Tokens {
                 dark: kind.is_dark(),
-                chrome: Color32::from_rgb(83, 83, 83),
-                dock: Color32::from_rgb(66, 66, 66),
-                card: Color32::from_rgb(83, 83, 83),
-                card_border: Color32::from_rgb(66, 66, 66),
-                field: Color32::from_rgb(69, 69, 69),
-                field_border: Color32::from_rgb(104, 104, 104),
-                hover: Color32::from_rgb(98, 98, 98),
-                pressed: Color32::from_rgb(112, 112, 112),
-                text: Color32::from_rgb(238, 238, 238),
-                text_dim: Color32::from_rgb(212, 212, 212),
-                text_faint: Color32::from_rgb(160, 160, 160),
-                icon: Color32::from_rgb(226, 226, 226),
-                accent_soft: Color32::from_rgb(110, 110, 110),
-                separator: Color32::from_rgb(62, 62, 62),
-                tab_strip: Color32::from_rgb(74, 74, 74),
-                row_selected: Color32::from_rgb(107, 107, 107),
+                chrome: Color32::from_rgb(42, 42, 45),
+                canvas: Color32::from_rgb(20, 20, 20),
+                dock: Color32::from_rgb(20, 20, 20),
+                card: Color32::from_rgb(42, 42, 45),
+                card_border: Color32::from_rgb(20, 20, 20),
+                field: Color32::from_rgb(28, 28, 30),
+                field_border: Color32::from_rgb(111, 106, 98),
+                hover: Color32::from_rgb(52, 52, 56),
+                pressed: Color32::from_rgb(62, 62, 66),
+                text: Color32::from_rgb(242, 238, 230),
+                text_dim: Color32::from_rgb(200, 194, 182),
+                text_faint: Color32::from_rgb(111, 106, 98),
+                icon: Color32::from_rgb(242, 238, 230),
+                accent: Color32::from_rgb(211, 160, 67),
+                accent_soft: Color32::from_rgba_unmultiplied(211, 160, 67, 48),
+                accent_border: Color32::from_rgb(211, 160, 67),
+                accent_text: Color32::from_rgb(20, 20, 20),
+                separator: Color32::from_rgb(58, 58, 61),
+                shadow: Color32::from_black_alpha(150),
+                primary_bg: Color32::from_rgb(211, 160, 67),
+                primary_text: Color32::from_rgb(20, 20, 20),
+                tab_strip: Color32::from_rgb(34, 34, 38),
+                row_selected: Color32::from_rgb(72, 62, 36),
                 ..Tokens::for_palette(Palette::Pro)
             },
             // Photoshop's medium-light brightness: #B8B8B8 panels, dark text, a mid-grey canvas.
@@ -401,24 +408,28 @@ impl Tokens {
                 row_selected: Color32::from_rgb(212, 212, 212),
                 ..Tokens::for_palette(Palette::Pro)
             },
-            // Photoshop's lightest brightness: #F0F0F0 panels, dark text, a light-grey canvas.
+            // Norite LimonitePaint, light: Bone and Paper surfaces, Ink type, the Limonite badge as the only accent.
             Palette::ProLight => Tokens {
                 dark: kind.is_dark(),
-                chrome: Color32::from_rgb(240, 240, 240),
-                canvas: Color32::from_rgb(214, 214, 214),
-                dock: Color32::from_rgb(226, 226, 226),
-                card: Color32::from_rgb(240, 240, 240),
-                card_border: Color32::from_rgb(214, 214, 214),
-                field: Color32::WHITE,
-                field_border: Color32::from_rgb(186, 186, 186),
-                hover: Color32::from_rgb(226, 226, 226),
-                pressed: Color32::from_rgb(206, 206, 206),
+                chrome: Color32::from_rgb(242, 238, 230),
+                canvas: Color32::from_rgb(217, 211, 199),
+                dock: Color32::from_rgb(242, 238, 230),
+                card: Color32::from_rgb(250, 248, 244),
+                card_border: Color32::from_rgb(217, 211, 199),
+                field: Color32::from_rgb(250, 248, 244),
+                field_border: Color32::from_rgb(217, 211, 199),
+                hover: Color32::from_rgb(232, 226, 214),
+                pressed: Color32::from_rgb(217, 211, 199),
                 text: Color32::from_rgb(20, 20, 20),
-                text_dim: Color32::from_rgb(64, 64, 64),
-                text_faint: Color32::from_rgb(120, 120, 120),
-                icon: Color32::from_rgb(46, 46, 46),
-                accent_soft: Color32::from_rgb(214, 214, 214),
-                accent_text: Color32::from_rgb(16, 98, 196),
+                text_dim: Color32::from_rgb(58, 58, 58),
+                text_faint: Color32::from_rgb(111, 106, 98),
+                icon: Color32::from_rgb(20, 20, 20),
+                accent: Color32::from_rgb(143, 117, 18),
+                accent_soft: Color32::from_rgba_unmultiplied(143, 117, 18, 36),
+                accent_border: Color32::from_rgb(143, 117, 18),
+                accent_text: Color32::from_rgb(242, 238, 230),
+                primary_bg: Color32::from_rgb(143, 117, 18),
+                primary_text: Color32::from_rgb(242, 238, 230),
                 separator: Color32::from_rgb(214, 214, 214),
                 shadow: Color32::from_black_alpha(50),
                 tab_strip: Color32::from_rgb(226, 226, 226),
@@ -957,7 +968,7 @@ pub fn install_fonts(ctx: &egui::Context) {
     install_font_stack(ctx, &fonts);
 }
 
-/// PhotoCraft's faces as the craft framework's font stack: Inter for the interface with its
+/// LimonitePaint's faces as the craft framework's font stack: Inter for the interface with its
 /// `medium` and `semibold` families, JetBrains Mono for numbers. The framework puts egui's default
 /// faces after them, for symbols Inter lacks, and orders the craft-fonts faces this build embeds
 /// (`cjk_fonts::craft_faces`) by `ui_language`. A web build's served faces and their fetcher come
@@ -1243,7 +1254,7 @@ pub fn apply(ctx: &egui::Context, theme: &AppTheme) {
         s.spacing.scroll = scroll;
         s.spacing.tooltip_width = 280.0;
     });
-    // egui selects its style branch using OS appearance, independently of PhotoCraft's fixed
+    // egui selects its style branch using OS appearance, independently of LimonitePaint's fixed
     // Dark/Light mode or platform appearance service. Both branches need the selected palette.
     let style = ctx.global_style();
     ctx.set_style_of(egui::Theme::Light, Arc::clone(&style));
@@ -1266,7 +1277,7 @@ mod tests;
 
 /// Development feature: live design-token overrides.
 ///
-/// Set `PHOTOCRAFT_THEME_FILE=/path/tokens.json` in a debug build; the file is polled and applied
+/// Set `LIMONITEPAINT_THEME_FILE=/path/tokens.json` in a debug build; the file is polled and applied
 /// on change, so colours, radii and sizes can be tuned without recompiling. Keys are `Tokens` field
 /// names; values are `"#rrggbb"`, `"#rrggbbaa"` or numbers. Compiled out of release builds.
 #[cfg(all(debug_assertions, not(target_arch = "wasm32")))]
@@ -1284,7 +1295,7 @@ pub mod live {
 
     impl LiveTokens {
         pub fn from_env() -> Self {
-            Self { path: std::env::var_os("PHOTOCRAFT_THEME_FILE").map(Into::into), ..Default::default() }
+            Self { path: std::env::var_os("LIMONITEPAINT_THEME_FILE").map(Into::into), ..Default::default() }
         }
 
         /// Re-apply overrides if the file changed. Returns true when tokens were updated.

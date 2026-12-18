@@ -1,4 +1,4 @@
-//! #14854: Opacity on the Layer Style dialog's Blending Options page, typed and left with Tab, as PhotoCraft hosts the
+//! #14854: Opacity on the Layer Style dialog's Blending Options page, typed and left with Tab, as LimonitePaint hosts the
 //! dialog. A value past 0..=100 takes the closest end and shows the reference's "Closest value inserted" alert; an
 //! emptied field keeps its value and shows the "Invalid numeric entry" alert. OK closes the alert and the Layer Style
 //! dialog stays open. A value in range and text that is no number show none, and Fill Opacity keeps its silent clamp.
@@ -149,7 +149,7 @@ fn opacity_in_range_or_text_without_a_number_shows_no_alert() {
 }
 
 /// The reference rounds a typed fraction to a whole percent. The rounding is the Opacity field's own (craft-libs); what
-/// PhotoCraft adds, and this checks, is that the rounded percent reaches the draft and OK stores it on the layer.
+/// LimonitePaint adds, and this checks, is that the rounded percent reaches the draft and OK stores it on the layer.
 #[test]
 fn a_typed_fraction_of_opacity_rounds_to_a_whole_percent() {
     let (mut h, id) = dialog();

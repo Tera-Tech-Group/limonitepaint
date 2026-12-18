@@ -1,7 +1,7 @@
 //! Launch overrides for how frames reach the display, so testers can compare input-to-pixel
-//! latency without a rebuild (#1343): `PHOTOCRAFT_PRESENT_MODE` (`fifo`, `autovsync`, or `novsync`,
+//! latency without a rebuild (#1343): `LIMONITEPAINT_PRESENT_MODE` (`fifo`, `autovsync`, or `novsync`,
 //! also spelled `immediate`, `mailbox` or `autonovsync`: no vsync, wgpu's Immediate → Mailbox → Fifo
-//! by what the driver offers) and `PHOTOCRAFT_FRAME_LATENCY` (`1` to `3`, frames the swap chain may
+//! by what the driver offers) and `LIMONITEPAINT_FRAME_LATENCY` (`1` to `3`, frames the swap chain may
 //! queue). Unset, the platform default applies. A variable's value that isn't one of these is ignored
 //! with a warning in the log, never a failed start; the `--present-mode` and `--frame-latency` flags
 //! take the same values, and a bad one is a usage error (#7071). A mode the driver may not offer is
@@ -18,7 +18,7 @@ pub struct Overrides {
     pub latency: Option<u32>,
 }
 
-/// A `--present-mode` / `PHOTOCRAFT_PRESENT_MODE` value, or `None` when it isn't one.
+/// A `--present-mode` / `LIMONITEPAINT_PRESENT_MODE` value, or `None` when it isn't one.
 pub fn present_mode(v: &str) -> Option<PresentMode> {
     match v.trim().to_ascii_lowercase().as_str() {
         // Only modes every surface takes: wgpu crashes on an explicit Immediate, Mailbox or
@@ -31,7 +31,7 @@ pub fn present_mode(v: &str) -> Option<PresentMode> {
     }
 }
 
-/// A `--frame-latency` / `PHOTOCRAFT_FRAME_LATENCY` value (1 to 3), or `None` when it isn't one.
+/// A `--frame-latency` / `LIMONITEPAINT_FRAME_LATENCY` value (1 to 3), or `None` when it isn't one.
 pub fn frame_latency(v: &str) -> Option<u32> {
     v.trim().parse().ok().filter(|n| (1..=3).contains(n))
 }
@@ -42,14 +42,14 @@ pub fn parse(mode: Option<&str>, latency: Option<&str>) -> (Overrides, Vec<Strin
     let mode = mode.map(str::trim).filter(|v| !v.is_empty()).and_then(|v| {
         let m = present_mode(v);
         if m.is_none() {
-            warnings.push(format!("PHOTOCRAFT_PRESENT_MODE={v:?} isn't fifo, autovsync or novsync (immediate, mailbox); ignored"));
+            warnings.push(format!("LIMONITEPAINT_PRESENT_MODE={v:?} isn't fifo, autovsync or novsync (immediate, mailbox); ignored"));
         }
         m
     });
     let latency = latency.map(str::trim).filter(|v| !v.is_empty()).and_then(|v| {
         let n = frame_latency(v);
         if n.is_none() {
-            warnings.push(format!("PHOTOCRAFT_FRAME_LATENCY={v:?} isn't 1, 2 or 3; ignored"));
+            warnings.push(format!("LIMONITEPAINT_FRAME_LATENCY={v:?} isn't 1, 2 or 3; ignored"));
         }
         n
     });
@@ -58,10 +58,11 @@ pub fn parse(mode: Option<&str>, latency: Option<&str>) -> (Overrides, Vec<Strin
 
 impl Overrides {
     /// `--present-mode` / `--frame-latency` when given (checked by the command line), else
-    /// `PHOTOCRAFT_PRESENT_MODE` / `PHOTOCRAFT_FRAME_LATENCY`, whose rejected values are logged.
+    /// `LIMONITEPAINT_PRESENT_MODE` / `LIMONITEPAINT_FRAME_LATENCY`, whose rejected values are logged.
     pub fn from_args_or_env(mode: Option<PresentMode>, latency: Option<u32>) -> Self {
         let env = |given: bool, name: &str| if given { None } else { std::env::var(name).ok() };
-        let (o, warnings) = parse(env(mode.is_some(), "PHOTOCRAFT_PRESENT_MODE").as_deref(), env(latency.is_some(), "PHOTOCRAFT_FRAME_LATENCY").as_deref());
+        let (o, warnings) =
+            parse(env(mode.is_some(), "LIMONITEPAINT_PRESENT_MODE").as_deref(), env(latency.is_some(), "LIMONITEPAINT_FRAME_LATENCY").as_deref());
         for w in warnings {
             log::warn!("{w}");
         }

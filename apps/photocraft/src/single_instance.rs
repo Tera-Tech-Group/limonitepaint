@@ -1,4 +1,4 @@
-//! One PhotoCraft per user on Windows and Linux (#3708): a file opened from Explorer or a file
+//! One LimonitePaint per user on Windows and Linux (#3708): a file opened from Explorer or a file
 //! manager lands as a new tab in the running window, like Photoshop, instead of starting a second
 //! copy of the program.
 //!
@@ -14,10 +14,10 @@
 //! were sent or the primary explicitly withdrew them. When both versions support admission,
 //! losing the receipt after sending files stops the launch to avoid opening them twice.
 //! [`Primary::shutdown`] runs when the event loop ends (and before the CPU-compatibility relaunch),
-//! so a closing PhotoCraft refuses new files and frees the lock.
+//! so a closing LimonitePaint refuses new files and frees the lock.
 //!
 //! Only for the per-user settings folder ([`skip_reason`]): a portable copy's folder beside the
-//! executable, or a `PHOTOCRAFT_CONFIG_DIR`, may be shared between users.
+//! executable, or a `LIMONITEPAINT_CONFIG_DIR`, may be shared between users.
 //! macOS doesn't need this: LaunchServices already sends a running app an open-documents event.
 
 // Only the tests use it on macOS.
@@ -130,9 +130,9 @@ pub struct LaunchContext<'a> {
     pub per_user_settings: bool,
     /// `--new-instance`.
     pub new_instance_flag: bool,
-    /// `PHOTOCRAFT_NEW_INSTANCE`, if set.
+    /// `LIMONITEPAINT_NEW_INSTANCE`, if set.
     pub new_instance_env: Option<&'a str>,
-    /// `--control` or `PHOTOCRAFT_CONTROL_PORT`: automation gets its own process.
+    /// `--control` or `LIMONITEPAINT_CONTROL_PORT`: automation gets its own process.
     pub control: bool,
     /// Paths that aren't valid Unicode: this launch reports them.
     pub unreadable_paths: bool,
@@ -142,15 +142,15 @@ pub struct LaunchContext<'a> {
 }
 
 /// Variables documented as the equivalent of a per-launch flag, each with the option it stands for
-/// (`PHOTOCRAFT_PRESENT_MODE` is `--present-mode`) and the rule that says whether its value asks for
+/// (`LIMONITEPAINT_PRESENT_MODE` is `--present-mode`) and the rule that says whether its value asks for
 /// that option at all. Setting one asks for the same thing as giving the flag, so it belongs to this
 /// process alone. These are read where they take effect, not by the command line; the variables
-/// that are a flag's fallback (`PHOTOCRAFT_IN_WINDOW_MENUS`, the automation roots) are counted by
+/// that are a flag's fallback (`LIMONITEPAINT_IN_WINDOW_MENUS`, the automation roots) are counted by
 /// [`crate::launch_args::parse`], as clap reads them.
 const ENV_LAUNCH_OPTIONS: [(&str, PerProcess, ValueRule); 3] = [
-    ("PHOTOCRAFT_PRESENT_MODE", PerProcess::PresentMode, present_mode_is_on),
-    ("PHOTOCRAFT_FRAME_LATENCY", PerProcess::FrameLatency, frame_latency_is_on),
-    ("PHOTOCRAFT_STROKE_TRACE", PerProcess::StrokeTrace, stroke_trace_is_on),
+    ("LIMONITEPAINT_PRESENT_MODE", PerProcess::PresentMode, present_mode_is_on),
+    ("LIMONITEPAINT_FRAME_LATENCY", PerProcess::FrameLatency, frame_latency_is_on),
+    ("LIMONITEPAINT_STROKE_TRACE", PerProcess::StrokeTrace, stroke_trace_is_on),
 ];
 
 /// Whether a variable's value asks this launch for its own option. Each rule matches how that
@@ -158,13 +158,13 @@ const ENV_LAUNCH_OPTIONS: [(&str, PerProcess, ValueRule); 3] = [
 type ValueRule = fn(&str) -> bool;
 
 /// A value `presentation::parse` accepts, handed over as written: it trims, treats empty as unset and
-/// warns and ignores anything it does not recognise, so an unrecognised `PHOTOCRAFT_PRESENT_MODE`
+/// warns and ignores anything it does not recognise, so an unrecognised `LIMONITEPAINT_PRESENT_MODE`
 /// changes nothing there and so needs no process of its own here.
 fn present_mode_is_on(value: &str) -> bool {
     crate::presentation::parse(Some(value), None).0.mode.is_some()
 }
 
-/// [`present_mode_is_on`] for `PHOTOCRAFT_FRAME_LATENCY`, which takes `1` to `3`.
+/// [`present_mode_is_on`] for `LIMONITEPAINT_FRAME_LATENCY`, which takes `1` to `3`.
 fn frame_latency_is_on(value: &str) -> bool {
     crate::presentation::parse(None, Some(value)).0.latency.is_some()
 }
@@ -187,7 +187,7 @@ fn env_launch_options_from(get: impl Fn(&str) -> Option<std::ffi::OsString>) -> 
 }
 
 /// Whether `--safe-gpu` keeps a launch out of single-instance. It does when a person passes it, but
-/// not for the CPU-compatibility relaunch (which sets `PHOTOCRAFT_GPU_STARTUP_FAILURE`): that one
+/// not for the CPU-compatibility relaunch (which sets `LIMONITEPAINT_GPU_STARTUP_FAILURE`): that one
 /// takes the place of a launch that has already shut its instance down.
 pub fn safe_gpu_is_launch_option(gpu_startup_failure: Option<&std::ffi::OsStr>) -> bool {
     gpu_startup_failure.is_none()
@@ -205,7 +205,7 @@ pub fn without_relaunch_safe_gpu(mut options: Vec<PerProcess>, gpu_startup_failu
 /// Why this launch runs as its own instance, or `None` to take part in single-instance.
 pub fn skip_reason(c: &LaunchContext) -> Option<String> {
     if !c.per_user_settings {
-        return Some("the settings folder isn't the per-user one (portable or PHOTOCRAFT_CONFIG_DIR)".into());
+        return Some("the settings folder isn't the per-user one (portable or LIMONITEPAINT_CONFIG_DIR)".into());
     }
     if c.new_instance_flag || c.new_instance_env.is_some_and(|v| !v.is_empty() && v != "0") {
         return Some("--new-instance".into());
@@ -385,7 +385,7 @@ pub fn claim_in(dir: &Path, paths: &[String], timing: Timing, transport: &Transp
             }
         }
         if Instant::now() >= deadline {
-            return Launch::Standalone(format!("the running PhotoCraft didn't take the files ({last})"));
+            return Launch::Standalone(format!("the running LimonitePaint didn't take the files ({last})"));
         }
         std::thread::sleep(Duration::from_millis(100));
     }
@@ -717,7 +717,7 @@ fn send(contact: &Contact, paths: &[String], deadline: Instant) -> Result<(), Se
         // any paths until it confirms it is handling this connection.
         write_message(&mut stream, &json!({"token": contact.token, "prepare_open": true}), deadline).map_err(retry)?;
         if read_flag(&stream, deadline, "ready") != Some(true) {
-            return Err(SendError::Retry("the running PhotoCraft was not ready for the file request".into()));
+            return Err(SendError::Retry("the running LimonitePaint was not ready for the file request".into()));
         }
     }
     // The primary must answer before our deadline, so it waits a little less than we do.
@@ -733,8 +733,8 @@ fn send(contact: &Contact, paths: &[String], deadline: Instant) -> Result<(), Se
     write_message(&mut stream, &request, deadline).map_err(|error| unresolved(error.to_string()))?;
     match read_flag(&stream, deadline, "ok") {
         Some(true) => Ok(()),
-        Some(false) => Err(SendError::Retry("the running PhotoCraft did not take the files".into())),
-        None => Err(unresolved("the running PhotoCraft did not return a file-open receipt".into())),
+        Some(false) => Err(SendError::Retry("the running LimonitePaint did not take the files".into())),
+        None => Err(unresolved("the running LimonitePaint did not return a file-open receipt".into())),
     }
 }
 

@@ -45,8 +45,8 @@ def write_marker_png(path, fixture):
 @contextmanager
 def desktop(executable, work, documents, log_path, *, crash_on_exit=False):
     port = free_loopback_port()
-    settings = dict(os.environ, PHOTOCRAFT_CONFIG_DIR=str(work / "settings"),
-                    PHOTOCRAFT_LOCALE="en", CRAFT_MCP_DIR=str(work / "mcp"),
+    settings = dict(os.environ, LIMONITEPAINT_CONFIG_DIR=str(work / "settings"),
+                    LIMONITEPAINT_LOCALE="en", CRAFT_MCP_DIR=str(work / "mcp"),
                     CRAFT_FLAGS_FILE=str(work / "flags.json"))
     # The port can accept a connection before the app publishes its own token file.
     with tempfile.NamedTemporaryFile(dir=work, prefix="control-") as token_file, log_path.open("wb") as log:
@@ -62,12 +62,12 @@ def desktop(executable, work, documents, log_path, *, crash_on_exit=False):
                     control.authenticate(token, "photocraft-control-v1")
                     yield control
                     if crash_on_exit:
-                        require(process.poll() is None, "PhotoCraft exited before the simulated crash")
+                        require(process.poll() is None, "LimonitePaint exited before the simulated crash")
                         process.kill()
-                        require(process.wait(timeout=8) == -signal.SIGKILL, "PhotoCraft was not force-stopped")
+                        require(process.wait(timeout=8) == -signal.SIGKILL, "LimonitePaint was not force-stopped")
                     else:
                         control.call("app.quit")
-                        require(process.wait(timeout=8) == 0, "PhotoCraft did not exit cleanly")
+                        require(process.wait(timeout=8) == 0, "LimonitePaint did not exit cleanly")
             finally:
                 if process.poll() is None:
                     process.terminate()
@@ -147,9 +147,9 @@ def prepare_workspace(work, extra_config=""):
 @contextmanager
 def stdio_session(executable, work, documents, log_path, *args):
     """Run an isolated, bounded JSON-lines session over a child process's stdio."""
-    env = dict(os.environ, PHOTOCRAFT_CONFIG_DIR=str(work / "settings"),
+    env = dict(os.environ, LIMONITEPAINT_CONFIG_DIR=str(work / "settings"),
                CRAFT_FLAGS_FILE=str(work / "flags.json"), CRAFT_MCP_DIR=str(work / "mcp"))
-    env.pop("PHOTOCRAFT_CONTROL_PORT", None)
+    env.pop("LIMONITEPAINT_CONTROL_PORT", None)
     argv = [executable, *args, "--no-gpu", "--automation-read-root", documents,
             "--automation-write-root", documents]
     with log_path.open("wb") as log:
@@ -161,7 +161,7 @@ def stdio_session(executable, work, documents, log_path, *args):
                 with client.makefile("rwb") as stream:
                     yield stream
                 client.shutdown(socket.SHUT_WR)
-                require(process.wait(timeout=5) == 0, f"PhotoCraft {args[0]} did not exit cleanly after EOF")
+                require(process.wait(timeout=5) == 0, f"LimonitePaint {args[0]} did not exit cleanly after EOF")
             finally:
                 if process.poll() is None:
                     process.kill()
@@ -223,7 +223,7 @@ def exercise(executable, fixture, work, evidence, verdict):
 
 
 def interrupted(_signal, _frame):
-    raise InterruptedError("PhotoCraft document smoke was interrupted")
+    raise InterruptedError("LimonitePaint document smoke was interrupted")
 
 
 def main(work, scenario=exercise, *, executable_name=None):

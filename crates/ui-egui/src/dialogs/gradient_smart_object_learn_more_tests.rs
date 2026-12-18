@@ -1,5 +1,5 @@
 //! #12584 (with the alerts of #12016): a Classic gradient drag on a Smart Object shows the reference
-//! application's alert with OK and Learn More, in that order; Learn More opens PhotoCraft's own help
+//! application's alert with OK and Learn More, in that order; Learn More opens LimonitePaint's own help
 //! page about painting on a Smart Object and closes the alert, and neither button changes the
 //! document. The type layer's alert has OK only. Shape and fill layers, and the Brush, still ask to
 //! rasterize.
@@ -97,8 +97,8 @@ fn learn_more_opens_the_smart_object_help_page_and_closes_the_alert() {
 
     let opened = opened.lock().unwrap().clone();
     assert_eq!(opened.len(), 1, "one page opens: {opened:?}");
-    // PhotoCraft's own user guide (docs/user, published under /docs/photocraft), its Smart Object page.
-    assert!(opened[0].starts_with("https://getartcraft.com/docs/photocraft/"), "{opened:?}");
+    // LimonitePaint's own user guide (docs/user, published under /docs/photocraft), its Smart Object page.
+    assert!(opened[0].starts_with("https://norite.studio/docs/limonitepaint/"), "{opened:?}");
     assert!(opened[0].contains("smart-object"), "{opened:?}");
     assert!(app.framework.dialogs.is_empty(), "Learn More closes the alert: {:?}", app.framework.dialogs.open_dialogs());
     assert_eq!(active_content(&app), "Smart Object");

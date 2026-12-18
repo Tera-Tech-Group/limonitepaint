@@ -1,9 +1,9 @@
 [book]
-authors = ["PhotoCraft contributors"]
+authors = ["LimonitePaint contributors"]
 language = "en"
 multilingual = false
 src = "src"
-title = "PhotoCraft Documentation"
+title = "LimonitePaint Documentation"
 
 [build]
 build-dir = "output"

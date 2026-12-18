@@ -47,7 +47,7 @@ const PLACED_KEYS: [&[u8; 4]; 3] = [b"SoLd", b"PlLd", b"SoLE"];
 pub const SMART_CONTENTS_OPEN: &str =
     "a smart object's contents are open for editing; close the contents document (save it first to keep its edits) before converting it";
 
-/// Command id of a Photoshop smart filter PhotoCraft does not implement (kept verbatim from PSD).
+/// Command id of a Photoshop smart filter LimonitePaint does not implement (kept verbatim from PSD).
 pub use photocraft_io::smart_map::UNSUPPORTED_FILTER;
 
 fn other(msg: impl Into<String>) -> EngineError {
@@ -55,7 +55,7 @@ fn other(msg: impl Into<String>) -> EngineError {
 }
 
 /// Update Modified Content on a smart object linked to a library graphic in an opened PSD (#18654):
-/// PhotoCraft has no library service, so the layer keeps the pixels stored in the file.
+/// LimonitePaint has no library service, so the layer keeps the pixels stored in the file.
 const LIBRARY_UPDATE_UNSUPPORTED: &str =
     "the smart object is linked to a library graphic; updating it from the library is not supported, so it keeps the contents stored in the document";
 
@@ -98,7 +98,7 @@ fn decode_source_classified(file_name: &str, bytes: &[u8], svg: bool) -> Result<
 }
 
 /// The refusal for AI, PDF and EPS artwork that can't be read as smart-object contents. These have no
-/// PhotoCraft importer: PSD import keeps those bytes only for external editing, and the object's pixels
+/// LimonitePaint importer: PSD import keeps those bytes only for external editing, and the object's pixels
 /// for display. When such a file can't be read, say so and name the way out, instead of the codec's
 /// `unrecognized image format`, which told a user nothing about their edited `.ai` file (#11529). A file
 /// that reads anyway (a raster mislabeled `.ai`) still reads, as any other extension does. `None` when
@@ -108,7 +108,7 @@ fn vector_refusal(file_name: &str, bytes: &[u8]) -> Option<EngineError> {
         || matches!(file_name.rsplit('.').next().unwrap_or("").to_ascii_lowercase().as_str(), "ai" | "pdf" | "eps");
     vector.then(|| {
         other(format!(
-            "can't read smart object contents \"{file_name}\": PhotoCraft doesn't open AI, PDF or EPS artwork; update the vector with layer.smartObjects.updateVectorSource, or replace the contents with an SVG, PNG, PSD or .pcraft file"
+            "can't read smart object contents \"{file_name}\": LimonitePaint doesn't open AI, PDF or EPS artwork; update the vector with layer.smartObjects.updateVectorSource, or replace the contents with an SVG, PNG, PSD or .pcraft file"
         ))
     })
 }
@@ -169,7 +169,7 @@ fn can_reset_transform(s: &Session) -> std::result::Result<(), String> {
     Ok(())
 }
 /// The Properties panel's Smart Object › Interpolation menu: a smart object that is not locked, itself or through
-/// a group, and has no visible smart filter PhotoCraft doesn't have, so the menu greys where the command would refuse
+/// a group, and has no visible smart filter LimonitePaint doesn't have, so the menu greys where the command would refuse
 /// (Lock All, or a re-render that would drop that filter). Linked contents that can't be read are left to the command's
 /// own refusal: checking them here would read the linked file on every repaint.
 fn can_set_interpolation(s: &Session) -> std::result::Result<(), String> {
@@ -520,7 +520,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "layer.smartObjects.resetTransform",
             "Reset Transform",
             SO,
-            r##"{"layer":id?} (the placement returns to 100 % of the current contents' own size with rotation, skew, Distort, Perspective and the Warp cleared, centred on the average of the placement's four corners; the smart filters stay; refused with nothing changed when the object can't be re-rendered (a visible filter PhotoCraft doesn't have, or contents that can't be read); one undo step)"##,
+            r##"{"layer":id?} (the placement returns to 100 % of the current contents' own size with rotation, skew, Distort, Perspective and the Warp cleared, centred on the average of the placement's four corners; the smart filters stay; refused with nothing changed when the object can't be re-rendered (a visible filter LimonitePaint doesn't have, or contents that can't be read); one undo step)"##,
             can_reset_transform,
             reset_transform
         ),

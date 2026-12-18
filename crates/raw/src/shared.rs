@@ -1,4 +1,4 @@
-//! Format-neutral adapter from craft-raw metadata into PhotoCraft's develop model.
+//! Format-neutral adapter from craft-raw metadata into LimonitePaint's develop model.
 
 use crate::RawFormat;
 use crate::color::{Calibration, IDENTITY, illuminant_temperature};
@@ -142,7 +142,7 @@ pub(crate) fn apply_opcode_list1(image: &mut craft_raw::RawImage) {
 
 /// The `WarpRectilinear` opcodes of `OpcodeList3` the develop applies: those with coefficients, at
 /// most [`MAX_WARPS`]. One that follows an optional `WarpRectilinear2` is its fallback for readers
-/// that don't apply opcode 14, as PhotoCraft doesn't, so it is applied too.
+/// that don't apply opcode 14, as LimonitePaint doesn't, so it is applied too.
 fn warps(image: &craft_raw::RawImage) -> Vec<WarpRectilinear> {
     image
         .opcodes
@@ -189,7 +189,7 @@ fn warnings(image: &craft_raw::RawImage) -> Vec<String> {
         || image.opcodes.list1.iter().chain(&image.opcodes.list2).any(|op| !is_applied(op))
         || image.opcodes.list3.iter().any(|op| !is_applied(op) && !is_warp(op));
     if unapplied {
-        out.push("some raw correction opcodes are not applied by PhotoCraft".to_string());
+        out.push("some raw correction opcodes are not applied by LimonitePaint".to_string());
     }
     // Gain maps and polynomials run on the sensor samples, before any warp: one that OpcodeList3
     // places after a warp is applied out of its list order.
@@ -197,7 +197,7 @@ fn warnings(image: &craft_raw::RawImage) -> Vec<String> {
         out.push("a raw OpcodeList3 gain map or polynomial listed after the lens correction is applied before it".to_string());
     }
     if image.notices.gain_table_omitted || image.color.profile.gain_table_map.is_some() {
-        out.push("the raw camera profile's ProfileGainTableMap is not applied by PhotoCraft".to_string());
+        out.push("the raw camera profile's ProfileGainTableMap is not applied by LimonitePaint".to_string());
     }
     out
 }

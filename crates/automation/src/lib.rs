@@ -2,7 +2,7 @@
 //!
 //! Agent-facing automation (architecture §12):
 //!
-//! * [`PhotocraftMcp`]: an MCP server (official `rmcp` SDK) exposing session,
+//! * [`LimonitePaintMcp`]: an MCP server (official `rmcp` SDK) exposing session,
 //!   document and command tools. Headless mode drives an in-process
 //!   [`photocraft_engine::Session`]; bridge mode forwards to a running desktop
 //!   app over the JSON-lines control protocol (`docs/control-protocol.md`), so
@@ -35,7 +35,7 @@ pub mod workspace;
 pub use bridge::BridgeClient;
 pub use headless::Headless;
 pub use photocraft_engine::error::AutomationErrorCode;
-pub use server::{Backend, PhotocraftMcp};
+pub use server::{Backend, LimonitePaintMcp};
 pub use workspace::AuthorizedWorkspace;
 
 #[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]

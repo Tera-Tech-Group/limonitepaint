@@ -205,7 +205,7 @@ fn app_with_document() -> Box<PhotocraftApp> {
     app
 }
 
-/// A key pressed in a panel's own window reaches PhotoCraft's shortcut dispatch: the runtime routes each
+/// A key pressed in a panel's own window reaches LimonitePaint's shortcut dispatch: the runtime routes each
 /// window's input, and the dispatch must not read the main window only.
 #[test]
 fn keys_pressed_in_a_panel_window_run_photocrafts_shortcuts() {
@@ -224,7 +224,7 @@ fn keys_pressed_in_a_panel_window_run_photocrafts_shortcuts() {
 }
 
 /// #15638: a key pressed in a floating document window (Window › Arrange › Float in Window) reaches
-/// PhotoCraft's shortcut dispatch, as one pressed in the main window does: V picks the Move tool, S the
+/// LimonitePaint's shortcut dispatch, as one pressed in the main window does: V picks the Move tool, S the
 /// Clone Stamp, and ⌘Z undoes in the floated document.
 #[test]
 fn keys_pressed_in_a_floating_document_window_run_photocrafts_shortcuts() {
@@ -302,7 +302,7 @@ fn a_menu_key_typed_in_a_panel_windows_text_field_goes_to_the_field() {
     assert!(desktop.host.borrow().windows[&viewport].paste_requested, "the field's window asks for the clipboard text");
 }
 
-/// PhotoCraft's dialogs are framework layers, so the runtime's modal blocking reaches the panel windows:
+/// LimonitePaint's dialogs are framework layers, so the runtime's modal blocking reaches the panel windows:
 /// under a dialog the window takes no click and no key and is hidden, so a click cannot bring it over the dialog,
 /// also while the app is in the background; once the dialog is closed the window shows and works again.
 #[test]

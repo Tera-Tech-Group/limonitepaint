@@ -1,4 +1,4 @@
-//! #19862 (the PhotoCraft part): a letter typed into the Opacity field that Edit › Fill and Edit › Stroke share never
+//! #19862 (the LimonitePaint part): a letter typed into the Opacity field that Edit › Fill and Edit › Stroke share never
 //! reaches it. The text and value stay as they were, nothing marks the field invalid and OK stays enabled. Digits still
 //! type, and a typed `%` after the number leaves the same value (the field shows its `%` as a unit). The Layers panel
 //! Opacity and Fill and Image Size are craft-libs fields and not part of this file.

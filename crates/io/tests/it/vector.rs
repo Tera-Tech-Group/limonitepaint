@@ -312,7 +312,7 @@ fn vscg_pattern_shape_fill_is_not_doubled_by_a_fill_block() {
     assert_vscg_fill_is_not_doubled(d, fill, edited);
 }
 
-/// #1281: a shape saved by an earlier PhotoCraft keeps its fill in `vscg` and also in a standalone
+/// #1281: a shape saved by an earlier LimonitePaint keeps its fill in `vscg` and also in a standalone
 /// `SoCo`/`GdFl` block. After the fill is edited, PSD and PSB saves hold the edited fill in
 /// `vscg` alone: the standalone block, which would still hold the old fill, is dropped.
 #[test]

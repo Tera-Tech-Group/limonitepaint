@@ -266,7 +266,7 @@ fn show_preview(app: &PhotocraftApp, t: &FreeTransform, pv: &OpenPreview, ui: &m
     let mark = PaintSlot::reserve(ui.painter());
     let display = preview_display(app, ui.ctx());
     let boxed = t.session.phase() == TransformPhase::Box;
-    // The layers that get the styled preview stay PhotoCraft's: a visible layer with a style or
+    // The layers that get the styled preview stay LimonitePaint's: a visible layer with a style or
     // in a clipping group.
     // A warp held under a box mode moves with the box (#12493).
     let held = super::held_warp(t, pv).map(|w| {

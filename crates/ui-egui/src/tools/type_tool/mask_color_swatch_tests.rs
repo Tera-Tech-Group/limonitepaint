@@ -4,7 +4,7 @@
 //! panel pick changes the foreground only. Idle with the mask tool, the plain Type tool's bar, and a mask click that
 //! edits an existing text layer keep the well as it is today.
 //!
-//! The wells are drawn by the framework (`TypeBar`, `CharacterControls`); PhotoCraft owns which state it asks them for
+//! The wells are drawn by the framework (`TypeBar`, `CharacterControls`); LimonitePaint owns which state it asks them for
 //! and what a pick may do. These tests drive the real bar and panel in a harness and click the well by name.
 
 use craft::ui::dialog::DialogId;

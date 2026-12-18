@@ -1,6 +1,6 @@
 ---
 title: Open a screenshot from the clipboard
-description: Open a clipboard screenshot as a new PhotoCraft document when Ctrl+V does nothing on the home screen.
+description: Open a clipboard screenshot as a new LimonitePaint document when Ctrl+V does nothing on the home screen.
 order: 27
 verified: 0.24.2
 ---
@@ -8,11 +8,11 @@ verified: 0.24.2
 ## Fix
 
 1. Capture a screenshot and copy it to the clipboard.
-2. In PhotoCraft, choose **File › New from Clipboard**. The screenshot opens as a new document.
+2. In LimonitePaint, choose **File › New from Clipboard**. The screenshot opens as a new document.
 
 ## Symptoms
 
-You capture a screenshot on Windows, then press **Ctrl+V** on the PhotoCraft home screen. No document opens.
+You capture a screenshot on Windows, then press **Ctrl+V** on the LimonitePaint home screen. No document opens.
 
 ## Why this happens
 
@@ -20,4 +20,4 @@ You capture a screenshot on Windows, then press **Ctrl+V** on the PhotoCraft hom
 
 ## Still stuck?
 
-If **File › New from Clipboard** fails, try pasting the same screenshot into an open PhotoCraft document. Include the result and your PhotoCraft version when you [report the problem](get-help.md).
+If **File › New from Clipboard** fails, try pasting the same screenshot into an open LimonitePaint document. Include the result and your LimonitePaint version when you [report the problem](get-help.md).

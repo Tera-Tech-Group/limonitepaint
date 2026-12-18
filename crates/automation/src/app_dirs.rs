@@ -1,15 +1,15 @@
-//! Where PhotoCraft keeps its per-user data, resolved the same way by the desktop app and
+//! Where LimonitePaint keeps its per-user data, resolved the same way by the desktop app and
 //! `photocraft-cli` (which finds the app's agent connection file there, see [`crate::agent_link`]).
 //!
 //! In order:
-//! 1. `PHOTOCRAFT_CONFIG_DIR`, when set (tests, agents, custom setups).
+//! 1. `LIMONITEPAINT_CONFIG_DIR`, when set (tests, agents, custom setups).
 //! 2. **Portable mode** (#228): a marker file ([`PORTABLE_MARKERS`]) beside the executable puts
-//!    everything in `<exe dir>/PhotoCraftData`, so a portable copy on a USB stick leaves nothing in
+//!    everything in `<exe dir>/LimonitePaintData`, so a portable copy on a USB stick leaves nothing in
 //!    `%APPDATA%`. The Windows portable zip ships with `portable.txt`; the MSI doesn't. If that
 //!    folder can't be written (read-only medium, Program Files), the platform folder is used and
 //!    [`DataDir::warning`] says why.
-//! 3. The platform convention: macOS `~/Library/Application Support/Photocraft`, Windows
-//!    `%APPDATA%\Photocraft`, Linux `$XDG_CONFIG_HOME/photocraft` or `~/.config/photocraft`.
+//! 3. The platform convention: macOS `~/Library/Application Support/LimonitePaint`, Windows
+//!    `%APPDATA%\LimonitePaint`, Linux `$XDG_CONFIG_HOME/limonitepaint` or `~/.config/limonitepaint`.
 //!
 //! The desktop app's `app_dirs` resolves it once per process and adds the crash-recovery folder.
 
@@ -17,16 +17,16 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 /// Files beside the executable that switch on portable mode (either one; contents are ignored).
-pub const PORTABLE_MARKERS: [&str; 2] = ["portable.txt", "PhotoCraft.portable"];
+pub const PORTABLE_MARKERS: [&str; 2] = ["portable.txt", "LimonitePaint.portable"];
 /// The data folder created beside the executable in portable mode.
-pub const PORTABLE_DATA_DIR: &str = "PhotoCraftData";
+pub const PORTABLE_DATA_DIR: &str = "LimonitePaintData";
 
 /// How [`DataDir::dir`] was chosen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
-    /// `PHOTOCRAFT_CONFIG_DIR`.
+    /// `LIMONITEPAINT_CONFIG_DIR`.
     Override,
-    /// `<exe dir>/PhotoCraftData`.
+    /// `<exe dir>/LimonitePaintData`.
     Portable,
     /// The platform's per-user config directory.
     Platform,
@@ -44,7 +44,7 @@ pub struct DataDir {
 
 /// Resolve the data directory from the environment (`env`) and the executable's folder.
 pub fn resolve(env: impl Fn(&str) -> Option<OsString>, exe_dir: Option<&Path>) -> DataDir {
-    if let Some(d) = env("PHOTOCRAFT_CONFIG_DIR").filter(|d| !d.is_empty()) {
+    if let Some(d) = env("LIMONITEPAINT_CONFIG_DIR").filter(|d| !d.is_empty()) {
         return DataDir { dir: Some(PathBuf::from(d)), mode: Mode::Override, warning: None };
     }
     let platform = platform_dir(&env);
@@ -67,14 +67,14 @@ pub fn resolve(env: impl Fn(&str) -> Option<OsString>, exe_dir: Option<&Path>) -
 pub fn platform_dir(env: &impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
     let home = env("HOME").filter(|h| !h.is_empty()).map(PathBuf::from);
     if cfg!(target_os = "macos") {
-        return home.map(|h| h.join("Library/Application Support/Photocraft"));
+        return home.map(|h| h.join("Library/Application Support/LimonitePaint"));
     }
     if cfg!(windows) {
-        return env("APPDATA").filter(|a| !a.is_empty()).map(|a| PathBuf::from(a).join("Photocraft"));
+        return env("APPDATA").filter(|a| !a.is_empty()).map(|a| PathBuf::from(a).join("LimonitePaint"));
     }
     // XDG requires absolute paths. With Windows handled above, a root is sufficient,
     // including on wasm where is_absolute does not recognize rooted paths.
-    env("XDG_CONFIG_HOME").map(PathBuf::from).filter(|x| x.has_root()).or_else(|| home.map(|h| h.join(".config"))).map(|c| c.join("photocraft"))
+    env("XDG_CONFIG_HOME").map(PathBuf::from).filter(|x| x.has_root()).or_else(|| home.map(|h| h.join(".config"))).map(|c| c.join("limonitepaint"))
 }
 
 /// The first portable marker file in `exe_dir`, if any.
@@ -122,7 +122,7 @@ mod tests {
     #[test]
     fn relative_xdg_config_home_is_ignored() {
         for xdg in ["relative/config", ".", "~/config"] {
-            for (home, expected) in [(Some("/home/test"), Some("/home/test/.config/photocraft")), (None, None), (Some(""), None)] {
+            for (home, expected) in [(Some("/home/test"), Some("/home/test/.config/limonitepaint")), (None, None), (Some(""), None)] {
                 let env = |key: &str| {
                     match key {
                         "HOME" => home,
@@ -141,8 +141,8 @@ mod tests {
         for (xdg, home, expected) in [
             (Some("/config"), Some("/home/test"), Some("/config/photocraft")),
             (Some("/config"), None, Some("/config/photocraft")),
-            (None, Some("/home/test"), Some("/home/test/.config/photocraft")),
-            (Some(""), Some("/home/test"), Some("/home/test/.config/photocraft")),
+            (None, Some("/home/test"), Some("/home/test/.config/limonitepaint")),
+            (Some(""), Some("/home/test"), Some("/home/test/.config/limonitepaint")),
             (None, None, None),
             (Some(""), None, None),
         ] {
@@ -162,7 +162,7 @@ mod tests {
     fn custom_config_override_still_accepts_relative_paths() {
         let env = |key: &str| {
             match key {
-                "PHOTOCRAFT_CONFIG_DIR" => Some("custom/config"),
+                "LIMONITEPAINT_CONFIG_DIR" => Some("custom/config"),
                 "XDG_CONFIG_HOME" => Some("/config"),
                 "HOME" => Some("/home/test"),
                 _ => None,
@@ -173,5 +173,78 @@ mod tests {
         assert_eq!(result.dir, Some(PathBuf::from("custom/config")));
         assert_eq!(result.mode, Mode::Override);
         assert!(result.warning.is_none());
+    }
+}
+
+/// LimonitePaint never reads or writes PhotoCraft's settings. `PHOTOCRAFT_CONFIG_DIR` is not this
+/// app's variable, and the PhotoCraft config folders are left untouched.
+#[cfg(test)]
+mod isolation {
+    use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    fn scratch() -> PathBuf {
+        static N: AtomicU64 = AtomicU64::new(0);
+        let dir = std::env::temp_dir().join(format!("limonitepaint-isolation-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::canonicalize(&dir).unwrap()
+    }
+
+    fn write(path: &Path, bytes: &[u8]) {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).unwrap();
+        }
+        std::fs::write(path, bytes).unwrap();
+    }
+
+    #[test]
+    fn photocraft_config_dir_and_folders_are_ignored() {
+        let root = scratch();
+        let upstream_env = root.join("photocraft-env");
+        let home = root.join("home");
+        let xdg = home.join(".config");
+        let appdata = root.join("AppData/Roaming");
+        let local = root.join("AppData/Local");
+        write(&upstream_env.join("sentinel.txt"), b"from-PHOTOCRAFT_CONFIG_DIR");
+        write(&xdg.join("photocraft/ui.ron"), b"photocraft-xdg");
+        write(&home.join(".config/PhotoCraft/ui.ron"), b"photocraft-config-camel");
+        write(&appdata.join("PhotoCraft/ui.ron"), b"photocraft-roaming");
+        write(&appdata.join("Photocraft/ui.ron"), b"photocraft-roaming-title");
+        write(&local.join("PhotoCraft/Recovery/keep.txt"), b"photocraft-local");
+        write(&root.join("PhotoCraftData/ui.ron"), b"photocraft-portable");
+
+        let snapshots = [
+            upstream_env.join("sentinel.txt"),
+            xdg.join("photocraft/ui.ron"),
+            home.join(".config/PhotoCraft/ui.ron"),
+            appdata.join("PhotoCraft/ui.ron"),
+            appdata.join("Photocraft/ui.ron"),
+            local.join("PhotoCraft/Recovery/keep.txt"),
+            root.join("PhotoCraftData/ui.ron"),
+        ];
+        let before: Vec<Vec<u8>> = snapshots.iter().map(|p| std::fs::read(p).unwrap()).collect();
+
+        let env = |key: &str| match key {
+            "PHOTOCRAFT_CONFIG_DIR" => Some(upstream_env.as_os_str().to_os_string()),
+            "LIMONITEPAINT_CONFIG_DIR" => None,
+            "HOME" => Some(home.as_os_str().to_os_string()),
+            "XDG_CONFIG_HOME" => Some(xdg.as_os_str().to_os_string()),
+            "APPDATA" => Some(appdata.as_os_str().to_os_string()),
+            "LOCALAPPDATA" => Some(local.as_os_str().to_os_string()),
+            _ => None,
+        };
+        let resolved = resolve(env, None);
+        let dir = resolved.dir.expect("limonitepaint has its own folder");
+        assert_eq!(resolved.mode, Mode::Platform);
+        assert!(dir.ends_with("limonitepaint") || dir.ends_with("LimonitePaint"), "resolved {dir:?}");
+        assert!(!dir.starts_with(&upstream_env), "PHOTOCRAFT_CONFIG_DIR must not be read");
+        for forbidden in ["photocraft", "PhotoCraft", "Photocraft", "PhotoCraftData"] {
+            assert!(!dir.components().any(|c| c.as_os_str() == forbidden), "{dir:?} must not be a PhotoCraft folder");
+        }
+        for (path, bytes) in snapshots.iter().zip(before) {
+            assert_eq!(std::fs::read(path).unwrap(), bytes, "{} changed", path.display());
+        }
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

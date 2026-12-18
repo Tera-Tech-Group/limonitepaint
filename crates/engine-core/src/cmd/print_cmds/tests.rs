@@ -820,8 +820,8 @@ fn spool_transport_streams_pdf_and_propagates_refusal() {
         .env(CHILD, dir.path())
         .env("PATH", dir.path())
         // The child spools into the fake `lp` above, so a shell that blocks real printing
-        // (`PHOTOCRAFT_NO_PRINT`, see `disabled_printing_never_spools`) must not stop it.
-        .env_remove("PHOTOCRAFT_NO_PRINT")
+        // (`LIMONITEPAINT_NO_PRINT`, see `disabled_printing_never_spools`) must not stop it.
+        .env_remove("LIMONITEPAINT_NO_PRINT")
         .output()
         .unwrap();
     assert!(result.status.success(), "{}\n{}", String::from_utf8_lossy(&result.stdout), String::from_utf8_lossy(&result.stderr));
@@ -1076,7 +1076,7 @@ fn uncached_listings_do_not_wait(cache_other: bool) {
 }
 
 /// Spooling tests run in a child process: `disable_printing` is process-wide and a test above
-/// sets it, and CI sets `PHOTOCRAFT_NO_PRINT` for the whole shell. True in the child, which runs
+/// sets it, and CI sets `LIMONITEPAINT_NO_PRINT` for the whole shell. True in the child, which runs
 /// the test body; the parent starts the child and checks that it passed.
 fn in_child(test: &str, envs: &[(&str, &str)]) -> bool {
     const CHILD: &str = "PHOTOCRAFT_TEST_PRINT_CHILD";
@@ -1084,7 +1084,7 @@ fn in_child(test: &str, envs: &[(&str, &str)]) -> bool {
         return true;
     }
     let mut cmd = std::process::Command::new(std::env::current_exe().unwrap());
-    cmd.args(["--exact", test, "--nocapture"]).env(CHILD, "1").env_remove("PHOTOCRAFT_NO_PRINT");
+    cmd.args(["--exact", test, "--nocapture"]).env(CHILD, "1").env_remove("LIMONITEPAINT_NO_PRINT");
     for (k, v) in envs {
         cmd.env(k, v);
     }
@@ -1409,7 +1409,7 @@ mod cups {
             .env(CHILD, "1")
             .env("PATH", no_lp.path())
             .env("CUPS_SERVER", &server)
-            .env_remove("PHOTOCRAFT_NO_PRINT")
+            .env_remove("LIMONITEPAINT_NO_PRINT")
             .output()
             .unwrap();
         let (stdout, stderr) = (String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));

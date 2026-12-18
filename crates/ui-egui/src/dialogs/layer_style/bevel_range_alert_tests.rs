@@ -1,7 +1,7 @@
 //! #14842: a value typed outside a Bevel & Emboss field's range is clamped to the closest end, and
 //! the reference application says so in a "Layer Style" alert ("An integer between MIN and MAX is
 //! required. Closest value inserted.") whose OK gives the keyboard focus back to the field.
-//! In-range values show no alert. These drive PhotoCraft's own dialog, with the pages `open` builds.
+//! In-range values show no alert. These drive LimonitePaint's own dialog, with the pages `open` builds.
 use craft::imaging::layer_style::EffectKind;
 use egui::accesskit::Role;
 use egui_kittest::Harness;

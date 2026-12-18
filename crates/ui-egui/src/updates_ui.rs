@@ -179,7 +179,7 @@ pub fn preview_release(app: &mut PhotocraftApp, version: &str, url: &str) {
     updater.offer(craft::update::Release {
         tag: format!("v{version}"),
         version: craft::update::parse_version(version),
-        name: format!("PhotoCraft {version}"),
+        name: format!("LimonitePaint {version}"),
         html_url: url.into(),
         ..Default::default()
     });
@@ -202,6 +202,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     fn a_ui_harness_has_no_updater_even_with_automatic_checks_on() {
         let mut app = app();
+        assert!(!app.session.prefs().general.automatically_check_updates, "startup update checks are off");
+        app.session.edit_prefs(|p| p.general.automatically_check_updates = true);
         assert!(app.session.prefs().general.automatically_check_updates);
         assert!(app.updates_rt.updater.is_none(), "a harness must not construct the desktop updater");
         tick(&mut app);

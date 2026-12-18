@@ -1,4 +1,4 @@
-//! GPU acceleration policy and options for photocraft-cli.
+//! GPU acceleration policy and options for limonitepaint-cli.
 
 use photocraft_automation::Headless;
 use photocraft_io::BandRenderer;
@@ -9,7 +9,7 @@ pub(crate) struct GpuArgs {
     /// Prefer GPU rendering, falling back to CPU when unavailable or unsupported
     #[arg(long, conflicts_with = "no_gpu")]
     pub(crate) gpu: bool,
-    /// Use CPU rendering, overriding PHOTOCRAFT_GPU
+    /// Use CPU rendering, overriding LIMONITEPAINT_GPU
     #[arg(long, conflicts_with = "gpu")]
     pub(crate) no_gpu: bool,
 }
@@ -26,7 +26,7 @@ impl GpuPolicy {
     /// Precedence:
     /// - Explicit `--gpu` enables GPU.
     /// - Explicit `--no-gpu` disables GPU.
-    /// - Neither flag: `PHOTOCRAFT_GPU` env var (1 = enabled, 0 or empty/unset = disabled).
+    /// - Neither flag: `LIMONITEPAINT_GPU` env var (1 = enabled, 0 or empty/unset = disabled).
     ///   Any other nonempty value is rejected.
     pub(crate) fn from_args(args: &GpuArgs) -> crate::Result<Self> {
         if args.gpu {
@@ -35,7 +35,7 @@ impl GpuPolicy {
         if args.no_gpu {
             return Ok(Self { enabled: false });
         }
-        match std::env::var_os("PHOTOCRAFT_GPU") {
+        match std::env::var_os("LIMONITEPAINT_GPU") {
             Some(val) => Self::from_environment(&val.to_string_lossy()),
             None => Ok(Self { enabled: false }),
         }
@@ -123,6 +123,6 @@ mod tests {
         }
         let error = GpuPolicy::from_environment(" invalid ").unwrap_err();
         assert!(matches!(error, crate::CliError::GpuEnvironment(ref value) if value == "invalid"));
-        assert_eq!(error.to_string(), "invalid value 'invalid' for 'PHOTOCRAFT_GPU': expected '1' or '0'");
+        assert_eq!(error.to_string(), "invalid value 'invalid' for 'LIMONITEPAINT_GPU': expected '1' or '0'");
     }
 }

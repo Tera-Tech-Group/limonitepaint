@@ -24,7 +24,7 @@ pub fn options_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         // selected type layer (`defaults::target`). A locked text layer keeps it clickable, as the command itself
         // answers a locked target.
         .can_orient(target(app).is_some())
-        // The vertical target gets PhotoCraft's own glyph, so the button shows which way the text runs; a
+        // The vertical target gets LimonitePaint's own glyph, so the button shows which way the text runs; a
         // horizontal target keeps the suite's caret.
         .vertical_orientation_icon(IconId::new(crate::icons::TYPE_ORIENTATION_VERTICAL))
         .can_warp(crate::menus::is_enabled(app, "type.warpText"));

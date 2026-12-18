@@ -265,7 +265,7 @@ pub fn clipboard_keys(ctx: &egui::Context, typing: bool, raw: &mut egui::RawInpu
         // makes from the window's key and so never sends as key presses. A ⌘C / ⌘X / ⌘V press
         // here is the Mac menu's key equivalent (AppKit takes the key while Edit › Copy, Cut or
         // Paste is enabled), which a text field ignores: pasting text worked only while
-        // PhotoCraft's own clipboard was empty. Give those presses back as the events. Paste reads
+        // LimonitePaint's own clipboard was empty. Give those presses back as the events. Paste reads
         // the clipboard text now when a host can (#18254, automation has no window paste reply);
         // otherwise it asks the window, which arrives as a Paste event next frame.
         raw.events.retain_mut(|e| {

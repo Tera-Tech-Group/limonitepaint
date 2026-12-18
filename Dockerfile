@@ -20,8 +20,8 @@ RUN set -eu; \
     sysroot="$(rustc --print sysroot)"; \
     std="rust-std-$(rustc --version | cut -d' ' -f2)-wasm32-unknown-unknown"; \
     cd /tmp; \
-    curl --proto '=https' -fsSL --retry 3 -A Photocraft-dev "https://static.rust-lang.org/dist/$std.tar.gz" -o "$std.tar.gz"; \
-    curl --proto '=https' -fsSL --retry 3 -A Photocraft-dev "https://static.rust-lang.org/dist/$std.tar.gz.sha256" -o "$std.tar.gz.sha256"; \
+    curl --proto '=https' -fsSL --retry 3 -A LimonitePaint-dev "https://static.rust-lang.org/dist/$std.tar.gz" -o "$std.tar.gz"; \
+    curl --proto '=https' -fsSL --retry 3 -A LimonitePaint-dev "https://static.rust-lang.org/dist/$std.tar.gz.sha256" -o "$std.tar.gz.sha256"; \
     sha256sum -c "$std.tar.gz.sha256"; \
     tar -xzf "$std.tar.gz" --strip-components=2 -C "$sysroot" "$std/rust-std-wasm32-unknown-unknown/lib"; \
     rm "$std.tar.gz" "$std.tar.gz.sha256"; \
@@ -35,8 +35,8 @@ RUN set -eu; \
     asset="trunk-${arch}-unknown-linux-musl.tar.gz"; \
     url="https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VERSION}"; \
     cd /tmp; \
-    curl --proto '=https' -fsSL --retry 3 -A Photocraft-dev "$url/$asset" -o "$asset"; \
-    curl --proto '=https' -fsSL --retry 3 -A Photocraft-dev "$url/$asset.sha256" -o "$asset.sha256"; \
+    curl --proto '=https' -fsSL --retry 3 -A LimonitePaint-dev "$url/$asset" -o "$asset"; \
+    curl --proto '=https' -fsSL --retry 3 -A LimonitePaint-dev "$url/$asset.sha256" -o "$asset.sha256"; \
     printf '%s  %s\n' "$(cat "$asset.sha256")" "$asset" | sha256sum -c -; \
     tar -xzf "$asset" -C /usr/local/bin trunk; \
     rm "$asset" "$asset.sha256"; \
@@ -49,7 +49,7 @@ COPY craft-i18n.rev ./
 RUN set -eu; \
     rev="$(tr -d '[:space:]' < craft-i18n.rev)"; \
     mkdir -p /opt/craft-i18n; \
-    curl --proto '=https' -fsSL --retry 3 -A Photocraft-dev "https://codeload.github.com/storytold/craft-i18n/tar.gz/$rev" \
+    curl --proto '=https' -fsSL --retry 3 -A LimonitePaint-dev "https://codeload.github.com/storytold/craft-i18n/tar.gz/$rev" \
         | tar -xz --strip-components=1 -C /opt/craft-i18n; \
     test -d /opt/craft-i18n/locales
 ENV CRAFT_I18N_DIR=/opt/craft-i18n CRAFT_I18N_REQUIRED=1

@@ -1,6 +1,6 @@
 //! Toolbar presets (`.tbr`, Edit › Toolbar › Save Preset… / Load Preset…): the toolbar's layout and
 //! tool letters as a preset that the reference application reads and writes too (#14624). The file
-//! format itself is `craft_psd::tbr`; this module maps its tool keys and shortcuts to PhotoCraft's.
+//! format itself is `craft_psd::tbr`; this module maps its tool keys and shortcuts to LimonitePaint's.
 
 use craft_psd::tbr::{self, Shortcut, Tool, ToolbarPreset};
 
@@ -109,7 +109,7 @@ pub(super) fn letter(s: &str) -> Option<char> {
 
 /// A preset as read: the two lists of groups (canonical tool names), the letters it sets in
 /// first-listed order (`None`: no letter; a listed tool whose shortcut is not a letter has no entry
-/// and keeps the letter it has), and the four Show flags PhotoCraft has.
+/// and keeps the letter it has), and the four Show flags LimonitePaint has.
 #[derive(Debug, PartialEq)]
 pub(super) struct Preset {
     pub toolbar: Vec<Vec<String>>,
@@ -122,7 +122,7 @@ pub(super) struct Preset {
 }
 
 /// The preset of `prefs`' toolbar: its layout, its Show flags and each tool's letter in effect.
-/// Settings PhotoCraft has none of yet (Show "Add or generate images", Disable Shortcuts for Hidden
+/// Settings LimonitePaint has none of yet (Show "Add or generate images", Disable Shortcuts for Hidden
 /// Toolbar Extras) are written with their defaults: shown, off. A layout the file can't hold is an error, not a file `read` refuses.
 pub(super) fn write(prefs: &Preferences) -> Result<Vec<u8>, String> {
     let layout = prefs.toolbar.layout();
@@ -159,7 +159,7 @@ pub(super) fn write(prefs: &Preferences) -> Result<Vec<u8>, String> {
 }
 
 /// Read a preset. A file `craft_psd::tbr` refuses is refused; inside the lists, tools that aren't
-/// PhotoCraft's are skipped and a tool listed twice keeps its first place.
+/// LimonitePaint's are skipped and a tool listed twice keeps its first place.
 pub(super) fn read(bytes: &[u8]) -> Result<Preset, String> {
     let file = tbr::read(bytes).map_err(|e| format!("could not read the toolbar preset: {e}"))?;
     let mut preset = Preset {

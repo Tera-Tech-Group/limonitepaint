@@ -348,7 +348,7 @@ pub(super) fn rules(ctx: &egui::Context) -> Vec<SettingRule> {
     ] {
         tweak(&mut rules, path, |r| r.hidden());
     }
-    // The web build has no Agents page (`custom_rows::AGENTS_PAGE`): it shows the settings PhotoCraft had before the
+    // The web build has no Agents page (`custom_rows::AGENTS_PAGE`): it shows the settings LimonitePaint had before the
     // ArtCraft Launcher's switch.
     if cfg!(target_arch = "wasm32") {
         for key in ["connectAgents", "readRoot", "writeRoot", "whenAppClosed"] {
@@ -365,7 +365,7 @@ pub(super) fn rules(ctx: &egui::Context) -> Vec<SettingRule> {
     });
     tools_page(&mut rules);
     // Preferences › Type (#17392): the reference application's labels in its order (the field order of
-    // `prefs::TypePrefs`) inside Type Options, each with its hover text; PhotoCraft's own font menu rows after them,
+    // `prefs::TypePrefs`) inside Type Options, each with its hover text; LimonitePaint's own font menu rows after them,
     // and the display-only text engine note last.
     for (key, label, text) in TYPE_OPTIONS {
         tweak(&mut rules, &format!("type.{key}"), |r| r.label(label).help(text).group(TYPE_OPTIONS_GROUP));
@@ -375,7 +375,7 @@ pub(super) fn rules(ctx: &egui::Context) -> Vec<SettingRule> {
     for key in ["type.fontPreview", "type.favoriteFonts"] {
         tweak(&mut rules, key, |r| r.group("Font Menu"));
     }
-    // PhotoCraft's own spelling row (#8204), after the font menu rows.
+    // LimonitePaint's own spelling row (#8204), after the font menu rows.
     tweak(&mut rules, "type.checkSpellingAsYouType", |r| {
         r.label("Check Spelling as You Type").help("Underlines misspelled words while you edit a type layer, without changing the image").group("Spelling")
     });
@@ -490,7 +490,7 @@ fn tools_page(rules: &mut BTreeMap<String, SettingRule>) {
     // Preferences › Tools (#18997): the reference application's Options box with its labels, the rows in the field
     // order of `prefs::Tools` down the left column and Zoom Clicked Point to Center in the right one; the Zoom with
     // Scroll Wheel, Animated Zoom and Zoom Resizes Windows rows stay on General. Show Transformation Values stands below
-    // the box, and PhotoCraft's own rows follow in a group of their own.
+    // the box, and LimonitePaint's own rows follow in a group of their own.
     for (key, label) in TOOLS_OPTIONS {
         tweak(rules, &format!("tools.{key}"), |r| r.label(label).group(TOOLS_OPTIONS_GROUP));
     }
@@ -513,7 +513,7 @@ fn tools_page(rules: &mut BTreeMap<String, SettingRule>) {
 /// The group of the Tools page's reference rows (#18997).
 const TOOLS_OPTIONS_GROUP: &str = "Options";
 
-/// The group of PhotoCraft's own Tools rows, under the reference rows (#18997).
+/// The group of LimonitePaint's own Tools rows, under the reference rows (#18997).
 const TOOLS_OWN_GROUP: &str = "More Options";
 
 /// The Tools page's Options box (#18997): key and the reference application's label, in the field order the rows show
@@ -536,7 +536,7 @@ const TOOLS_OPTIONS: [(&str, &str); 15] = [
     ("zoomClickedPointToCenter", "Zoom Clicked Point to Center"),
 ];
 
-/// PhotoCraft's own Tools rows (#18997), in the group under the reference rows.
+/// LimonitePaint's own Tools rows (#18997), in the group under the reference rows.
 const TOOLS_OWN: [&str; 8] = [
     "showTooltips",
     "showHighlightOnRollover",
@@ -557,7 +557,7 @@ const TOOLS_HELP: [(&str, &str); 18] = [
     ("enableGestures", "Lets touch gestures on a touch screen or trackpad pan and zoom the document."),
     (
         "useWinTab",
-        "Reads the pen through the tablet driver's WinTab instead of Windows Ink; turn off Windows Ink in the tablet's utility first. Takes effect after PhotoCraft restarts.",
+        "Reads the pen through the tablet driver's WinTab instead of Windows Ink; turn off Windows Ink in the tablet's utility first. Takes effect after LimonitePaint restarts.",
     ),
     ("showTooltips", "Shows a short explanation when the pointer rests on a control."),
     ("useShiftKeyForToolSwitch", "Pressing a tool's shortcut again moves to the next tool of its group only while Shift is held."),

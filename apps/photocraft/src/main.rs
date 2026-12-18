@@ -1,25 +1,25 @@
-//! PhotoCraft desktop app.
+//! LimonitePaint desktop app.
 //!
 //! Usage: `photocraft [options] [--] [files…]`; `photocraft --help` lists the options, which are
 //! declared, with what makes a usage error (exit status 2), in `launch_args`.
 //!
-//! On Windows and Linux a launch hands its files to the PhotoCraft that is already running (new
+//! On Windows and Linux a launch hands its files to the LimonitePaint that is already running (new
 //! tabs in its window) and exits; `--new-instance` starts a separate copy instead, as does any
 //! `--control` launch (see `single_instance`).
 //!
 //! `--present-mode` (`fifo`, `autovsync`, `novsync`) and `--frame-latency` (1–3) override how
-//! frames reach the display for this launch (`PHOTOCRAFT_PRESENT_MODE` / `…_FRAME_LATENCY`;
-//! `presentation`); `--stroke-trace` times each brush stroke's frames (`PHOTOCRAFT_STROKE_TRACE`;
+//! frames reach the display for this launch (`LIMONITEPAINT_PRESENT_MODE` / `…_FRAME_LATENCY`;
+//! `presentation`); `--stroke-trace` times each brush stroke's frames (`LIMONITEPAINT_STROKE_TRACE`;
 //! `photocraft_ui_egui::stroke_trace`).
 //!
 //! `--safe-gpu` starts with the CPU renderer (no GPU canvas; a software adapter for the window
 //! where the platform has one) for this launch, e.g. after a graphics driver crash. A start that
 //! crashes inside the driver also falls back by itself next time (see `gpu_startup`).
 //!
-//! `--in-window-menus` (or `PHOTOCRAFT_IN_WINDOW_MENUS=1`) keeps the menus inside the window on
+//! `--in-window-menus` (or `LIMONITEPAINT_IN_WINDOW_MENUS=1`) keeps the menus inside the window on
 //! macOS instead of the macOS menu bar (`photocraft_ui_egui::native_menu`).
 //!
-//! `--control <port>` (or `PHOTOCRAFT_CONTROL_PORT`) starts a localhost JSON-lines control server.
+//! `--control <port>` (or `LIMONITEPAINT_CONTROL_PORT`) starts a localhost JSON-lines control server.
 //! The first line must authenticate; subsequent request lines get reply lines.
 //! `{"id":1,"ok":true,"result":…}`. See `photocraft_ui_egui::control` for the methods.
 
@@ -91,7 +91,7 @@ fn title_bar_pref(prefs: &photocraft_engine::prefs::Preferences) -> TitleBarPref
 /// The automation roots: `--automation-read-root` / `--automation-write-root` (or their
 /// variables) win; a direction without one takes Preferences › AI Integrations' folder, and with
 /// that empty too the channel's default agent folder: stable uses
-/// `Documents/ArtCraft/Agents/PhotoCraft`; Nightly uses its private profile's `AgentFiles`.
+/// `Documents/ArtCraft/Agents/LimonitePaint`; Nightly uses its private profile's `AgentFiles`.
 /// It is created only when first used (`AgentSettings::folders_with`). A flag's
 /// root that can't be opened stops the launch (exit status 2) as before. A preference's root that
 /// can't be opened, or isn't an absolute path (it would depend on the folder the app was started
@@ -119,8 +119,8 @@ fn automation_workspace_for_profile(
     automation_workspace_in(flags, prefs, default.as_deref())
 }
 
-/// The app's name in its default agent folder, `Documents/ArtCraft/Agents/PhotoCraft`.
-const AGENT_APP_NAME: &str = "PhotoCraft";
+/// The app's name in its default agent folder, `Documents/ArtCraft/Agents/LimonitePaint`.
+const AGENT_APP_NAME: &str = "LimonitePaint";
 
 /// [`automation_workspace`] with `default` as the default agent folder (tests use a temporary one).
 fn automation_workspace_in(
@@ -161,14 +161,14 @@ fn automation_workspace_in(
 }
 
 /// The control port this launch listens on, and the warning to print when a request was refused.
-/// Only `--control` (or `PHOTOCRAFT_CONTROL_PORT`) opens one at launch: the agent link starts and
+/// Only `--control` (or `LIMONITEPAINT_CONTROL_PORT`) opens one at launch: the agent link starts and
 /// stops its own while the app runs (`craft::automation::agents::AgentLink`). Allow Agent Control
 /// off refuses the flag too, and says so rather than ignoring it silently.
 fn control_port_for(cli: Option<u16>, prefs: &photocraft_engine::prefs::Integrations) -> (Option<u16>, Option<String>) {
     if !prefs.agents.allow_agent_control {
         let warning = cli.map(|p| {
             format!(
-                "photocraft: Preferences › AI Integrations › Allow Agent Control is off: not listening on port {p}
+                "limonitepaint: Preferences › AI Integrations › Allow Agent Control is off: not listening on port {p}
 "
             )
         });
@@ -193,7 +193,7 @@ fn native_options(frame: &Frame) -> eframe::NativeOptions {
     eframe::NativeOptions {
         viewport: window_policy::apply(viewport, frame),
         centered: true,
-        // PhotoCraft owns its fallback fonts (`cjk_fonts`, craft-fonts): eframe's system-font
+        // LimonitePaint owns its fallback fonts (`cjk_fonts`, craft-fonts): eframe's system-font
         // provider would compete with it and make glyph choice machine-dependent (#8512).
         system_font_fallback: false,
         // eframe saves native window geometry and egui panel/window sizes on exit.
@@ -207,7 +207,7 @@ fn native_options(frame: &Frame) -> eframe::NativeOptions {
 /// The window eframe restores from `ui.ron`, corrected before it is created: at least the
 /// minimum size, and not full screen. On Windows and macOS eframe still makes a window saved full
 /// screen full screen after creating it, so `ui_state` keeps full screen out of `ui.ron` too
-/// (#19901). PhotoCraft always starts in Standard Screen Mode, but
+/// (#19901). LimonitePaint always starts in Standard Screen Mode, but
 /// eframe also saves and restores full screen, and a window closed in a full-screen mode is
 /// saved full screen and maximized at once: the overlap the window's screen-mode sequence
 /// (`AppShell`'s `ScreenModeFollow`) keeps apart at run time. [OBSERVED 2026-10-12, Windows 11] Restored that way, View › Screen Mode ›
@@ -218,7 +218,7 @@ fn restored_window(builder: egui::ViewportBuilder) -> egui::ViewportBuilder {
 
 /// Grow a restored window that is smaller than the minimum size, keeping its centre. On
 /// Windows, eframe saves a minimized window's size (160 pt wide, 64 pt tall once eframe has
-/// clamped it), and the minimum size isn't applied to a restored one: PhotoCraft then reopened
+/// clamped it), and the minimum size isn't applied to a restored one: LimonitePaint then reopened
 /// as a 160 × 64 strip on every launch.
 fn at_least_min_size(mut builder: egui::ViewportBuilder) -> egui::ViewportBuilder {
     let (Some(size), Some(min)) = (builder.inner_size, builder.min_inner_size) else { return builder };
@@ -235,7 +235,7 @@ fn at_least_min_size(mut builder: egui::ViewportBuilder) -> egui::ViewportBuilde
 fn attach_log_file(logger: Option<&'static logging::AppLogger>) {
     if let (Some(logger), Some(dir)) = (logger, services::config_dir()) {
         match logger.attach_dir(&dir.join("logs")) {
-            Ok(path) => log::info!("PhotoCraft {}, log file {}", photocraft_engine::build_info::long_version(), path.display()),
+            Ok(path) => log::info!("LimonitePaint {}, log file {}", photocraft_engine::build_info::long_version(), path.display()),
             // Standard error only by now (`attach_dir` gave up on the file); unlike `eprintln!`, never panics.
             Err(e) => log::warn!("no log file: {e}"),
         }
@@ -254,9 +254,9 @@ fn init_user_plugins() {
     }
 }
 
-/// One PhotoCraft per user (#3708). Only with the per-user settings folder (a portable copy's may
+/// One LimonitePaint per user (#3708). Only with the per-user settings folder (a portable copy's may
 /// be shared between users), and not for automation, `--new-instance` or per-process options.
-/// `Break` when the files were handed to the running PhotoCraft and this launch is done.
+/// `Break` when the files were handed to the running LimonitePaint and this launch is done.
 #[cfg(not(target_os = "macos"))]
 fn claim_single_instance(
     files: &[String],
@@ -267,13 +267,13 @@ fn claim_single_instance(
 ) -> std::ops::ControlFlow<(), Option<single_instance::Primary>> {
     use std::ops::ControlFlow::{Break, Continue};
     let nightly = launch_profile::current().is_nightly();
-    let new_instance_env = if nightly { None } else { std::env::var("PHOTOCRAFT_NEW_INSTANCE").ok() };
+    let new_instance_env = if nightly { None } else { std::env::var("LIMONITEPAINT_NEW_INSTANCE").ok() };
     // A variable documented as the equivalent of a per-launch flag counts as that flag: a
-    // launch that sets only `PHOTOCRAFT_PRESENT_MODE` (say) has per-process options too, so it
+    // launch that sets only `LIMONITEPAINT_PRESENT_MODE` (say) has per-process options too, so it
     // keeps its own process instead of handing its files over and being ignored.
     launch_options.extend_from_slice(&single_instance::env_launch_options());
     // The CPU-compatibility relaunch's `--safe-gpu` is not a person's: it takes part.
-    let launch_options = single_instance::without_relaunch_safe_gpu(launch_options, std::env::var_os("PHOTOCRAFT_GPU_STARTUP_FAILURE").as_deref());
+    let launch_options = single_instance::without_relaunch_safe_gpu(launch_options, std::env::var_os("LIMONITEPAINT_GPU_STARTUP_FAILURE").as_deref());
     let context = single_instance::LaunchContext {
         per_user_settings: launch_profile::current().is_nightly() || app_dirs::current().mode == app_dirs::Mode::Platform,
         new_instance_flag: new_instance && !nightly,
@@ -284,7 +284,7 @@ fn claim_single_instance(
     };
     match (single_instance::skip_reason(&context), services::config_dir()) {
         (Some(reason), _) => {
-            log::info!("running as a separate PhotoCraft: {reason}");
+            log::info!("running as a separate LimonitePaint: {reason}");
             Continue(None)
         }
         (None, None) => Continue(None),
@@ -292,21 +292,21 @@ fn claim_single_instance(
             let paths: Vec<String> = files.iter().map(|f| single_instance::absolute(f)).collect();
             match single_instance::claim(&dir, &paths) {
                 single_instance::Launch::Forwarded => {
-                    log::info!("handed {} file(s) to the running PhotoCraft", paths.len());
+                    log::info!("handed {} file(s) to the running LimonitePaint", paths.len());
                     Break(())
                 }
                 single_instance::Launch::Primary(primary) => Continue(Some(primary)),
                 single_instance::Launch::Unconfirmed(reason) => {
                     log::warn!("file-open handoff unconfirmed: {reason}");
                     let message = photocraft_ui_egui::i18n::t(
-                        "PhotoCraft could not confirm that the running window received the files. Check its tabs before opening them again.",
+                        "LimonitePaint could not confirm that the running window received the files. Check its tabs before opening them again.",
                     );
                     use std::io::Write as _;
                     let _ = writeln!(std::io::stderr(), "{message}");
                     #[cfg(any(windows, target_os = "linux"))]
                     if startup_report::needs_dialog(control) {
                         let _ = rfd::MessageDialog::new()
-                            .set_title("PhotoCraft")
+                            .set_title("LimonitePaint")
                             .set_description(message)
                             .set_level(rfd::MessageLevel::Warning)
                             .set_buttons(rfd::MessageButtons::Ok)
@@ -315,7 +315,7 @@ fn claim_single_instance(
                     std::process::exit(1);
                 }
                 single_instance::Launch::Standalone(reason) => {
-                    log::warn!("starting a separate PhotoCraft: {reason}");
+                    log::warn!("starting a separate LimonitePaint: {reason}");
                     Continue(None)
                 }
             }
@@ -330,11 +330,11 @@ fn claim_single_instance(
 fn x11_unavailable_notice(flatpak_override: Option<&str>) -> (&'static str, Vec<String>) {
     use photocraft_ui_egui::i18n;
     let why = i18n::t(
-        "Preferences › Performance › Linux display server is set to X11, but this session has no X server (DISPLAY is not set), so PhotoCraft opened on Wayland.",
+        "Preferences › Performance › Linux display server is set to X11, but this session has no X server (DISPLAY is not set), so LimonitePaint opened on Wayland.",
     );
     let fix = match flatpak_override {
         Some(command) => i18n::fmt(
-            i18n::t("A Flatpak gets an X server only without its Wayland socket. To open PhotoCraft on X11 from the next launch on, run: `{command}`"),
+            i18n::t("A Flatpak gets an X server only without its Wayland socket. To open LimonitePaint on X11 from the next launch on, run: `{command}`"),
             &[("command", command)],
         ),
         None => i18n::t("Install or enable Xwayland, or set the preference back to Auto.").to_owned(),
@@ -360,7 +360,7 @@ fn linux_display_session(display_server: photocraft_engine::prefs::LinuxDisplayS
     );
     let (session, no_x_server) = match choice {
         linux_libs::X11Choice::Xwayland => {
-            eprintln!("photocraft: opening the window through Xwayland (Preferences › Performance › Linux display server)");
+            eprintln!("limonitepaint: opening the window through Xwayland (Preferences › Performance › Linux display server)");
             (linux_libs::DisplaySession::X11, None)
         }
         linux_libs::X11Choice::NoXServer { flatpak_override } => {
@@ -431,7 +431,7 @@ fn control_setup_in(
     let listener = match std::net::TcpListener::bind(("127.0.0.1", port)) {
         Ok(listener) => listener,
         Err(error) => {
-            eprintln!("photocraft: control server failed to bind 127.0.0.1:{port}: {error}");
+            eprintln!("limonitepaint: control server failed to bind 127.0.0.1:{port}: {error}");
             std::process::exit(2);
         }
     };
@@ -439,26 +439,26 @@ fn control_setup_in(
     let token = match photocraft_automation::security::server_token(supplied.as_deref(), token_file.as_deref()) {
         Ok(token) => token,
         Err(e) => {
-            eprintln!("photocraft: cannot configure control authentication: {e}");
+            eprintln!("limonitepaint: cannot configure control authentication: {e}");
             std::process::exit(2);
         }
     };
     if let Some(path) = &token_file {
-        eprintln!("photocraft: control token file: {}", path.display());
+        eprintln!("limonitepaint: control token file: {}", path.display());
     } else if supplied.is_none() {
-        eprintln!("photocraft: control token: {token}");
+        eprintln!("limonitepaint: control token: {token}");
     } else {
-        eprintln!("photocraft: using supplied control token");
+        eprintln!("limonitepaint: using supplied control token");
     }
     let (workspace, warning) = match automation_workspace(automation, &prefs.agents) {
         Ok(workspace) => workspace,
         Err(error) => {
-            eprintln!("photocraft: cannot configure automation workspace: {error}");
+            eprintln!("limonitepaint: cannot configure automation workspace: {error}");
             std::process::exit(2);
         }
     };
     if let Some(warning) = &warning {
-        eprintln!("photocraft: {warning}");
+        eprintln!("limonitepaint: {warning}");
         log::warn!("{warning}");
     }
     let warning = warning.map(|w| ControlNotice { title: "Automation folder not used", lines: w.lines().map(str::to_owned).collect() });
@@ -503,25 +503,25 @@ fn initialize_nightly_process_identity() -> Result<(), process_identity::Identit
 /// Whether a refusal may also open a native message box. Standard error always carries the reason;
 /// this only adds a box where one renders without the app's event loop. Never on macOS: rfd's alert
 /// there needs the AppKit run loop this start has not reached, so a refused nightly launch hangs in
-/// an invisible modal instead of exiting (GridCraft Mac smoke, 2026-11-26). PhotoCraft's own Mac
+/// an invisible modal instead of exiting (GridCraft Mac smoke, 2026-11-26). LimonitePaint's own Mac
 /// smoke passed, so this is preventive here.
 fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, macos: bool) -> bool {
     build_flavor::needs_native_error(flavor, desktop_session) && !macos
 }
 
 fn report_launch_profile_error(error: &str) {
-    eprintln!("PhotoCraft launch profile: {error}");
+    eprintln!("LimonitePaint launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("PhotoCraft launch profile: {error}");
+            eprintln!("LimonitePaint launch profile: {error}");
             return;
         }
         #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
         let _ = rfd::MessageDialog::new()
-            .set_title("PhotoCraft Nightly")
+            .set_title("LimonitePaint Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -536,7 +536,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     let argv: Vec<_> = std::env::args_os().skip(1).collect();
     if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 && build_flavor::version_query(&argv) {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "PhotoCraft {}", build_flavor::version(build_flavor::COMPILED, env!("PHOTOCRAFT_BUILT_VERSION")));
+        let _ = writeln!(std::io::stdout(), "LimonitePaint {}", build_flavor::version(build_flavor::COMPILED, env!("PHOTOCRAFT_BUILT_VERSION")));
         return None;
     }
     let spec = launch_profile::profile_spec();
@@ -549,7 +549,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     // --version`: answered before process identity, IPC or any window.
     if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 && early.is_version_query() {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "PhotoCraft {}", build_flavor::version(build_flavor::COMPILED, env!("PHOTOCRAFT_BUILT_VERSION")));
+        let _ = writeln!(std::io::stdout(), "LimonitePaint {}", build_flavor::version(build_flavor::COMPILED, env!("PHOTOCRAFT_BUILT_VERSION")));
         return None;
     }
     if let Err(error) = initialize_nightly_process_identity() {
@@ -583,7 +583,7 @@ fn main() -> eframe::Result {
         && let Some(done) = craft_update::self_update::finish(&photocraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
     {
         if let Err(e) = done {
-            eprintln!("PhotoCraft update helper failed: {e}");
+            eprintln!("LimonitePaint update helper failed: {e}");
             std::process::exit(1);
         }
         return Ok(());
@@ -592,7 +592,7 @@ fn main() -> eframe::Result {
     // The system font scan can take seconds (minutes on some Macs): run it off the UI thread.
     photocraft_ui_egui::type_tool::warm_fonts();
     // `--help` and `--version` print to standard output and exit 0. A usage error (an unknown
-    // option, a missing or bad value, a bad PHOTOCRAFT_CONTROL_PORT for Stable: issues #701, #6429, #6431)
+    // option, a missing or bad value, a bad LIMONITEPAINT_CONTROL_PORT for Stable: issues #701, #6429, #6431)
     // names the argument on standard error and exits 2, so a launcher sees the failure. Neither
     // panics when the stream is closed or a pipe (`photocraft --help | head -1`).
     let launch = launch_args::parse(launch_args::command_for_profile(launch_profile::current().is_nightly()), arguments).unwrap_or_else(|e| e.exit());
@@ -625,10 +625,14 @@ fn main() -> eframe::Result {
     let prefs = &saved.prefs;
     // An adapter named in the environment is chosen at startup, which a forwarded launch never reaches.
     let rendering_mode = gpu_startup::rendering_prefs(&prefs.performance).1;
-    if gpu_startup::adapter_override_is_process_specific(std::env::var("PHOTOCRAFT_GPU_ADAPTER").ok().as_deref(), rendering_mode, gpu_startup::ADAPTER_CHOICE) {
+    if gpu_startup::adapter_override_is_process_specific(
+        std::env::var("LIMONITEPAINT_GPU_ADAPTER").ok().as_deref(),
+        rendering_mode,
+        gpu_startup::ADAPTER_CHOICE,
+    ) {
         launch_options.push(launch_args::PerProcess::GpuAdapterEnv);
     }
-    // One PhotoCraft per user (#3708): files opened from Explorer or a file manager while it runs
+    // One LimonitePaint per user (#3708): files opened from Explorer or a file manager while it runs
     // become tabs in its window. Lives until the event loop returns, then `shutdown` lets the next
     // launch become the primary.
     #[cfg(not(target_os = "macos"))]
@@ -684,7 +688,7 @@ fn main() -> eframe::Result {
     // Brush presets load in the background; the app attaches them when they arrive.
     let presets = services::presets_dir().map(photocraft_engine::preset_store::open_dir_async);
     // Who draws the window frame, decided once: the viewport below and the runtime's root frame both follow it.
-    // `PHOTOCRAFT_TITLEBAR`, `PHOTOCRAFT_CAPTION_STYLE` and `PHOTOCRAFT_CAPTION_LAYOUT` are read by the decision.
+    // `LIMONITEPAINT_TITLEBAR`, `LIMONITEPAINT_CAPTION_STYLE` and `LIMONITEPAINT_CAPTION_LAYOUT` are read by the decision.
     let decision = window_policy::decide_for(Prefix::new("PHOTOCRAFT"), Backend::from_env(), title_bar_pref(prefs));
     let integrated_frame = matches!(decision.frame, Frame::Integrated(_));
     let mut options = native_options(&decision.frame);
@@ -722,7 +726,7 @@ fn main() -> eframe::Result {
     write_start_marker(&sentinel, &plan);
     let gpu_note: std::sync::Arc<std::sync::Mutex<Option<String>>> = Default::default();
     // The adapter's real texture limits (egui asks for 8192 px), so big documents stay on the GPU.
-    let wanted_adapter = gpu_startup::wanted_adapter(std::env::var("PHOTOCRAFT_GPU_ADAPTER").ok().as_deref(), &gpu_startup::gpu_adapter(&prefs.performance));
+    let wanted_adapter = gpu_startup::wanted_adapter(std::env::var("LIMONITEPAINT_GPU_ADAPTER").ok().as_deref(), &gpu_startup::gpu_adapter(&prefs.performance));
     gpu_startup::configure(&mut options.wgpu_options.wgpu_setup, &plan, os, wanted_adapter, sentinel.clone(), gpu_note.clone());
     // Preferences › Performance › Low-Latency Drawing (#1343): without vsync a stroke shows about
     // 50 ms sooner; wgpu picks Immediate, else Mailbox, else Fifo by what the driver offers.
@@ -827,7 +831,7 @@ fn main() -> eframe::Result {
             #[cfg(target_os = "macos")]
             mac_window::disable_native_title_drag();
             // Long commands and file opens run as background jobs with progress and Cancel (#210).
-            app.background_jobs = std::env::var_os("PHOTOCRAFT_INLINE_JOBS").is_none();
+            app.background_jobs = std::env::var_os("LIMONITEPAINT_INLINE_JOBS").is_none();
             // Displays and their profiles (#569): wait briefly so the first frames already use
             // the right profile; a slower reading is applied when it arrives, and the shell reads
             // again when the displays may have changed.
@@ -880,7 +884,7 @@ fn main() -> eframe::Result {
                 }
                 if !software_window
                     && plan.backend != photocraft_engine::prefs::GpuBackend::Cpu
-                    && std::env::var_os("PHOTOCRAFT_CPU_CANVAS").is_none()
+                    && std::env::var_os("LIMONITEPAINT_CPU_CANVAS").is_none()
                     && app.session.prefs().performance.effective_rendering_mode() != photocraft_engine::prefs::RenderingMode::Cpu
                 {
                     app.set_wgpu(rs);
@@ -891,7 +895,7 @@ fn main() -> eframe::Result {
                     app.watch_window_device(&rs.device);
                 }
             }
-            let fallback_reason = std::env::var("PHOTOCRAFT_GPU_STARTUP_FAILURE").ok().or_else(|| {
+            let fallback_reason = std::env::var("LIMONITEPAINT_GPU_STARTUP_FAILURE").ok().or_else(|| {
                 (app.perf.gpu_info.canvas == "cpu" && mode != photocraft_engine::prefs::RenderingMode::Cpu)
                     .then(|| app.perf.gpu_info.fallback.clone())
                     .flatten()
@@ -927,7 +931,7 @@ fn main() -> eframe::Result {
                 let link = if let Some((listener, token, _)) = control {
                     let host = craft::ui::runtime::windows::WindowHost::of(&cc.egui_ctx);
                     let (requests, server) = craft::automation::server::serve(listener, token, host)?;
-                    eprintln!("photocraft: control server listening on {}", server.addr);
+                    eprintln!("limonitepaint: control server listening on {}", server.addr);
                     app = app.with_control(requests);
                     craft::automation::agents::AgentLink::from_launch(server)
                 } else {
@@ -985,16 +989,16 @@ fn main() -> eframe::Result {
                 use photocraft_ui_egui::i18n;
                 let message = if previous_nightly_unclean {
                     i18n::t(
-                        "The previous PhotoCraft Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent.",
+                        "The previous LimonitePaint Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent.",
                     )
                 } else {
                     i18n::t(
-                        "PhotoCraft Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable.",
+                        "LimonitePaint Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable.",
                     )
                 };
                 photocraft_ui_egui::notices::post(
                     &mut app,
-                    i18n::t("PhotoCraft Nightly"),
+                    i18n::t("LimonitePaint Nightly"),
                     vec![message.to_owned()],
                     craft::theme::variant::Tone::Neutral,
                     None,
@@ -1063,7 +1067,7 @@ fn main() -> eframe::Result {
                 .arg("--safe-gpu")
                 .args(std::env::args_os().skip(1))
                 .env_remove("WGPU_BACKEND")
-                .env("PHOTOCRAFT_GPU_STARTUP_FAILURE", &reason)
+                .env("LIMONITEPAINT_GPU_STARTUP_FAILURE", &reason)
                 .spawn();
             match launched {
                 Ok(_) => return Ok(()),
@@ -1108,7 +1112,7 @@ mod tests {
     /// on Wayland, and gives a Flatpak the `flatpak override` command.
     #[test]
     fn the_x11_unavailable_notice_names_the_flatpak_override() {
-        let command = "flatpak override --user --nosocket=wayland --socket=x11 ai.storyteller.photocraft";
+        let command = "flatpak override --user --nosocket=wayland --socket=x11 studio.norite.limonitepaint";
         let (title, lines) = super::x11_unavailable_notice(Some(command));
         assert_eq!(title, "X11 isn't available");
         assert_eq!(lines.len(), 2);
@@ -1189,7 +1193,7 @@ mod tests {
             .with_fullscreen(true)
             .with_maximized(true);
         let opened = hook(saved);
-        assert_eq!(opened.fullscreen, Some(false), "Standard Screen Mode is where PhotoCraft starts");
+        assert_eq!(opened.fullscreen, Some(false), "Standard Screen Mode is where LimonitePaint starts");
         assert_eq!(opened.maximized, Some(true), "the rest of the saved geometry is kept");
         assert_eq!(opened.inner_size, Some(egui::vec2(2560.0, 1392.0)));
     }
@@ -1379,7 +1383,7 @@ mod tests {
     fn nightly_agent_workspace_uses_its_private_profile_not_stable_documents() {
         let dir = temp_dir("nightly-agent-roots");
         let private = dir.join("nightly profile");
-        let stable = dir.join("redirected Documents/ArtCraft/Agents/PhotoCraft");
+        let stable = dir.join("redirected Documents/ArtCraft/Agents/LimonitePaint");
         std::fs::create_dir_all(&private).unwrap();
         std::fs::create_dir_all(&stable).unwrap();
         std::fs::write(stable.join("existing-document"), b"stable document bytes").unwrap();
@@ -1403,7 +1407,7 @@ mod tests {
     #[test]
     fn stable_agent_workspace_preserves_the_resolved_default_folder() {
         let dir = temp_dir("stable-agent-roots");
-        let stable = dir.join("redirected Documents/ArtCraft/Agents/PhotoCraft");
+        let stable = dir.join("redirected Documents/ArtCraft/Agents/LimonitePaint");
         let (ws, warning) = super::automation_workspace_for_profile(
             &flags(None, None),
             &craft::automation::agents::AgentSettings::default(),
@@ -1429,7 +1433,7 @@ mod tests {
     #[test]
     fn empty_folder_preferences_use_the_default_agent_folder() {
         let dir = temp_dir("automation-roots-default");
-        let default = dir.join("ArtCraft").join("Agents").join("PhotoCraft");
+        let default = dir.join("ArtCraft").join("Agents").join("LimonitePaint");
         let empty = craft::automation::agents::AgentSettings::default();
 
         let (ws, warning) = super::automation_workspace_in(&flags(None, None), &empty, Some(&default)).unwrap();
@@ -1458,7 +1462,7 @@ mod tests {
         // A default that can't be made is left out with a warning; the app still starts.
         let file = dir.join("file");
         std::fs::write(&file, b"x").unwrap();
-        let (ws, warning) = super::automation_workspace_in(&flags(None, None), &empty, Some(&file.join("PhotoCraft"))).unwrap();
+        let (ws, warning) = super::automation_workspace_in(&flags(None, None), &empty, Some(&file.join("LimonitePaint"))).unwrap();
         assert_eq!(warning, None, "a folder that couldn't be created is no folder at all");
         assert!(ws.read_folders().is_empty() && ws.write_folder().is_none());
         let _ = std::fs::remove_dir_all(&dir);
@@ -1501,7 +1505,7 @@ mod tests {
     /// so it has to be the class the window carries: the app id, on Wayland and X11 alike.
     #[test]
     fn the_desktop_entry_names_the_window_class() {
-        let entry = include_str!("../../../packaging/linux/ai.storyteller.photocraft.desktop");
+        let entry = include_str!("../../../packaging/linux/studio.norite.limonitepaint.desktop");
         let class = entry.lines().find_map(|line| line.strip_prefix("StartupWMClass="));
         assert_eq!(class, Some(super::os_window::APP_ID));
     }
@@ -1516,14 +1520,14 @@ mod tests {
         let rev = std::fs::read_to_string(root.join("craft-i18n.rev")).unwrap();
         let rev = rev.trim();
         assert!(rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit()), "craft-i18n.rev holds one full SHA: {rev:?}");
-        for manifest in ["ai.storyteller.photocraft.yml", "ai.storyteller.photocraft.bundle.yml"] {
+        for manifest in ["studio.norite.limonitepaint.yml", "studio.norite.limonitepaint.bundle.yml"] {
             let text = std::fs::read_to_string(root.join("packaging/linux/flatpak").join(manifest)).unwrap();
             let source = text.split("url: https://github.com/storytold/craft-i18n").nth(1).unwrap_or_else(|| panic!("{manifest}: a craft-i18n git source"));
             let source = source.split("- type:").next().unwrap_or(source);
             let commit =
                 source.lines().find_map(|l| l.trim().strip_prefix("commit:")).unwrap_or_else(|| panic!("{manifest}: the craft-i18n source pins a commit"));
             assert_eq!(commit.trim().trim_matches(['\'', '"']), rev, "{manifest}");
-            assert!(text.contains("CRAFT_I18N_DIR: /run/build/photocraft/craft-i18n"), "{manifest}: the build names the catalogs");
+            assert!(text.contains("CRAFT_I18N_DIR: /run/build/limonitepaint/craft-i18n"), "{manifest}: the build names the catalogs");
         }
     }
 }

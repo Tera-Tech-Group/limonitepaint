@@ -73,7 +73,7 @@ pub(crate) fn shown_rect(app: &PhotocraftApp, ctx: &egui::Context) -> Option<[f3
 }
 
 /// The box's corners plus one point a control's width before its start edge, on its bottom edge, so the bar's start
-/// edge hangs a little before the box's (the reference application leads with a button PhotoCraft leaves out).
+/// edge hangs a little before the box's (the reference application leads with a button LimonitePaint leaves out).
 fn with_overhang(ui: &egui::Ui, quad: &[Point; 4]) -> Vec<Point> {
     let mut points = quad.to_vec();
     let env = Env::of(ui);

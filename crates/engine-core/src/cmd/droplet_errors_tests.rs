@@ -359,7 +359,7 @@ fn launcher_path(dir: &str, name: &str) -> String {
 /// input nor a batch result, so a droplet saved with its log aimed at the launcher replaced the
 /// launcher with UTF-16 log bytes and the next launch had no script to run. What counts as this
 /// droplet's launcher is the choice saved with it. Windows writes a `.lnk` shortcut instead, and only
-/// with a `photocraft-cli.exe` to point at (#13718): its case is the test after this one.
+/// with a `limonitepaint-cli.exe` to point at (#13718): its case is the test after this one.
 #[cfg(not(windows))]
 #[test]
 fn an_error_log_naming_the_droplet_launcher_never_replaces_it() {
@@ -387,7 +387,7 @@ fn an_error_log_naming_the_windows_shortcut_never_replaces_it() {
     let link = format!(r"{dir}\Fails.pcdroplet.lnk");
     // No `shim` key: the platform's default, a launcher; whether a CLI was found to write one is the next line's business.
     let dp = failing_droplet(&dir, json!({"errors": "log", "errorLog": link.clone(), "shim": null}));
-    let made = write_windows_shortcut(&dp, std::path::Path::new(r"C:\PhotoCraft\photocraft-cli.exe")).unwrap();
+    let made = write_windows_shortcut(&dp, std::path::Path::new(r"C:\LimonitePaint\limonitepaint-cli.exe")).unwrap();
     assert!(crate::file_cmds::same_destination(&made, &link), "the shortcut {made} is the one the log names");
     let shortcut = std::fs::read(&link).unwrap();
     let r = crate::session().execute("file.automate.runDroplet", json!({"droplet": dp, "input": [a, b]})).unwrap();
@@ -457,7 +457,7 @@ fn a_droplet_that_lost_its_launcher_still_updates_its_own_log() {
 /// The default, saved with no `shim` key at all, so the droplet carries no record and the run takes
 /// `create_droplet`'s own default on the platform it runs on: on Unix that default writes a launcher,
 /// which the log aimed at it may not replace; on Windows it writes the `.lnk` shortcut when it finds a
-/// `photocraft-cli.exe`, and without one the very same droplet writes its log to that name.
+/// `limonitepaint-cli.exe`, and without one the very same droplet writes its log to that name.
 #[test]
 fn a_default_droplet_protects_its_launcher_only_where_one_was_written() {
     let (_tmp, dir) = tmp("log-launcher-default");

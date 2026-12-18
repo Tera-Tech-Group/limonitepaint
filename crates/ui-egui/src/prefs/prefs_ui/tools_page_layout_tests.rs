@@ -1,5 +1,5 @@
 //! #18997: Preferences › Tools is the reference application's page: an Options box with two columns of Title Case
-//! check boxes, the Show Transformation Values dropdown below it (#18999), and PhotoCraft's own rows in a group after
+//! check boxes, the Show Transformation Values dropdown below it (#18999), and LimonitePaint's own rows in a group after
 //! them. Enable Gestures edits the one touch gestures setting, and Use WinTab is a check box over the tablet input.
 
 use craft::ui::patterns::preferences::{PreferencesModel, RowKind, SettingsDocument};
@@ -88,10 +88,10 @@ fn show_transformation_values_stands_below_the_box_and_photocraft_rows_follow() 
     let values = h.get_by_role_and_label(Role::ComboBox, "Show Transformation Values").rect();
     assert!(values.top() >= options.bottom(), "the dropdown is below the Options box: {values:?} vs {options:?}");
     let more = h.get_by_role_and_label(Role::Group, "More Options");
-    assert!(more.rect().top() >= values.bottom(), "PhotoCraft's own rows come after the reference rows");
+    assert!(more.rect().top() >= values.bottom(), "LimonitePaint's own rows come after the reference rows");
     let own: Vec<String> = boxes_in(&more).into_iter().map(|(name, _)| name).collect();
     for name in ["Show highlight on rollover", "Use tablet pressure", "Bundle Arrow-Key Nudges"] {
-        assert!(own.contains(&name.to_string()), "{name} is in PhotoCraft's group: {own:?}");
+        assert!(own.contains(&name.to_string()), "{name} is in LimonitePaint's group: {own:?}");
     }
 }
 

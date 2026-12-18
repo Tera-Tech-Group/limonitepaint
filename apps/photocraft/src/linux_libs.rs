@@ -10,7 +10,7 @@
 //! No `dlopen` here (that needs `unsafe`): we read the dynamic linker's cache (`ldconfig -p`) and
 //! look in `LD_LIBRARY_PATH` and the usual library directories. Only the cache is conclusive: if
 //! it can't be read (musl, NixOS, some containers) and a library isn't found in the directories,
-//! that proves nothing, so we start silently. `PHOTOCRAFT_SKIP_LIB_CHECK=1` skips the check.
+//! that proves nothing, so we start silently. `LIMONITEPAINT_SKIP_LIB_CHECK=1` skips the check.
 //!
 //! The parsing and decision logic is pure and tested on every platform; only [`preflight`]
 //! and [`available`] touch the system, and they are only called on Linux.
@@ -248,13 +248,13 @@ pub fn missing_message(session: DisplaySession, missing: &[AnyOf], distro: Distr
             packages.push(p);
         }
     }
-    let mut msg = format!("photocraft: cannot start: the {session_name} session needs libraries that are not installed: {}.\n", names.join(", "));
+    let mut msg = format!("limonitepaint: cannot start: the {session_name} session needs libraries that are not installed: {}.\n", names.join(", "));
     msg.push_str(&format!("Install them with:\n  {}\n", install_command(&packages, distro)));
     if distro == Distro::Unknown {
         let fedora: Vec<&str> = missing.iter().filter_map(|any| any.first()).map(|l| l.fedora).collect();
         msg.push_str(&format!("  Fedora: sudo dnf install {}\n", fedora.join(" ")));
     }
-    msg.push_str("(Set PHOTOCRAFT_SKIP_LIB_CHECK=1 to start anyway.)\n");
+    msg.push_str("(Set LIMONITEPAINT_SKIP_LIB_CHECK=1 to start anyway.)\n");
     msg
 }
 
@@ -314,7 +314,7 @@ pub fn available(session: DisplaySession) -> bool {
 /// Run the check for the display server the window opens on against this system. `Err` carries
 /// the message to print before exiting with a non-zero status.
 pub fn preflight(session: DisplaySession) -> Result<(), String> {
-    if std::env::var_os("PHOTOCRAFT_SKIP_LIB_CHECK").is_some_and(|v| !v.is_empty() && v != "0") {
+    if std::env::var_os("LIMONITEPAINT_SKIP_LIB_CHECK").is_some_and(|v| !v.is_empty() && v != "0") {
         return Ok(());
     }
     if session == DisplaySession::None {
@@ -369,12 +369,12 @@ mod tests {
     #[test]
     fn x11_preference_without_an_x_server_says_so() {
         // A Flatpak with `--socket=fallback-x11` on a Wayland session: no DISPLAY (#17998).
-        let flatpak = [("WAYLAND_DISPLAY", "wayland-0"), ("FLATPAK_ID", "ai.storyteller.photocraft")];
+        let flatpak = [("WAYLAND_DISPLAY", "wayland-0"), ("FLATPAK_ID", "studio.norite.limonitepaint")];
         assert_eq!(
             x11_choice(true, DisplaySession::Wayland, env(&flatpak), || panic!("probed")),
-            X11Choice::NoXServer { flatpak_override: Some("flatpak override --user --nosocket=wayland --socket=x11 ai.storyteller.photocraft".into()) }
+            X11Choice::NoXServer { flatpak_override: Some("flatpak override --user --nosocket=wayland --socket=x11 studio.norite.limonitepaint".into()) }
         );
-        let empty_display = [("WAYLAND_DISPLAY", "wayland-0"), ("DISPLAY", ""), ("FLATPAK_ID", "ai.storyteller.photocraft")];
+        let empty_display = [("WAYLAND_DISPLAY", "wayland-0"), ("DISPLAY", ""), ("FLATPAK_ID", "studio.norite.limonitepaint")];
         assert!(matches!(x11_choice(true, DisplaySession::Wayland, env(&empty_display), || true), X11Choice::NoXServer { flatpak_override: Some(_) }));
         // Outside Flatpak (a Wayland session without Xwayland): the notice has no command.
         assert_eq!(
@@ -446,7 +446,7 @@ mod tests {
         let msg = missing_message(DisplaySession::X11, &missing, Distro::Debian);
         assert!(msg.contains("libxkbcommon-x11.so.0"), "{msg}");
         assert!(msg.contains("sudo apt install libxkbcommon-x11-0"), "{msg}");
-        assert!(msg.contains("PHOTOCRAFT_SKIP_LIB_CHECK"), "{msg}");
+        assert!(msg.contains("LIMONITEPAINT_SKIP_LIB_CHECK"), "{msg}");
     }
 
     #[test]

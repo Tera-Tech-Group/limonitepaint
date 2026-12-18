@@ -16,7 +16,7 @@ use crate::{PhotocraftApp, Services};
 /// Frames a harness may take to settle: opening the list loads the rows' samples over several passes.
 const SETTLE_STEPS: u64 = 64;
 
-/// The smallest main-thread stack PhotoCraft ships on (Windows, and the web).
+/// The smallest main-thread stack LimonitePaint ships on (Windows, and the web).
 const MAIN_THREAD_STACK: usize = 1 << 20;
 
 /// The family the test layer starts in, which both family fields show before the list opens.

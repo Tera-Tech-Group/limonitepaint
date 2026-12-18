@@ -152,7 +152,7 @@ fn apply(sample: Snapshot) -> Budgets {
     let b = budgets(policy, sample, crate::spill::stats().resident_bytes as u64);
     *CURRENT.lock().unwrap_or_else(PoisonError::into_inner) = (sample, b);
     // The test override remains fixed even when process pressure changes.
-    let tiles = std::env::var("PHOTOCRAFT_TILE_BUDGET_MB").ok().and_then(|s| s.parse::<u64>().ok()).map_or(b.tile_bytes, |mb| mb.saturating_mul(MIB));
+    let tiles = std::env::var("LIMONITEPAINT_TILE_BUDGET_MB").ok().and_then(|s| s.parse::<u64>().ok()).map_or(b.tile_bytes, |mb| mb.saturating_mul(MIB));
     // A buffer making room ([`make_room`]) keeps its lower target until it has its room: the
     // residency worker's refresh in between set the budget back, and the tiles it had to move
     // stayed. The lock is held through the publication, as in `Admission::set`: a target read

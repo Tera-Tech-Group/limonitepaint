@@ -4,7 +4,7 @@
 //! craft-libs' `craft_tablet::egui::Tablet` starts the reader that fits the window (XInput2, Wayland tablet-v2, the
 //! AppKit monitor, the Windows pointer hooks, or WinTab when Preferences > Tools > Pen Tablet > Tablet input is set
 //! to WinTab) and, on native Wayland, turns the pen's moves and presses into the window's input (#639). This module
-//! is PhotoCraft's side: each sample goes into the UI's [`StylusFeed`], where the canvas reads it exactly like the
+//! is LimonitePaint's side: each sample goes into the UI's [`StylusFeed`], where the canvas reads it exactly like the
 //! web runner's Pointer Events and automation's simulated pen, and the Windows barrel button and pen end reach the
 //! UI as services.
 

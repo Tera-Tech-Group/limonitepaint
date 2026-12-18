@@ -1,4 +1,4 @@
-//! Process-level tests of the `photocraft-cli` binary.
+//! Process-level tests of the `limonitepaint-cli` binary.
 
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -15,7 +15,7 @@ fn bin() -> Command {
     cmd
 }
 
-const ENV_VARS: [&str; 4] = ["PHOTOCRAFT_CONTROL_PORT", "PHOTOCRAFT_CONTROL_TOKEN", "PHOTOCRAFT_CONTROL_TOKEN_FILE", "PHOTOCRAFT_GPU"];
+const ENV_VARS: [&str; 4] = ["LIMONITEPAINT_CONTROL_PORT", "LIMONITEPAINT_CONTROL_TOKEN", "LIMONITEPAINT_CONTROL_TOKEN_FILE", "LIMONITEPAINT_GPU"];
 
 fn tmp(name: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("pc-cli-{}-{name}", std::process::id()));
@@ -57,7 +57,7 @@ fn usage_and_unknown_command() {
     let out = ok(bin().arg("--help")).stdout;
     assert!(out.contains("convert"));
     let out = ok(bin().arg("--version")).stdout;
-    assert!(out.starts_with("photocraft-cli "));
+    assert!(out.starts_with("limonitepaint-cli "));
 }
 
 /// #423: `<subcommand> --help` and `-h` print usage and return at once (no inputs read, no files
@@ -70,7 +70,7 @@ fn every_subcommand_answers_help() {
             let o = bin().current_dir(&d).arg(sub).arg(help).arg("--out").arg("x.png").stdin(Stdio::null()).output().unwrap();
             let out = String::from_utf8_lossy(&o.stdout);
             assert_eq!(o.status.code(), Some(0), "{sub} {help}: {}", String::from_utf8_lossy(&o.stderr));
-            assert!(out.contains(&format!("photocraft-cli {sub}")), "{sub} {help}: {out}");
+            assert!(out.contains(&format!("limonitepaint-cli {sub}")), "{sub} {help}: {out}");
         }
     }
     // Help where a flag's value should be is still help, not a missing value or a file named `-h`.
@@ -85,7 +85,7 @@ fn every_subcommand_answers_help() {
     ] {
         let o = bin().current_dir(&d).args(args).stdin(Stdio::null()).output().unwrap();
         assert_eq!(o.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&o.stderr));
-        assert!(String::from_utf8_lossy(&o.stdout).contains(&format!("photocraft-cli {}", args[0])), "{args:?}");
+        assert!(String::from_utf8_lossy(&o.stdout).contains(&format!("limonitepaint-cli {}", args[0])), "{args:?}");
     }
     assert_eq!(std::fs::read_dir(&d).unwrap().count(), 0, "help wrote nothing");
 }
@@ -105,16 +105,16 @@ fn scratch_directory_is_a_local_headless_startup_option() {
     assert!(String::from_utf8_lossy(&live.stderr).contains("--headless"));
 
     for args in [&["serve"][..], &["mcp", "--headless"]] {
-        let failed = bin().args(args).arg("--scratch-dir").arg(&bad).env_remove("PHOTOCRAFT_TILE_BUDGET_MB").stdin(Stdio::null()).output().unwrap();
+        let failed = bin().args(args).arg("--scratch-dir").arg(&bad).env_remove("LIMONITEPAINT_TILE_BUDGET_MB").stdin(Stdio::null()).output().unwrap();
         assert_eq!(failed.status.code(), Some(1), "{args:?}: {}", String::from_utf8_lossy(&failed.stderr));
         assert!(String::from_utf8_lossy(&failed.stderr).contains("--scratch-dir"));
         assert!(failed.stdout.is_empty(), "startup failed before joining the protocol");
     }
     assert_eq!(std::fs::read(bad).unwrap(), b"unchanged");
 
-    let disabled = bin().args(["serve", "--scratch-dir"]).arg(root.path()).env("PHOTOCRAFT_TILE_BUDGET_MB", "0").stdin(Stdio::null()).output().unwrap();
+    let disabled = bin().args(["serve", "--scratch-dir"]).arg(root.path()).env("LIMONITEPAINT_TILE_BUDGET_MB", "0").stdin(Stdio::null()).output().unwrap();
     assert_eq!(disabled.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&disabled.stderr).contains("PHOTOCRAFT_TILE_BUDGET_MB=0 disables scratch storage"));
+    assert!(String::from_utf8_lossy(&disabled.stderr).contains("LIMONITEPAINT_TILE_BUDGET_MB=0 disables scratch storage"));
     assert!(disabled.stdout.is_empty(), "a disabled scratch configuration must fail before serving");
 }
 
@@ -181,7 +181,7 @@ fn unknown_flags_are_usage_errors() {
 }
 
 fn server_usage_error(args: &[&str], expected: &str) {
-    let o = bin().args(args).env_remove("PHOTOCRAFT_CONTROL_TOKEN").env_remove("PHOTOCRAFT_CONTROL_TOKEN_FILE").stdin(Stdio::null()).output().unwrap();
+    let o = bin().args(args).env_remove("LIMONITEPAINT_CONTROL_TOKEN").env_remove("LIMONITEPAINT_CONTROL_TOKEN_FILE").stdin(Stdio::null()).output().unwrap();
     let err = String::from_utf8_lossy(&o.stderr);
     assert_eq!(o.status.code(), Some(2), "{args:?}: {err}");
     assert!(o.stdout.is_empty(), "usage errors must leave protocol stdout empty: {args:?}");
@@ -226,8 +226,8 @@ fn server_validation_does_not_consume_stdio_or_create_files() {
             .current_dir(&d)
             .args(["serve", "--port", "0", &token_flag])
             .args(tail)
-            .env_remove("PHOTOCRAFT_CONTROL_TOKEN")
-            .env_remove("PHOTOCRAFT_CONTROL_TOKEN_FILE")
+            .env_remove("LIMONITEPAINT_CONTROL_TOKEN")
+            .env_remove("LIMONITEPAINT_CONTROL_TOKEN_FILE")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -843,7 +843,7 @@ fn batch_naming_keeps_the_tree_order_and_the_selected_encoder() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
-/// Without --format, a file PhotoCraft only opens is saved as PSD, with or without --naming:
+/// Without --format, a file LimonitePaint only opens is saved as PSD, with or without --naming:
 /// the encoder gets the format the planned name uses, not the input's import-only extension.
 #[test]
 fn batch_saves_import_only_inputs_as_psd() {
@@ -1878,7 +1878,7 @@ fn droplet_takes_a_non_unicode_path_and_stops_at_the_engine_boundary() {
 }
 
 /// `batch --actions set.atn`: a Photoshop Actions file plays like an Actions set, and its steps
-/// PhotoCraft can't play are warned about up front.
+/// LimonitePaint can't play are warned about up front.
 #[test]
 fn batch_plays_a_photoshop_actions_file() {
     use photocraft_engine::actions_cmds::{Action, ActionStep};
@@ -1951,7 +1951,7 @@ fn top_level_help_version_and_no_arguments() {
     for version in ["--version", "-V"] {
         let Invoke { code, stdout: out, stderr: err } = invoke(&[version]);
         assert_eq!((code, err.as_str()), (0, ""), "{version}");
-        assert!(out.starts_with("photocraft-cli ") && out.ends_with('\n') && out.lines().count() == 1, "{version}: {out}");
+        assert!(out.starts_with("limonitepaint-cli ") && out.ends_with('\n') && out.lines().count() == 1, "{version}: {out}");
     }
     let Invoke { code, stdout: out, stderr: err } = invoke(&["version"]);
     assert_eq!((code, out.is_empty()), (2, true));
@@ -1983,10 +1983,10 @@ fn every_subcommand_prints_the_version() {
         for version in ["--version", "-V"] {
             let Invoke { code, stdout: out, stderr: err } = invoke(&[sub, version]);
             assert_eq!((code, err.as_str()), (0, ""), "{sub} {version}");
-            assert!(out.starts_with("photocraft-cli") && out.ends_with('\n') && out.lines().count() == 1, "{sub} {version}: {out}");
+            assert!(out.starts_with("limonitepaint-cli") && out.ends_with('\n') && out.lines().count() == 1, "{sub} {version}: {out}");
             // The same release as the top level's, so a script can read it from any command.
             let top = invoke(&[version]).stdout;
-            let release = top.trim_end().strip_prefix("photocraft-cli ").unwrap();
+            let release = top.trim_end().strip_prefix("limonitepaint-cli ").unwrap();
             assert!(out.contains(release), "{sub} {version}: {out} lacks {release}");
         }
     }
@@ -2202,7 +2202,7 @@ fn serve_tcp_stderr(cmd: &mut Command) -> String {
     });
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     let mut err = String::new();
-    while !err.contains("photocraft-cli serving on") {
+    while !err.contains("limonitepaint-cli serving on") {
         match rx.recv_timeout(deadline.saturating_duration_since(std::time::Instant::now())) {
             Ok(chunk) => err.push_str(&String::from_utf8_lossy(&chunk)),
             Err(_) => break,
@@ -2213,39 +2213,39 @@ fn serve_tcp_stderr(cmd: &mut Command) -> String {
     err
 }
 
-/// #2491: `PHOTOCRAFT_CONTROL_PORT` turns `serve` from stdio into a TCP listener and `mcp` from a
+/// #2491: `LIMONITEPAINT_CONTROL_PORT` turns `serve` from stdio into a TCP listener and `mcp` from a
 /// headless engine into a bridge, and both say so on stderr. A flag wins, an empty value counts as
 /// unset, and a bad value is a usage error naming the variable.
 #[test]
 fn control_port_env_switches_modes_with_a_notice_and_flags_win() {
     let port = free_port();
-    let err = serve_tcp_stderr(bin().arg("serve").env("PHOTOCRAFT_CONTROL_PORT", port.to_string()));
-    assert!(err.contains(&format!("PHOTOCRAFT_CONTROL_PORT={port} is set; serving on TCP instead of stdio")), "{err}");
-    assert!(err.contains("unset it to serve stdio") && err.contains("photocraft-cli serving on"), "{err}");
+    let err = serve_tcp_stderr(bin().arg("serve").env("LIMONITEPAINT_CONTROL_PORT", port.to_string()));
+    assert!(err.contains(&format!("LIMONITEPAINT_CONTROL_PORT={port} is set; serving on TCP instead of stdio")), "{err}");
+    assert!(err.contains("unset it to serve stdio") && err.contains("limonitepaint-cli serving on"), "{err}");
 
     // No token is given, so the bridge fails after the notice.
-    let err = with_var(&["mcp"], "PHOTOCRAFT_CONTROL_PORT", &port.to_string()).stderr;
-    assert!(err.contains(&format!("PHOTOCRAFT_CONTROL_PORT is set; bridging to the app on 127.0.0.1:{port}")), "{err}");
+    let err = with_var(&["mcp"], "LIMONITEPAINT_CONTROL_PORT", &port.to_string()).stderr;
+    assert!(err.contains(&format!("LIMONITEPAINT_CONTROL_PORT is set; bridging to the app on 127.0.0.1:{port}")), "{err}");
     assert!(err.contains("unset it to run headless"), "{err}");
 
     // The flag wins, so the variable's bad value is never parsed.
-    let err = serve_tcp_stderr(bin().args(["serve", "--port"]).arg(port.to_string()).env("PHOTOCRAFT_CONTROL_PORT", "not-a-port"));
-    assert!(err.contains("photocraft-cli serving on") && !err.contains("PHOTOCRAFT_CONTROL_PORT"), "{err}");
+    let err = serve_tcp_stderr(bin().args(["serve", "--port"]).arg(port.to_string()).env("LIMONITEPAINT_CONTROL_PORT", "not-a-port"));
+    assert!(err.contains("limonitepaint-cli serving on") && !err.contains("LIMONITEPAINT_CONTROL_PORT"), "{err}");
 
     // Empty or blank counts as unset: `serve` reads stdio (at its end, so it exits at once) and
     // `mcp` stays headless.
     // A root on the command line is the headless engine's: the variable can't switch to a bridge
     // that would drop it.
     for root in ["--automation-read-root", "--automation-write-root"] {
-        let Exited { code, stderr: err } = with_var(&["mcp", root, "."], "PHOTOCRAFT_CONTROL_PORT", &port.to_string());
+        let Exited { code, stderr: err } = with_var(&["mcp", root, "."], "LIMONITEPAINT_CONTROL_PORT", &port.to_string());
         assert_eq!(code, Some(2), "{root}: {err}");
-        assert!(err.contains(root) && err.contains("cannot be used with 'PHOTOCRAFT_CONTROL_PORT'") && !err.contains("bridging"), "{root}: {err}");
+        assert!(err.contains(root) && err.contains("cannot be used with 'LIMONITEPAINT_CONTROL_PORT'") && !err.contains("bridging"), "{root}: {err}");
     }
 
     for empty in ["", "  "] {
-        let Exited { code, stderr: err } = with_var(&["serve"], "PHOTOCRAFT_CONTROL_PORT", empty);
-        assert!(code == Some(0) && !err.contains("PHOTOCRAFT_CONTROL_PORT"), "{empty:?}: {err}");
-        let err = with_var(&["mcp"], "PHOTOCRAFT_CONTROL_PORT", empty).stderr;
+        let Exited { code, stderr: err } = with_var(&["serve"], "LIMONITEPAINT_CONTROL_PORT", empty);
+        assert!(code == Some(0) && !err.contains("LIMONITEPAINT_CONTROL_PORT"), "{empty:?}: {err}");
+        let err = with_var(&["mcp"], "LIMONITEPAINT_CONTROL_PORT", empty).stderr;
         assert!(!err.contains("bridging"), "{empty:?}: {err}");
     }
 
@@ -2259,29 +2259,31 @@ fn control_port_env_switches_modes_with_a_notice_and_flags_win() {
         ("mcp", ":7878"),
         ("mcp", "bad:port"),
     ] {
-        let Exited { code, stderr: err } = with_var(&[sub], "PHOTOCRAFT_CONTROL_PORT", bad);
+        let Exited { code, stderr: err } = with_var(&[sub], "LIMONITEPAINT_CONTROL_PORT", bad);
         assert_eq!(code, Some(2), "{sub} {bad}: {err}");
-        assert!(err.contains(&format!("invalid value '{bad}' for 'PHOTOCRAFT_CONTROL_PORT'")), "{sub} {bad}: {err}");
+        assert!(err.contains(&format!("invalid value '{bad}' for 'LIMONITEPAINT_CONTROL_PORT'")), "{sub} {bad}: {err}");
     }
 }
 
-/// `--control-token` and `--control-token-file` fall back to `PHOTOCRAFT_CONTROL_TOKEN` and
-/// `PHOTOCRAFT_CONTROL_TOKEN_FILE`. One from the environment and the other as a flag is the
+/// `--control-token` and `--control-token-file` fall back to `LIMONITEPAINT_CONTROL_TOKEN` and
+/// `LIMONITEPAINT_CONTROL_TOKEN_FILE`. One from the environment and the other as a flag is the
 /// either/or usage error, naming the variable, when a token is used: a stale exported pair doesn't
 /// stop headless `mcp` or stdio `serve`. Help names the token's variable, never its value.
 #[test]
 fn control_token_env_vars_are_the_flags_fallbacks() {
     let token = "a".repeat(64);
     for mode in [["mcp", "--bridge", "1"], ["serve", "--port", "0"]] {
-        let Exited { code, stderr: err } = with_var(&[&mode[..], &["--control-token", token.as_str()][..]].concat(), "PHOTOCRAFT_CONTROL_TOKEN_FILE", "token");
+        let Exited { code, stderr: err } =
+            with_var(&[&mode[..], &["--control-token", token.as_str()][..]].concat(), "LIMONITEPAINT_CONTROL_TOKEN_FILE", "token");
         assert_eq!(code, Some(2), "{mode:?}: {err}");
-        assert!(err.contains("PHOTOCRAFT_CONTROL_TOKEN_FILE") && err.contains("cannot be used with"), "{mode:?}: {err}");
-        let Exited { code, stderr: err } = with_var(&[&mode[..], &["--control-token-file", "token"][..]].concat(), "PHOTOCRAFT_CONTROL_TOKEN", &token);
+        assert!(err.contains("LIMONITEPAINT_CONTROL_TOKEN_FILE") && err.contains("cannot be used with"), "{mode:?}: {err}");
+        let Exited { code, stderr: err } = with_var(&[&mode[..], &["--control-token-file", "token"][..]].concat(), "LIMONITEPAINT_CONTROL_TOKEN", &token);
         assert_eq!(code, Some(2), "{mode:?}: {err}");
-        assert!(err.contains("PHOTOCRAFT_CONTROL_TOKEN") && err.contains("cannot be used with") && !err.contains(&token), "{mode:?}: {err}");
+        assert!(err.contains("LIMONITEPAINT_CONTROL_TOKEN") && err.contains("cannot be used with") && !err.contains(&token), "{mode:?}: {err}");
     }
     for sub in ["mcp", "serve"] {
-        let o = bin().arg(sub).env("PHOTOCRAFT_CONTROL_TOKEN", &token).env("PHOTOCRAFT_CONTROL_TOKEN_FILE", "token").stdin(Stdio::null()).output().unwrap();
+        let o =
+            bin().arg(sub).env("LIMONITEPAINT_CONTROL_TOKEN", &token).env("LIMONITEPAINT_CONTROL_TOKEN_FILE", "token").stdin(Stdio::null()).output().unwrap();
         let err = String::from_utf8_lossy(&o.stderr);
         assert!(!err.contains("cannot be used with"), "{sub}: {err}");
         // stdio `serve` exits 0 at the end of its input; how headless `mcp` ends there isn't
@@ -2291,16 +2293,16 @@ fn control_token_env_vars_are_the_flags_fallbacks() {
         } else {
             assert_ne!(o.status.code(), Some(2), "{sub}: {err}");
         }
-        let o = bin().args([sub, "--help"]).env("PHOTOCRAFT_CONTROL_TOKEN", &token).output().unwrap();
+        let o = bin().args([sub, "--help"]).env("LIMONITEPAINT_CONTROL_TOKEN", &token).output().unwrap();
         let out = String::from_utf8_lossy(&o.stdout);
-        assert!(out.contains("[env: PHOTOCRAFT_CONTROL_TOKEN]") && !out.contains(&token), "{sub}: {out}");
+        assert!(out.contains("[env: LIMONITEPAINT_CONTROL_TOKEN]") && !out.contains(&token), "{sub}: {out}");
     }
     // The server takes the variable's token, so it neither generates nor prints one; an empty
     // variable counts as unset.
-    let err = serve_tcp_stderr(bin().args(["serve", "--port"]).arg(free_port().to_string()).env("PHOTOCRAFT_CONTROL_TOKEN", &token));
-    assert!(err.contains("photocraft-cli serving on") && !err.contains("control token"), "{err}");
-    let err = serve_tcp_stderr(bin().args(["serve", "--port"]).arg(free_port().to_string()).env("PHOTOCRAFT_CONTROL_TOKEN", ""));
-    assert!(err.contains("photocraft-cli serving on") && err.contains("photocraft-cli control token: "), "{err}");
+    let err = serve_tcp_stderr(bin().args(["serve", "--port"]).arg(free_port().to_string()).env("LIMONITEPAINT_CONTROL_TOKEN", &token));
+    assert!(err.contains("limonitepaint-cli serving on") && !err.contains("control token"), "{err}");
+    let err = serve_tcp_stderr(bin().args(["serve", "--port"]).arg(free_port().to_string()).env("LIMONITEPAINT_CONTROL_TOKEN", ""));
+    assert!(err.contains("limonitepaint-cli serving on") && err.contains("limonitepaint-cli control token: "), "{err}");
 }
 
 /// #8802: Deselect with nothing selected is skipped in a `run`, as action playback does (#6744),
@@ -2551,7 +2553,7 @@ fn info_detail_adds_text_runs_and_antialiasing() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// Flags that don't go together are usage errors before anything starts. Adding PhotoCraft to an
+/// Flags that don't go together are usage errors before anything starts. Adding LimonitePaint to an
 /// MCP client is the ArtCraft Launcher's job, so there is no `mcp install`, and plain `mcp` does
 /// what `--live` did, so there is no `--live` either.
 #[test]
@@ -2573,7 +2575,7 @@ fn mcp_rejects_mismatched_flags() {
     }
 }
 
-/// One MCP exchange with `photocraft-cli mcp <args>`: initialize, then each tool call; returns the
+/// One MCP exchange with `limonitepaint-cli mcp <args>`: initialize, then each tool call; returns the
 /// tool results.
 fn mcp_session(args: &[&str], env: &[(&str, &std::ffi::OsStr)], calls: &[(&str, Value)]) -> Vec<Value> {
     let mut cmd = bin();
@@ -2615,7 +2617,7 @@ fn mcp_session(args: &[&str], env: &[(&str, &std::ffi::OsStr)], calls: &[(&str, 
 }
 
 /// Plain `mcp` without the person's consent works headless, as it always did: commands run, UI
-/// tools are not offered. `--headless` too, and it doesn't read a PHOTOCRAFT_CONTROL_PORT
+/// tools are not offered. `--headless` too, and it doesn't read a LIMONITEPAINT_CONTROL_PORT
 /// exported for another tool (here not even a port).
 #[test]
 fn mcp_without_consent_works_headless() {
@@ -2623,19 +2625,19 @@ fn mcp_without_consent_works_headless() {
     let empty = tmp("mcp-plain-launcher");
     // `crate::command()` keeps the machine's launcher and flags out already; this test names its
     // own settings and an empty launcher folder as well, to say what it relies on.
-    let env = [("PHOTOCRAFT_CONFIG_DIR", dir.as_os_str()), ("CRAFT_MCP_DIR", empty.as_os_str())];
+    let env = [("LIMONITEPAINT_CONFIG_DIR", dir.as_os_str()), ("CRAFT_MCP_DIR", empty.as_os_str())];
     let calls = [("command_list", json!({})), ("ui_inspect", json!({}))];
     let r = mcp_session(&["mcp", "--when-closed", "error"], &env, &calls);
     assert_ne!(r[0]["isError"], true, "headless commands run: {}", r[0]);
     // An unknown tool is a protocol error, so the reply has no `result`.
     assert!(r[1].is_null(), "headless mcp offers no ui_* tools: {}", r[1]);
     let mut env = env.to_vec();
-    env.push(("PHOTOCRAFT_CONTROL_PORT", std::ffi::OsStr::new("not-a-port")));
+    env.push(("LIMONITEPAINT_CONTROL_PORT", std::ffi::OsStr::new("not-a-port")));
     let r = mcp_session(&["mcp", "--headless"], &env, &calls[..1]);
     assert_ne!(r[0]["isError"], true, "{}", r[0]);
     // Without the `AI-MCP` flag a Control Port saved before the agents switch (which the app
     // reads as "agents may connect") still leaves plain `mcp` headless: it neither looks for
-    // the app nor applies When PhotoCraft Is Closed ("error" would fail this call).
+    // the app nor applies When LimonitePaint Is Closed ("error" would fail this call).
     std::fs::write(dir.join("preferences.json"), r#"{"integrations": {"controlPort": 7878}}"#).unwrap();
     let r = mcp_session(&["mcp", "--when-closed", "error"], &env[..2], &calls[..1]);
     assert_ne!(r[0]["isError"], true, "without the flag plain mcp stays headless: {}", r[0]);

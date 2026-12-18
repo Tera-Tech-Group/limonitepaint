@@ -1,4 +1,4 @@
-//! A generative layer's prompt and variations in a PSD (#17243): PhotoCraft's own additional
+//! A generative layer's prompt and variations in a PSD (#17243): LimonitePaint's own additional
 //! layer information block `pcGn`, on the pixel layer that shows the selected variation. A reader
 //! that doesn't know the block opens the layer as those pixels.
 //!
@@ -39,7 +39,7 @@ const MAX_BYTES_PER_PIXEL: usize = 64;
 
 /// Why a `pcGn` block gave no generative data.
 pub(crate) enum ReadError {
-    /// A later version of the block, which this PhotoCraft can't read: it stays in the layer's
+    /// A later version of the block, which this LimonitePaint can't read: it stays in the layer's
     /// blocks as it is, so saving the file keeps it.
     Newer(u32),
     /// The block is damaged, or was saved for a layer in another colour mode or bit depth.
@@ -53,7 +53,7 @@ pub(crate) enum ReadError {
 impl std::fmt::Display for ReadError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ReadError::Newer(version) => write!(f, "version {version} is newer than this PhotoCraft reads"),
+            ReadError::Newer(version) => write!(f, "version {version} is newer than this LimonitePaint reads"),
             ReadError::Malformed(why) => f.write_str(why),
             ReadError::Memory(e) => write!(f, "{e}"),
             ReadError::Cancelled => f.write_str("cancelled"),

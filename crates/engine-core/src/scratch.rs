@@ -144,7 +144,7 @@ mod native {
 
         #[test]
         fn preferences_use_fixed_scratch_capacity_in_an_isolated_process() {
-            const CHILD: &str = "PHOTOCRAFT_SCRATCH_CAPACITY_TEST_CHILD";
+            const CHILD: &str = "LIMONITEPAINT_SCRATCH_CAPACITY_TEST_CHILD";
             if std::env::var_os(CHILD).is_none() {
                 let status = std::process::Command::new(std::env::current_exe().unwrap())
                     .args(["--exact", "scratch::native::tests::preferences_use_fixed_scratch_capacity_in_an_isolated_process"])
@@ -166,12 +166,12 @@ mod native {
 
         #[test]
         fn cli_scratch_keeps_its_directory_and_restores_the_previous_configuration() {
-            const CHILD: &str = "PHOTOCRAFT_CLI_SCRATCH_TEST_CHILD";
+            const CHILD: &str = "LIMONITEPAINT_CLI_SCRATCH_TEST_CHILD";
             if std::env::var_os(CHILD).is_none() {
                 let status = std::process::Command::new(std::env::current_exe().unwrap())
                     .args(["--exact", "scratch::native::tests::cli_scratch_keeps_its_directory_and_restores_the_previous_configuration"])
                     .env(CHILD, "1")
-                    .env_remove("PHOTOCRAFT_TILE_BUDGET_MB")
+                    .env_remove("LIMONITEPAINT_TILE_BUDGET_MB")
                     .status()
                     .unwrap();
                 assert!(status.success(), "isolated scratch test failed: {status}");
@@ -218,7 +218,7 @@ mod native {
         /// frame, and configuring took milliseconds each time.
         #[test]
         fn unrelated_preference_edits_leave_the_scratch_disk_alone() {
-            const CHILD: &str = "PHOTOCRAFT_SCRATCH_UNRELATED_EDIT_TEST_CHILD";
+            const CHILD: &str = "LIMONITEPAINT_SCRATCH_UNRELATED_EDIT_TEST_CHILD";
             if std::env::var_os(CHILD).is_none() {
                 let status = std::process::Command::new(std::env::current_exe().unwrap())
                     .args(["--exact", "scratch::native::tests::unrelated_preference_edits_leave_the_scratch_disk_alone"])
@@ -244,7 +244,7 @@ mod native {
 
         #[test]
         fn preferences_restore_shared_scratch_after_another_session_reconfigures_it() {
-            const CHILD: &str = "PHOTOCRAFT_SCRATCH_SESSION_HANDOFF_TEST_CHILD";
+            const CHILD: &str = "LIMONITEPAINT_SCRATCH_SESSION_HANDOFF_TEST_CHILD";
             if std::env::var_os(CHILD).is_none() {
                 let status = std::process::Command::new(std::env::current_exe().unwrap())
                     .args(["--exact", "scratch::native::tests::preferences_restore_shared_scratch_after_another_session_reconfigures_it"])
@@ -310,7 +310,7 @@ pub(crate) struct Settings {
     dir: Option<std::path::PathBuf>,
     #[cfg(not(target_arch = "wasm32"))]
     size_limit_mb: u32,
-    /// The tile budget's override (`PHOTOCRAFT_TILE_BUDGET_MB`), when set.
+    /// The tile budget's override (`LIMONITEPAINT_TILE_BUDGET_MB`), when set.
     #[cfg(not(target_arch = "wasm32"))]
     tile_override: Option<usize>,
 }
@@ -339,7 +339,7 @@ impl Settings {
             #[cfg(not(target_arch = "wasm32"))]
             size_limit_mb: prefs.scratch_disks.size_limit_mb,
             #[cfg(not(target_arch = "wasm32"))]
-            tile_override: std::env::var_os("PHOTOCRAFT_TILE_BUDGET_MB").is_some().then(|| prefs.performance.tile_budget_bytes()),
+            tile_override: std::env::var_os("LIMONITEPAINT_TILE_BUDGET_MB").is_some().then(|| prefs.performance.tile_budget_bytes()),
         }
     }
 }
@@ -427,7 +427,7 @@ impl CliScratch {
                 Err(photocraft_raster::spill::last_error().unwrap_or_else(|| "scratch storage is paused".into()))
             } else if !photocraft_raster::spill::enabled() {
                 let reason = if settings.tile_override == Some(0) {
-                    "PHOTOCRAFT_TILE_BUDGET_MB=0 disables scratch storage"
+                    "LIMONITEPAINT_TILE_BUDGET_MB=0 disables scratch storage"
                 } else {
                     "scratch storage did not become active"
                 };
@@ -510,7 +510,7 @@ mod linux {
         let mountinfo = std::fs::read_to_string("/proc/self/mountinfo").ok()?;
         let cwd = std::env::current_dir().ok()?;
         let writable = |dir: &Path| tempfile::Builder::new().prefix(".photocraft-").tempfile_in(dir).is_ok();
-        let cache_scratch = || cache_home().map(|cache| real(&cwd, &cache.join("photocraft").join("scratch")));
+        let cache_scratch = || cache_home().map(|cache| real(&cwd, &cache.join("limonitepaint").join("scratch")));
         disk_backed_temp(&real(&cwd, temp), || real(&cwd, Path::new("/var/tmp")), &mountinfo, writable, cache_scratch)
     }
 

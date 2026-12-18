@@ -752,7 +752,7 @@ macro_rules! selection_menu {
 
 /// The selection menu the selection tools without a measured table of their own (Magic Wand,
 /// Quick Selection, Content-Aware Move outside its selection) show with an active selection. Its
-/// Generative Fill row has no PhotoCraft command and is left out. Rows stay visible and follow
+/// Generative Fill row has no LimonitePaint command and is left out. Rows stay visible and follow
 /// their menu-bar twins.
 pub const SELECTION_MENU: &[Row] = selection_menu![
     Some(("Distort", "edit.transform.distort")),

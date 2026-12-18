@@ -129,25 +129,25 @@ fn windows_shortcuts_of_droplets_sharing_a_stem_stay_apart() {
 #[cfg(windows)]
 #[test]
 fn windows_cli_is_looked_up_like_an_install_lays_it_out() {
-    // Order: PHOTOCRAFT_CLI, beside the running program, per-user install, per-machine install,
+    // Order: LIMONITEPAINT_CLI, beside the running program, per-user install, per-machine install,
     // per-machine x86 install (the 64-bit MSI's default), PATH. The installer does not add its
     // folder to PATH, so a PATH-only lookup misses a default install.
     let dir = tmp("cli-lookup");
     let put = |sub: &str| {
         let folder = format!(r"{dir}\{sub}");
         std::fs::create_dir_all(&folder).unwrap();
-        let exe = format!(r"{folder}\photocraft-cli.exe");
+        let exe = format!(r"{folder}\limonitepaint-cli.exe");
         std::fs::write(&exe, "").unwrap();
         std::path::PathBuf::from(exe)
     };
     let named = put("named");
     let beside = put("app");
-    let user = put(r"local\Programs\ArtCraft\PhotoCraft");
-    let machine = put(r"pf\ArtCraft\PhotoCraft");
-    let x86 = put(r"pf86\ArtCraft\PhotoCraft");
+    let user = put(r"local\Programs\Norite\LimonitePaint");
+    let machine = put(r"pf\Norite\LimonitePaint");
+    let x86 = put(r"pf86\Norite\LimonitePaint");
     let on_path = put("bin");
     let mut env: Vec<(&str, String)> = vec![
-        ("PHOTOCRAFT_CLI", named.to_string_lossy().into_owned()),
+        ("LIMONITEPAINT_CLI", named.to_string_lossy().into_owned()),
         ("LOCALAPPDATA", format!(r"{dir}\local")),
         ("ProgramFiles", format!(r"{dir}\pf")),
         ("ProgramFiles(x86)", format!(r"{dir}\pf86")),
@@ -181,9 +181,9 @@ fn the_unix_command_shim_is_unchanged() {
     let shim = r["shim"].as_str().unwrap();
     assert!(shim.ends_with("Rotate.command"), "{shim}");
     let text = std::fs::read_to_string(shim).unwrap();
-    assert!(text.starts_with("#!/bin/sh\n# PhotoCraft droplet: runs the action on the files given (or dropped).\n"), "{text}");
-    assert!(text.contains("if [ -n \"${PHOTOCRAFT_CLI:-}\" ]; then"), "PHOTOCRAFT_CLI keeps priority: {text}");
-    assert!(text.contains("elif [ -x /Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli ]; then"), "the bundle lookup stays: {text}");
+    assert!(text.starts_with("#!/bin/sh\n# LimonitePaint droplet: runs the action on the files given (or dropped).\n"), "{text}");
+    assert!(text.contains("if [ -n \"${LIMONITEPAINT_CLI:-}\" ]; then"), "LIMONITEPAINT_CLI keeps priority: {text}");
+    assert!(text.contains("elif [ -x /Applications/LimonitePaint.app/Contents/MacOS/limonitepaint-cli ]; then"), "the bundle lookup stays: {text}");
     let abs = std::fs::canonicalize(&droplet).unwrap().to_string_lossy().into_owned();
     // write_shim escapes an apostrophe in the path by the shell quote-splice rule; the
     // expectation applies the same escape, so a TMPDIR like /tmp/o'connor still matches.
@@ -206,7 +206,7 @@ fn explicit_shim_false_writes_no_launcher() {
 #[test]
 fn a_launcher_that_cannot_be_written_is_reported_and_the_droplet_kept() {
     // A folder where the launcher goes makes writing it fail on every platform (on Windows a
-    // missing photocraft-cli.exe fails it first, which answers the same way).
+    // missing limonitepaint-cli.exe fails it first, which answers the same way).
     let dir = tmp("launcher-fails");
     #[cfg(windows)]
     let blocker = format!("{dir}/Rotate.pcdroplet.lnk");

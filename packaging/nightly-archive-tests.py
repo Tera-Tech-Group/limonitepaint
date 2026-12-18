@@ -30,10 +30,10 @@ class ArchivePolicy(unittest.TestCase):
         self.stage = self.root / "stage"
         self.stage.mkdir()
         self.output = self.root / "nightly.tar.gz"
-        self.required = {"photocraft", "photocraft-nightly.png", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md"}
+        self.required = {"limonitepaint", "limonitepaint-nightly.png", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md"}
         for name in self.required:
             (self.stage / name).write_bytes(b"generated fixture: " + name.encode())
-        (self.stage / "photocraft").chmod(0o755)
+        (self.stage / "limonitepaint").chmod(0o755)
 
     def test_flat_regular_ustar_with_all_notices(self):
         (self.stage / "OFL-Font.txt").write_text("generated fixture license", encoding="utf-8")
@@ -41,7 +41,7 @@ class ArchivePolicy(unittest.TestCase):
         with tarfile.open(self.output) as archive:
             self.assertEqual({m.name for m in archive}, self.required | {"OFL-Font.txt"})
             self.assertTrue(all(m.isfile() and not m.pax_headers for m in archive))
-            self.assertEqual(archive.extractfile("photocraft").read(), (self.stage / "photocraft").read_bytes())
+            self.assertEqual(archive.extractfile("limonitepaint").read(), (self.stage / "limonitepaint").read_bytes())
         with gzip.open(self.output, "rb") as stream:
             while (header := stream.read(512)) != bytes(512):
                 self.assertEqual(len(header), 512)
@@ -61,7 +61,7 @@ class ArchivePolicy(unittest.TestCase):
                 (self.stage / name).write_bytes(content)
 
     def test_unexpected_cli_portable_or_installer_member_refuses(self):
-        for name in ["photocraft-cli", "portable.txt", "photocraft.desktop"]:
+        for name in ["limonitepaint-cli", "portable.txt", "limonitepaint.desktop"]:
             with self.subTest(name=name):
                 bad = self.stage / name
                 bad.write_bytes(b"generated fixture")
@@ -71,7 +71,7 @@ class ArchivePolicy(unittest.TestCase):
                 bad.unlink()
 
     def test_symlink_refuses_before_output(self):
-        icon = self.stage / "photocraft-nightly.png"
+        icon = self.stage / "limonitepaint-nightly.png"
         icon.unlink()
         icon.symlink_to(self.stage / "README.md")
         with self.assertRaisesRegex(ValueError, "regular file|symlinks or aliases"):
@@ -79,7 +79,7 @@ class ArchivePolicy(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_directory_refuses_before_output(self):
-        icon = self.stage / "photocraft-nightly.png"
+        icon = self.stage / "limonitepaint-nightly.png"
         icon.unlink()
         icon.mkdir()
         with self.assertRaisesRegex(ValueError, "regular file"):
@@ -243,7 +243,7 @@ class WebPackage(unittest.TestCase):
         app, boot = self.root / "dist/web", self.root / "dist/web-boot"
         app.mkdir(parents=True)
         boot.mkdir(parents=True)
-        stem = "photocraft-web-00112233"
+        stem = "limonitepaint-web-00112233"
         (app / "index.html").write_text(f'<link rel="modulepreload" href="./{stem}.js">', encoding="utf-8")
         (app / f"{stem}_bg.wasm").write_bytes(b"\0asm generated fixture")
         # What wasm-bindgen writes: the glue imports its JS snippets relative to itself.
@@ -253,9 +253,9 @@ class WebPackage(unittest.TestCase):
         (app / self.SNIPPET).parent.mkdir(parents=True)
         (app / self.SNIPPET).write_text("export function egui_text_agent_activate() {}\n", encoding="utf-8")
         (boot / "index.html").write_text('<script type="module" src="./boot.js"></script>', encoding="utf-8")
-        (boot / "boot.js").write_text("import init from './app/photocraft-web.js';\n", encoding="utf-8")
+        (boot / "boot.js").write_text("import init from './app/limonitepaint-web.js';\n", encoding="utf-8")
         self.app = app
-        self.zip = self.root / "out/photocraft-web-9.9.9.zip"
+        self.zip = self.root / "out/limonitepaint-web-9.9.9.zip"
 
     def package(self):
         env = {k: v for k, v in os.environ.items() if k not in {"CRAFT_FONTS_DIR", "PHOTOCRAFT_WEB_FONTS_DIR", "PHOTOCRAFT_VERSION"}}
@@ -268,15 +268,15 @@ class WebPackage(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         with zipfile.ZipFile(self.zip) as archive:
             names = set(archive.namelist())
-            self.assertIn("photocraft-web-9.9.9/app/photocraft-web.js", names)
-            self.assertIn(f"photocraft-web-9.9.9/app/{self.SNIPPET}", names)
-            self.assertEqual(archive.read(f"photocraft-web-9.9.9/app/{self.SNIPPET}"), (self.app / self.SNIPPET).read_bytes())
+            self.assertIn("limonitepaint-web-9.9.9/app/limonitepaint-web.js", names)
+            self.assertIn(f"limonitepaint-web-9.9.9/app/{self.SNIPPET}", names)
+            self.assertEqual(archive.read(f"limonitepaint-web-9.9.9/app/{self.SNIPPET}"), (self.app / self.SNIPPET).read_bytes())
 
     def test_a_relative_import_missing_from_the_site_fails_the_package(self):
         (self.app / self.SNIPPET).unlink()
         result = self.package()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn(f"app/photocraft-web.js imports ./{self.SNIPPET}, which is not in the site", result.stderr)
+        self.assertIn(f"app/limonitepaint-web.js imports ./{self.SNIPPET}, which is not in the site", result.stderr)
         self.assertFalse(self.zip.exists())
 
 

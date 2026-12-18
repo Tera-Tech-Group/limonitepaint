@@ -1,4 +1,4 @@
-//! #18650: after a mouse pick in the Layers panel's filter-type dropdown, its 1 px focus edge in PhotoCraft's four
+//! #18650: after a mouse pick in the Layers panel's filter-type dropdown, its 1 px focus edge in LimonitePaint's four
 //! grey themes starts from the blue measured in the reference application, and keeps the 3:1 focus contrast on every
 //! surface it marks.
 
@@ -27,7 +27,7 @@ const SMART_OBJECT: &str = "Smart Object";
 /// How close the Light theme's edge comes to its measured blue, in levels per channel.
 const FEW_LEVELS: u8 = 3;
 
-/// PhotoCraft's four grey themes, darkest first, with the focus blue measured in the reference application.
+/// LimonitePaint's four grey themes, darkest first, with the focus blue measured in the reference application.
 fn themes() -> [(&'static str, AppTheme, &'static str); 4] {
     [
         ("Dark", AppTheme::pro(), "#0f64d2"),
@@ -90,7 +90,7 @@ fn distance(a: Rgba, b: Rgba) -> u32 {
     a.0.iter().zip(b.0.iter()).take(3).map(|(x, y)| u32::from(x.abs_diff(*y))).sum()
 }
 
-/// The focus colour the suite gives `theme` for apps without PhotoCraft's own measurements.
+/// The focus colour the suite gives `theme` for apps without LimonitePaint's own measurements.
 fn suite_focus(theme: &AppTheme) -> Rgba {
     let def = builtins().iter().find(|def| def.id == *theme.id()).expect("a built-in theme");
     let mode = if theme.is_dark() { Mode::Dark } else { Mode::Light };

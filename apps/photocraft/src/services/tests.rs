@@ -122,13 +122,13 @@ fn each_clipboard_reader_reports_only_its_own_open_failure() {
 #[test]
 fn xwayland_command_matches_how_photocraft_was_installed() {
     // Flatpak: WAYLAND_DISPLAY doesn't reach the sandbox's socket choice; flatpak's flags do.
-    let flatpak = xwayland_command(Some("ai.storyteller.photocraft"), None, false);
-    assert_eq!(flatpak.as_deref(), Some("flatpak run --nosocket=wayland --socket=x11 ai.storyteller.photocraft"));
+    let flatpak = xwayland_command(Some("studio.norite.limonitepaint"), None, false);
+    assert_eq!(flatpak.as_deref(), Some("flatpak run --nosocket=wayland --socket=x11 studio.norite.limonitepaint"));
     // AppImage: its own path, quoted for the shell (spaces, quotes).
     let appimage = xwayland_command(None, Some("/home/me/My Apps/it's.AppImage"), true);
     assert_eq!(appimage.as_deref(), Some(r"WAYLAND_DISPLAY= '/home/me/My Apps/it'\''s.AppImage'"));
-    let bare = xwayland_command(None, Some("/opt/photocraft-0.3.0-linux-x86_64.AppImage"), true);
-    assert_eq!(bare.as_deref(), Some("WAYLAND_DISPLAY= /opt/photocraft-0.3.0-linux-x86_64.AppImage"));
+    let bare = xwayland_command(None, Some("/opt/limonitepaint-0.3.0-linux-x86_64.AppImage"), true);
+    assert_eq!(bare.as_deref(), Some("WAYLAND_DISPLAY= /opt/limonitepaint-0.3.0-linux-x86_64.AppImage"));
     // deb, rpm, AUR, tarball: the binary on the PATH.
     assert_eq!(xwayland_command(None, None, true).as_deref(), Some("WAYLAND_DISPLAY= photocraft"));
     assert_eq!(xwayland_command(Some(""), Some(""), true).as_deref(), Some("WAYLAND_DISPLAY= photocraft"));
@@ -438,10 +438,10 @@ fn copied_files_are_bounded_and_must_be_regular() {
     }
     // In a Flatpak, a file refused for what it is gets no advice about sharing its folder.
     let refused = std::io::Error::new(std::io::ErrorKind::InvalidData, "it is larger than 1024 MB");
-    let message = unreadable_file_message(&dir.join("big.png"), &refused, Some("build.storytold.PhotoCraft"));
+    let message = unreadable_file_message(&dir.join("big.png"), &refused, Some("build.storytold.LimonitePaint"));
     assert_eq!(message, "Can't read big.png: it is larger than 1024 MB");
     let missing = std::io::Error::from(std::io::ErrorKind::NotFound);
-    assert!(unreadable_file_message(&dir.join("big.png"), &missing, Some("build.storytold.PhotoCraft")).contains("flatpak override"));
+    assert!(unreadable_file_message(&dir.join("big.png"), &missing, Some("build.storytold.LimonitePaint")).contains("flatpak override"));
 }
 
 /// #17999: a copied image file the app can't open (in a Flatpak, one outside the shared
@@ -466,13 +466,13 @@ fn an_unreadable_file_in_a_flatpak_says_how_to_reach_it() {
     let plain = unreadable_file_message(path, &error, None);
     assert_eq!(plain, format!("Can't read cat.png: {error}"));
     assert_eq!(unreadable_file_message(path, &error, Some("")), plain);
-    let sandboxed = unreadable_file_message(path, &error, Some("ai.storyteller.photocraft"));
+    let sandboxed = unreadable_file_message(path, &error, Some("studio.norite.limonitepaint"));
     assert!(sandboxed.starts_with(&plain), "{sandboxed}");
     assert!(sandboxed.contains("File › Open"), "{sandboxed}");
-    assert!(sandboxed.contains("`flatpak override --user --filesystem='/media/me/HDD 2TB/Imgs' ai.storyteller.photocraft`"), "{sandboxed}");
+    assert!(sandboxed.contains("`flatpak override --user --filesystem='/media/me/HDD 2TB/Imgs' studio.norite.limonitepaint`"), "{sandboxed}");
     // The folder is one literal shell word: no expansion, and a quote in the name survives.
-    let odd = unreadable_file_message(std::path::Path::new("/media/me/$Photos/Bob's/cat.png"), &error, Some("ai.storyteller.photocraft"));
-    assert!(odd.contains(r"--filesystem='/media/me/$Photos/Bob'\''s' ai.storyteller.photocraft`"), "{odd}");
+    let odd = unreadable_file_message(std::path::Path::new("/media/me/$Photos/Bob's/cat.png"), &error, Some("studio.norite.limonitepaint"));
+    assert!(odd.contains(r"--filesystem='/media/me/$Photos/Bob'\''s' studio.norite.limonitepaint`"), "{odd}");
 }
 
 /// Flatpak reads `--filesystem=PATH[:MODE]`: an unescaped `:` starts the mode suffix (`:ro`) and
@@ -482,12 +482,12 @@ fn an_unreadable_file_in_a_flatpak_says_how_to_reach_it() {
 #[test]
 fn the_flatpak_hint_escapes_the_folder_and_says_to_restart() {
     let error = std::io::Error::from(std::io::ErrorKind::NotFound);
-    let hint = |path: &str| unreadable_file_message(std::path::Path::new(path), &error, Some("ai.storyteller.photocraft"));
+    let hint = |path: &str| unreadable_file_message(std::path::Path::new(path), &error, Some("studio.norite.limonitepaint"));
     let colon = hint("/home/user/photos:ro/cat.png");
-    assert!(colon.contains(r"--filesystem='/home/user/photos\:ro' ai.storyteller.photocraft`"), "{colon}");
+    assert!(colon.contains(r"--filesystem='/home/user/photos\:ro' studio.norite.limonitepaint`"), "{colon}");
     let backslash = hint(r"/home/user/a\b/cat.png");
-    assert!(backslash.contains(r"--filesystem='/home/user/a\\b' ai.storyteller.photocraft`"), "{backslash}");
-    assert!(colon.ends_with("`, then restart PhotoCraft and paste again."), "{colon}");
+    assert!(backslash.contains(r"--filesystem='/home/user/a\\b' studio.norite.limonitepaint`"), "{backslash}");
+    assert!(colon.ends_with("`, then restart LimonitePaint and paste again."), "{colon}");
 }
 
 /// A copied folder named like an image opens but can't be read (EISDIR): it isn't an image,
