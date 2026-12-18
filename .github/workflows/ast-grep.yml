@@ -19,8 +19,29 @@ concurrency:
 
 jobs:
   scan:
-    # Tracked at @main like the other shared workflows.
-    uses: storytold/craft-common-actions/.github/workflows/ast-grep.yml@main
-    with:
-      config: lint/ast-grep/sgconfig.yml
-      paths: apps/photocraft-cli crates/automation/src/args.rs apps/photocraft/src/launch_args.rs apps/photocraft/src/main.rs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ast-grep 0.51.4
+        env:
+          AST_GREP_SHA256: d45e3e09868fe7feda84a8d3ea507529c651b5a251e4a39b628a4030180b02e1
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/ast-grep.zip"
+          curl -fsSL -o "$archive" https://github.com/ast-grep/ast-grep/releases/download/0.51.4/app-x86_64-unknown-linux-gnu.zip
+          echo "$AST_GREP_SHA256  $archive" | sha256sum -c -
+          unzip -o "$archive" -d "$RUNNER_TEMP/ast-grep"
+          sudo install -m 755 "$RUNNER_TEMP/ast-grep/ast-grep" /usr/local/bin/ast-grep
+          sudo install -m 755 "$RUNNER_TEMP/ast-grep/sg" /usr/local/bin/sg
+          sg --version
+      - name: Test the rules
+        run: sg test -c lint/ast-grep/sgconfig.yml
+      - name: Scan
+        run: sg scan -c lint/ast-grep/sgconfig.yml apps/photocraft-cli crates/automation/src/args.rs apps/photocraft/src/launch_args.rs apps/photocraft/src/main.rs

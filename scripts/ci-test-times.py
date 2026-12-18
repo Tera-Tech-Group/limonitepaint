@@ -9,9 +9,10 @@ not read the Windows jobs and keeps any `windows` rows as they are. Take a
 completed main run, which runs every test; refresh after large test changes. The script refuses other
 runs (pull requests can omit packages from the desktop tests) and incomplete runs unless given --force.
 A forced refresh warns when it accepts a run the script would otherwise reject.
-Main's Linux gate runs on the cluster's self-hosted runners (`linux-cluster` rows), pull requests on
-GitHub's hosted ones (`linux` rows), so the hosted rows can only come from a pull request: take one
-whose `platforms` job skipped no package, with --force.
+The Linux gate's shard jobs are named `gate / test N/M (ubuntu-…)`, which refreshes the `linux`
+rows, on pull requests and on main. Older logs named `artcraft-k8s-main` still refresh the
+`linux-cluster` rows. A pull request can omit packages: take one whose `platforms` job skipped
+no package, with --force, when the rows must cover every test.
 Each platform present must have all its timing shards succeed and report complete timings. Individual
 shards can be empty. A run refreshes the rows of the runner kinds it has shards on and keeps the
 others. Needs a GitHub token: GH_TOKEN or GITHUB_TOKEN, else the one `gh auth token` prints.
@@ -57,8 +58,8 @@ HEADER = """\
 # by (xtask/src/shards.rs). The `windows` rows feed no job: windows-xwin-gate.yml splits its six shards
 # by test-name hash. Written by scripts/ci-test-times.py; refresh it after large test changes.
 # A missing or stale row only costs balance: the build's own test listing decides which tests run.
-# `linux` rows are from GitHub's hosted runners (pull requests), `linux-cluster` rows from main's
-# self-hosted cluster runners.
+# `linux` rows are from GitHub-hosted ubuntu runners. `linux-cluster` rows are from older logs
+# whose jobs ran on the self-hosted cluster.
 # bin  <os> <binary-id> <test count> <total seconds>
 # test <os> <binary-id> <seconds> <test name>
 """

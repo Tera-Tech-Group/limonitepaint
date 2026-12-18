@@ -1,0 +1,109 @@
+name: Package Windows
+description: Build the unsigned or signed Windows MSI, portable zip and symbols zip.
+
+inputs:
+  arch:
+    description: x64 or arm64
+    required: true
+  target:
+    description: Rust target triple
+    required: true
+  version:
+    description: Optional version override (cargo xtask version set)
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Check out craft-fonts
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: storytold/craft-fonts
+        ref: cc9269cd8d8258785dac603fba3122e5d2556795
+        path: craft-fonts
+        persist-credentials: false
+    - name: Check out craft-i18n
+      id: i18n
+      shell: pwsh
+      run: |
+        $rev = (Get-Content -Raw -LiteralPath craft-i18n.rev).Trim()
+        if (-not $rev) { throw 'craft-i18n.rev is empty' }
+        "rev=$rev" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8NoBOM
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: storytold/craft-i18n
+        ref: ${{ steps.i18n.outputs.rev }}
+        path: craft-i18n
+        persist-credentials: false
+    - name: Export font and translation directories
+      shell: pwsh
+      run: |
+        $fonts = Join-Path $env:GITHUB_WORKSPACE 'craft-fonts'
+        $i18n = Join-Path $env:GITHUB_WORKSPACE 'craft-i18n'
+        if (-not (Test-Path -LiteralPath (Join-Path $fonts 'fonts\manifest.txt'))) {
+          throw "craft-fonts manifest missing under $fonts"
+        }
+        "CRAFT_FONTS_DIR=$fonts" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
+        "CRAFT_FONTS_REQUIRED=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
+        "CRAFT_I18N_DIR=$i18n" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
+        "CRAFT_I18N_REQUIRED=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
+        "PHOTOCRAFT_BUILD_SHA=$env:GITHUB_SHA" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
+        $date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+        "PHOTOCRAFT_BUILD_DATE=$date" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
+    - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+      with:
+        targets: ${{ inputs.target }}
+    - name: Apply version override
+      if: ${{ inputs.version != '' }}
+      shell: pwsh
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        cargo xtask version set "$env:VERSION"
+        if ($LASTEXITCODE -ne 0) { throw 'cargo xtask version set failed' }
+        "PHOTOCRAFT_VERSION=$env:VERSION" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8NoBOM
+    - name: Install WiX
+      shell: pwsh
+      run: |
+        dotnet tool install --global wix --version 5.0.2
+        if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed' }
+        Join-Path $env:USERPROFILE '.dotnet\tools' | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8NoBOM
+        $env:PATH = "$(Join-Path $env:USERPROFILE '.dotnet\tools');$env:PATH"
+        wix extension add -g WixToolset.UI.wixext/5.0.2
+        if ($LASTEXITCODE -ne 0) { throw 'WiX UI extension installation failed' }
+        wix extension add -g WixToolset.Util.wixext/5.0.2
+        if ($LASTEXITCODE -ne 0) { throw 'WiX Util extension installation failed' }
+    - name: Build MSI, portable zip and symbols
+      shell: pwsh
+      env:
+        DIST: ${{ github.workspace }}\dist\release
+        CARGO_TERM_COLOR: always
+      run: ./packaging/windows/package.ps1 -Arch ${{ inputs.arch }}
+    - name: Require the MSI and the portable zip
+      shell: pwsh
+      env:
+        DIST: ${{ github.workspace }}\dist\release
+        ARCH: ${{ inputs.arch }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $version = if ($env:PHOTOCRAFT_VERSION) { $env:PHOTOCRAFT_VERSION } else {
+          (Select-String -Path Cargo.toml -Pattern '^\s*version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+        }
+        if (-not $version) { throw 'workspace version not found' }
+        $msi = Join-Path $env:DIST "limonitepaint-$version-windows-$env:ARCH.msi"
+        $zip = Join-Path $env:DIST "limonitepaint-$version-windows-$env:ARCH-portable.zip"
+        foreach ($path in @($msi, $zip)) {
+          if (-not (Test-Path -LiteralPath $path)) { throw "missing $path" }
+        }
+        Write-Output "ok $msi"
+        Write-Output "ok $zip"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: limonitepaint-windows-${{ inputs.arch }}
+        path: dist/release/*
+        if-no-files-found: error
+        retention-days: 14

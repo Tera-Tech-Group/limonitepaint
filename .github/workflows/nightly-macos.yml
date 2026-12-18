@@ -3,7 +3,7 @@ name: Nightly macOS build
 # Builds the unsigned native LimonitePaint Nightly (packaging/macos/nightly.sh) on a hosted macOS
 # runner and checks the archive as the Launcher unpacks it, ending with the bundle's version query
 # (packaging/macos/nightly-verify.sh --expect unsigned). No secrets and no environment: the real Nightly
-# is signed and notarized by the shared release-ref signer (craft-common-actions), which calls
+# is signed and notarized by the release-ref signer, which calls
 # packaging/macos/nightly-sign.sh.
 on:
   # macOS runners are shared with release builds: pull requests run this only with the `full-ci`
@@ -51,21 +51,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The release's pin (release.yml craft-fonts-ref), so the bundle's notices match a shipped build.
+      # The release's pin (release.yml CRAFT_FONTS_REF), so the bundle's notices match a shipped build.
       - name: Check out craft-fonts
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: ./.github/actions/checkout-craft-fonts
         with:
           ref: cc9269cd8d8258785dac603fba3122e5d2556795
-      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
-      - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
-        with:
-          targets: ${{ matrix.arch }}-apple-darwin
+      - uses: ./.github/actions/checkout-craft-i18n
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
-          toolchain: ${{ steps.rust.outputs.toolchain }}
-          targets: ${{ steps.rust.outputs.targets }}
-          components: ${{ steps.rust.outputs.components }}
+          targets: ${{ matrix.arch }}-apple-darwin
       # A version of the prepared Nightly form for this commit; the real one comes from the feed's
       # identity job. Only nightly.sh's input checks read it.
       - name: Prepare a Nightly identity for this commit

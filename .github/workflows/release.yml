@@ -1,5 +1,9 @@
 name: Release
 
+# Signed installers for a push to `release`, or a manual run. Rust is installed with
+# dtolnay/rust-toolchain. Windows signing uses WINDOWS_CERTIFICATE* or the AZURE_*
+# Trusted Signing secrets. macOS uses APPLE_*. Linux uses LINUX_SIGNING_KEY.
+# workflow_dispatch can build without publishing (dry-run) and can leave Windows unsigned.
 on:
   push:
     branches: [release]
@@ -10,50 +14,43 @@ on:
         type: string
         default: ""
       dry-run:
-        description: "Build release artifacts without publishing"
+        description: "Build release artifacts without publishing a GitHub Release"
+        type: boolean
+        default: false
+      unsigned:
+        description: "Windows only: do not use signing secrets (unsigned MSI and zip)"
         type: boolean
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  CARGO_TERM_COLOR: always
+  CRAFT_FONTS_REF: cc9269cd8d8258785dac603fba3122e5d2556795
+
 jobs:
-  credits:
-    if: github.event_name != 'workflow_dispatch' || inputs.dry-run != true
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: storytold/craft-common-actions/.github/workflows/refresh-contributors.yml@main
-  release:
-    needs: credits
-    if: always() && (needs.credits.result == 'success' || needs.credits.result == 'skipped')
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements propagate.
-    uses: storytold/craft-common-actions/.github/workflows/release.yml@main
-    with:
-      macos-architectures: '["aarch64","x86_64","universal"]'
-      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
-      stage-flatpak-oci: false
-      app-name: limonitepaint
-      app-title: LimonitePaint
-      macos-runner: macos-15
-      macos-regression-manifest: tests/regression/brush-pressure.json
-      macos-regression-runner-class: github-macos-15-arm64
-      macos-split-build: true
-      macos-cargo-features: heif
-      craft-fonts-ref: cc9269cd8d8258785dac603fba3122e5d2556795
-      version: ${{ inputs.version }}
-      contributors-artifact: ${{ needs.credits.outputs.artifact-name }}
-    secrets:
-      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-      KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
-      APPLE_ID: ${{ secrets.APPLE_ID }}
-      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+  windows:
+    name: Windows ${{ matrix.arch }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.unsigned) }}
+    environment: release
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+          - arch: arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    env:
       WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
       WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
       AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
@@ -62,4 +59,589 @@ jobs:
       AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
       AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
       AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: ./.github/actions/package-windows
+        with:
+          arch: ${{ matrix.arch }}
+          target: ${{ matrix.target }}
+          version: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '' }}
+
+  windows-unsigned:
+    name: Windows ${{ matrix.arch }} unsigned
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.unsigned }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+          - arch: arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: ./.github/actions/package-windows
+        with:
+          arch: ${{ matrix.arch }}
+          target: ${{ matrix.target }}
+          version: ${{ inputs.version }}
+
+  macos:
+    name: macOS ${{ matrix.arch }}
+    environment: release
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            runner: macos-15
+            target: aarch64-apple-darwin
+          - arch: x86_64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+    env:
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: ./.github/actions/checkout-craft-fonts
+        with:
+          ref: ${{ env.CRAFT_FONTS_REF }}
+      - name: Check out craft-i18n
+        uses: ./.github/actions/checkout-craft-i18n
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build identity
+        run: |
+          set -euo pipefail
+          echo "PHOTOCRAFT_BUILD_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "PHOTOCRAFT_BUILD_DATE=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+      - name: Apply version override
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
+        env:
+          VERSION_OVERRIDE: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          cargo xtask version set "$VERSION_OVERRIDE"
+          echo "PHOTOCRAFT_VERSION=$VERSION_OVERRIDE" >> "$GITHUB_ENV"
+      - name: Import the Developer ID certificate
+        run: bash packaging/macos/import-cert.sh
+      - name: Build, sign and package
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: bash packaging/macos/package.sh --arch "$ARCH"
+      - name: Verify the download
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: bash packaging/macos/verify.sh --arch "$ARCH"
+      - name: Upload the single-architecture binaries for the universal package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-bin-${{ matrix.arch }}
+          path: |
+            target/${{ matrix.target }}/release/limonitepaint
+            target/${{ matrix.target }}/release/limonitepaint-cli
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: limonitepaint-macos-${{ matrix.arch }}
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-universal:
+    name: macOS universal
+    needs: macos
+    environment: release
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download aarch64 binaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos-bin-aarch64
+          path: target/aarch64-apple-darwin/release
+      - name: Download x86_64 binaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos-bin-x86_64
+          path: target/x86_64-apple-darwin/release
+      - name: Build identity
+        run: |
+          set -euo pipefail
+          chmod a+x target/aarch64-apple-darwin/release/limonitepaint target/aarch64-apple-darwin/release/limonitepaint-cli \
+            target/x86_64-apple-darwin/release/limonitepaint target/x86_64-apple-darwin/release/limonitepaint-cli
+          echo "PHOTOCRAFT_BUILD_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "PHOTOCRAFT_BUILD_DATE=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+      - name: Apply version override
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
+        env:
+          VERSION_OVERRIDE: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 - "$VERSION_OVERRIDE" <<'PY'
+          import pathlib, sys
+          version = sys.argv[1]
+          path = pathlib.Path("Cargo.toml")
+          text = path.read_text()
+          start = text.index("[workspace.package]")
+          end = text.find("\n[", start + 1)
+          section = text[start:] if end < 0 else text[start:end]
+          line = next(line for line in section.splitlines() if line.strip().startswith("version"))
+          prefix, rest = line.split('"', 1)
+          _old, suffix = rest.split('"', 1)
+          path.write_text(text.replace(line, f'{prefix}"{version}"{suffix}', 1))
+          PY
+          echo "PHOTOCRAFT_VERSION=$VERSION_OVERRIDE" >> "$GITHUB_ENV"
+      - name: Import the Developer ID certificate
+        run: bash packaging/macos/import-cert.sh
+      - name: Lipo, sign and package the universal build
+        run: bash packaging/macos/package.sh --arch universal --skip-build
+      - name: Verify the download
+        run: bash packaging/macos/verify.sh --arch universal
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: limonitepaint-macos-universal
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: Linux ${{ matrix.arch }}
+    environment: release
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+            nfpm_asset: nfpm_2.49.2_Linux_x86_64.tar.gz
+            nfpm_sha: 494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+            nfpm_asset: nfpm_2.49.2_Linux_arm64.tar.gz
+            nfpm_sha: c8fbda66464c76d0dff238ac6edbca5d818c14b333a10611f7dd9a492b7cefde
+    env:
       LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: ./.github/actions/checkout-craft-fonts
+        with:
+          ref: ${{ env.CRAFT_FONTS_REF }}
+      - name: Check out craft-i18n
+        uses: ./.github/actions/checkout-craft-i18n
+      - name: Install Linux packaging dependencies
+        uses: ./.github/actions/install-apt
+        with:
+          packages: >-
+            build-essential pkg-config curl ca-certificates gnupg
+            libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxcb1-dev
+            libgl1-mesa-dev libgtk-3-dev desktop-file-utils appstream zsync
+      - name: Install nfpm
+        env:
+          NFPM_ASSET: ${{ matrix.nfpm_asset }}
+          NFPM_SHA: ${{ matrix.nfpm_sha }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/$NFPM_ASSET"
+          curl -fsSL -o "$archive" "https://github.com/goreleaser/nfpm/releases/download/v2.49.2/$NFPM_ASSET"
+          echo "$NFPM_SHA  $archive" | sha256sum -c -
+          sudo tar -xzf "$archive" -C /usr/local/bin nfpm
+          nfpm --version
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+      - name: Build identity
+        run: |
+          set -euo pipefail
+          echo "PHOTOCRAFT_BUILD_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "PHOTOCRAFT_BUILD_DATE=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+      - name: Apply version override
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
+        env:
+          VERSION_OVERRIDE: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          cargo xtask version set "$VERSION_OVERRIDE"
+          echo "PHOTOCRAFT_VERSION=$VERSION_OVERRIDE" >> "$GITHUB_ENV"
+      - name: Build AppImage, deb, rpm and tar.gz
+        run: bash packaging/linux/package.sh
+      - name: Sign with LINUX_SIGNING_KEY
+        run: bash packaging/linux/sign-release.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: limonitepaint-linux-${{ matrix.arch }}
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  linux-riscv64:
+    name: Linux riscv64
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: ./.github/actions/checkout-craft-fonts
+        with:
+          ref: ${{ env.CRAFT_FONTS_REF }}
+      - name: Check out craft-i18n
+        uses: ./.github/actions/checkout-craft-i18n
+      - name: Install the riscv64 cross toolchain and libraries
+        run: |
+          set -euo pipefail
+          sudo dpkg --add-architecture riscv64
+          python3 - <<'PY' | sudo tee /etc/apt/sources.list.d/ubuntu.sources >/dev/null
+          from pathlib import Path
+          path = Path("/etc/apt/sources.list.d/ubuntu.sources")
+          stanzas = path.read_text().split("\n\n")
+          rewritten = []
+          for stanza in stanzas:
+              if "URIs:" in stanza and "Architectures:" not in stanza:
+                  stanza = stanza.rstrip() + "\nArchitectures: amd64\n"
+              rewritten.append(stanza)
+          print("\n\n".join(rewritten), end="")
+          PY
+          sudo tee /etc/apt/sources.list.d/riscv64.sources >/dev/null <<'EOF'
+          Types: deb
+          URIs: http://ports.ubuntu.com/ubuntu-ports
+          Suites: noble noble-updates noble-security
+          Components: main universe
+          Architectures: riscv64
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          EOF
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            build-essential pkg-config curl ca-certificates gnupg gcc-riscv64-linux-gnu \
+            libc6-dev-riscv64-cross qemu-user \
+            libxkbcommon-dev:riscv64 libwayland-dev:riscv64 libx11-dev:riscv64 \
+            libxrandr-dev:riscv64 libxi-dev:riscv64 libxcursor-dev:riscv64 \
+            libgl1-mesa-dev:riscv64 libgtk-3-dev:riscv64
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          targets: riscv64-unknown-linux-gnu
+      - name: Build identity
+        run: |
+          set -euo pipefail
+          echo "PHOTOCRAFT_BUILD_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "PHOTOCRAFT_BUILD_DATE=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+      - name: Apply version override
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
+        env:
+          VERSION_OVERRIDE: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          cargo xtask version set "$VERSION_OVERRIDE"
+          echo "PHOTOCRAFT_VERSION=$VERSION_OVERRIDE" >> "$GITHUB_ENV"
+      - name: Cross-compile the riscv64 tarball
+        env:
+          CROSS_ARCH: riscv64
+          CROSS_TARGET: riscv64-unknown-linux-gnu
+          CROSS_COMPILE: riscv64-linux-gnu-
+          EMULATOR: qemu-riscv64
+          CARGO_TARGET_RISCV64_UNKNOWN_LINUX_GNU_LINKER: riscv64-linux-gnu-gcc
+          PKG_CONFIG_ALLOW_CROSS: "1"
+          PKG_CONFIG_PATH: /usr/lib/riscv64-linux-gnu/pkgconfig
+        run: bash packaging/linux/package.sh --formats tar
+      - name: Sign with LINUX_SIGNING_KEY
+        run: bash packaging/linux/sign-release.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: limonitepaint-linux-riscv64
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  flatpak:
+    name: Flatpak ${{ matrix.arch }}
+    needs: linux
+    environment: release
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            artifact: limonitepaint-linux-x86_64
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            artifact: limonitepaint-linux-aarch64
+    env:
+      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-i18n
+        uses: ./.github/actions/checkout-craft-i18n
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/release
+      - name: Install flatpak-builder
+        uses: ./.github/actions/install-apt
+        with:
+          packages: flatpak flatpak-builder librsvg2-common ca-certificates gnupg
+      - name: Build identity
+        run: |
+          set -euo pipefail
+          echo "PHOTOCRAFT_BUILD_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "PHOTOCRAFT_BUILD_DATE=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+      - name: Apply version override
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
+        env:
+          VERSION_OVERRIDE: ${{ inputs.version }}
+        run: echo "PHOTOCRAFT_VERSION=$VERSION_OVERRIDE" >> "$GITHUB_ENV"
+      - name: Build the Flatpak bundle
+        run: bash packaging/linux/flatpak-bundle.sh
+      - name: Sign with LINUX_SIGNING_KEY
+        run: bash packaging/linux/sign-release.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: limonitepaint-flatpak-${{ matrix.arch }}
+          path: |
+            dist/release/*.flatpak
+            dist/release/*.flatpak.asc
+          if-no-files-found: error
+          retention-days: 14
+
+  web:
+    name: Web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      TRUNK_VERSION: 0.21.14
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-i18n
+        uses: ./.github/actions/checkout-craft-i18n
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+      - name: Install trunk
+        uses: ./.github/actions/install-trunk
+        with:
+          trunk-version: ${{ env.TRUNK_VERSION }}
+      - name: Build identity
+        run: |
+          set -euo pipefail
+          echo "PHOTOCRAFT_BUILD_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "PHOTOCRAFT_BUILD_DATE=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+      - name: Apply version override
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
+        env:
+          VERSION_OVERRIDE: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          cargo xtask version set "$VERSION_OVERRIDE"
+          echo "PHOTOCRAFT_VERSION=$VERSION_OVERRIDE" >> "$GITHUB_ENV"
+      - name: Build the browser package
+        run: bash packaging/web/package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: limonitepaint-web
+          path: dist/release/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  freebsd:
+    name: FreeBSD x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      PHOTOCRAFT_BUILD_SHA: ${{ github.sha }}
+      VERSION_OVERRIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '' }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: ./.github/actions/checkout-craft-fonts
+        with:
+          ref: ${{ env.CRAFT_FONTS_REF }}
+      - name: Check out craft-i18n
+        uses: ./.github/actions/checkout-craft-i18n
+      - name: Build the FreeBSD tarball
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: "15.1"
+          mem: "10240"
+          cpu: "3"
+          copyback: true
+          envs: PHOTOCRAFT_BUILD_SHA VERSION_OVERRIDE
+          prepare: |
+            pkg install -y bash git curl ca_root_nss cmake ninja pkgconf python3 gmake libxkbcommon wayland libX11 libXcursor libXrandr libXi libxcb mesa-libs vulkan-loader gtk3 fontconfig freetype2 alsa-lib
+            fetch -o /tmp/rustup.sh https://sh.rustup.rs
+            sh /tmp/rustup.sh -y --default-toolchain 1.100.0 --profile minimal --component rustfmt,clippy
+          run: |
+            set -eu
+            . "$HOME/.cargo/env"
+            export CARGO_BUILD_JOBS=4
+            export CARGO_TARGET_DIR=/var/tmp/limonitepaint-target
+            export PHOTOCRAFT_BUILD_DATE="$(date -u +%Y-%m-%d)"
+            export CRAFT_FONTS_DIR="$PWD/craft-fonts"
+            export CRAFT_FONTS_REQUIRED=1
+            export CRAFT_I18N_DIR="$PWD/craft-i18n"
+            export CRAFT_I18N_REQUIRED=1
+            if [ -n "${VERSION_OVERRIDE:-}" ]; then
+              cargo xtask version set "$VERSION_OVERRIDE"
+              export PHOTOCRAFT_VERSION="$VERSION_OVERRIDE"
+            fi
+            bash packaging/freebsd/package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: limonitepaint-freebsd-x86_64
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Draft GitHub Release
+    needs: [windows, windows-unsigned, macos-universal, linux, linux-riscv64, flatpak, web, freebsd]
+    if: ${{ !cancelled() && !failure() && (github.event_name != 'workflow_dispatch' || inputs.dry-run != true) }}
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: limonitepaint-*
+          path: dist/all
+          merge-multiple: true
+      - name: Read the version
+        id: version
+        env:
+          VERSION_OVERRIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '' }}
+        run: |
+          set -euo pipefail
+          if [ -n "$VERSION_OVERRIDE" ]; then
+            version="$VERSION_OVERRIDE"
+          else
+            version="$(awk '
+              /^\[/ { in_pkg = ($0 == "[workspace.package]"); next }
+              in_pkg && $1 == "version" { gsub(/[" ]/, "", $3); print $3; exit }
+            ' Cargo.toml)"
+          fi
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Write SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd dist/all
+          find . -type f ! -name SHA256SUMS.txt ! -name '*.asc' -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/SHA256SUMS.txt"
+          mv "$RUNNER_TEMP/SHA256SUMS.txt" SHA256SUMS.txt
+          test -s SHA256SUMS.txt
+      - name: Sign SHA256SUMS.txt
+        run: bash packaging/linux/sign-release.sh dist/all/SHA256SUMS.txt
+      - name: Publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          notes="$(mktemp)"
+          if ! gh api -X POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" --jq .body >"$notes"; then
+            {
+              echo "LimonitePaint $VERSION"
+              echo
+              echo "Built from $GITHUB_SHA."
+            } >"$notes"
+          fi
+          prerelease=()
+          case "$VERSION" in
+            *-*) prerelease=(--prerelease) ;;
+          esac
+          if gh release view "$tag" --json isDraft --jq .isDraft >"$RUNNER_TEMP/draft" 2>/dev/null; then
+            if [ "$(cat "$RUNNER_TEMP/draft")" != "true" ]; then
+              echo "::error::$tag is already published. Bump the version before releasing again."
+              exit 1
+            fi
+            gh release upload "$tag" dist/all/* --clobber
+            gh release edit "$tag" --draft --notes-file "$notes" "${prerelease[@]}"
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" \
+              --title "LimonitePaint v$VERSION" --notes-file "$notes" \
+              "${prerelease[@]}" dist/all/*
+          fi
