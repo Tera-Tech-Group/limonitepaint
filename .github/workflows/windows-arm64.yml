@@ -30,6 +30,10 @@ jobs:
           egress-policy: audit
       # Native ARM64: package.ps1 runs limonitepaint-cli --version on this runner.
       # Signing secrets are not passed.
+      # Local actions are loaded from the workspace, so check out before this step.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/package-windows
         with:
           arch: arm64

@@ -1,0 +1,53 @@
+name: Rust toolchain
+description: Install the channel, components and targets from rust-toolchain.toml.
+
+inputs:
+  targets:
+    description: Extra rustup targets, comma-separated, installed with the file's targets
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Read rust-toolchain.toml
+      id: toolchain
+      shell: bash
+      env:
+        EXTRA_TARGETS: ${{ inputs.targets }}
+      run: |
+        set -euo pipefail
+        file=rust-toolchain.toml
+        if [ ! -f "$file" ]; then
+          echo "rust-toolchain.toml is missing" >&2
+          exit 1
+        fi
+        channel=$(sed -n 's/^channel *= *"\([^"]*\)".*/\1/p' "$file" | head -n 1)
+        if [ -z "$channel" ]; then
+          echo "rust-toolchain.toml has no channel" >&2
+          exit 1
+        fi
+        components=$(sed -n 's/^components *= *\[\([^]]*\)\].*/\1/p' "$file" | head -n 1 | tr -d ' "')
+        file_targets=$(sed -n 's/^targets *= *\[\([^]]*\)\].*/\1/p' "$file" | head -n 1 | tr -d ' "')
+        merged=""
+        # Target names contain no whitespace; splitting the comma-separated lists is intentional.
+        # shellcheck disable=SC2086
+        for target in ${file_targets//,/ } ${EXTRA_TARGETS//,/ }; do
+          [ -n "$target" ] || continue
+          case ",$merged," in
+            *",$target,"*) ;;
+            *) merged="${merged:+$merged,}$target" ;;
+          esac
+        done
+        {
+          echo "channel=$channel"
+          echo "components=$components"
+          echo "targets=$merged"
+        } >> "$GITHUB_OUTPUT"
+    # Pinned master requires `toolchain`. The @1.100.0 ref would select the
+    # channel by branch name and would not install this file's components.
+    - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+      with:
+        toolchain: ${{ steps.toolchain.outputs.channel }}
+        components: ${{ steps.toolchain.outputs.components }}
+        targets: ${{ steps.toolchain.outputs.targets }}
