@@ -59,6 +59,6 @@
   "signing": "UNSIGNED: fork has no Windows signing secrets; no credentials/settings changed",
   "packaging_cli_version_check": {
     "status": "PASSED in GitHub packaging job",
-    "output": "photocraft-cli 0.17.0-integration.20261029.f5b3f123 (f5b3f1238, 2026-10-29)"
+    "output": "limonitepaint-cli 0.17.0-integration.20261029.f5b3f123 (f5b3f1238, 2026-10-29)"
   }
 }

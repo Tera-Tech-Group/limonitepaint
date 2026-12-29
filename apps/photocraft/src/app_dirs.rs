@@ -11,7 +11,7 @@
 //! 3. The platform convention: macOS `~/Library/Application Support/LimonitePaint`, Windows
 //!    `%APPDATA%\LimonitePaint`, Linux `$XDG_CONFIG_HOME/limonitepaint` or `~/.config/limonitepaint`.
 //!
-//! The rules live in [`photocraft_automation::app_dirs`], so `photocraft-cli` resolves the same
+//! The rules live in [`photocraft_automation::app_dirs`], so `limonitepaint-cli` resolves the same
 //! folder; this module resolves it once for the app and logs the outcome.
 //!
 //! One exception: the platform convention keeps crash-recovery autosaves out of what is synced
@@ -64,6 +64,12 @@ pub fn recovery_dir() -> Option<PathBuf> {
     })
 }
 
+/// Where Home keeps its recent files' pictures: beside the recovery folder, so out of what is synced with the
+/// settings where that folder is.
+pub fn recent_thumbnails_dir() -> Option<PathBuf> {
+    Some(resolve_recovery(current(), |k| std::env::var_os(k))?.with_file_name("Recent Thumbnails"))
+}
+
 /// The recovery folder for `data`. Autosaves hold whole documents and are rewritten every few
 /// minutes, so with the platform convention they stay out of what is synced with the settings:
 /// - Windows (#5648): the machine-local `%LOCALAPPDATA%\LimonitePaint\Recovery`; the roaming
@@ -95,6 +101,19 @@ pub fn resolve_recovery(data: &DataDir, env: impl Fn(&str) -> Option<OsString>) 
         }
     }
     data.dir.as_ref().map(|d| d.join(RECOVERY))
+}
+
+/// The theme store's folder inside an override or portable data folder.
+const THEMES: &str = "themes";
+
+/// Where the theme store lives when it isn't the one every Craft app shares: an override or
+/// portable folder keeps it inside itself, so a portable copy leaves nothing in
+/// `%LOCALAPPDATA%\ArtCraft` (#23376). `None` with the platform convention: the shared store.
+pub fn suite_themes_dir(data: &DataDir) -> Option<PathBuf> {
+    if data.mode == Mode::Platform {
+        return None;
+    }
+    data.dir.as_ref().map(|d| d.join(THEMES))
 }
 
 /// The lock file, beside the recovery folder, that keeps two LimonitePaint processes starting at

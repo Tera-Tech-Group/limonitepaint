@@ -91,7 +91,7 @@ Every screenshot here is the real app at work on public-domain art, rendered off
       <h3>Edit without regret</h3>
       Adjustment layers keep every edit live. Stack Levels, Curves, Vibrance, Hue/Saturation and a dozen more, mask them to an area, reorder them, or turn them off, and your original pixels never change.
       <br><br>
-      <b>16 adjustment layers</b> that also apply directly to pixels, including Curves with per-channel editing, Levels with a live histogram, Black &amp; White, Channel Mixer, Gradient Map, Photo Filter, Selective Color and Color Lookup (.cube, .3dl, .look). Plus Shadows/Highlights, Replace Color, Match Color, HDR Toning, Desaturate and Equalize.
+      <b>19 adjustment layers</b>, all but Light, Clarity and Dehaze, and Grain also applying directly to pixels, including Curves with per-channel editing, Levels with a live histogram, Black &amp; White, Channel Mixer, Gradient Map, Photo Filter, Selective Color and Color Lookup (.cube, .3dl, .look). Plus Shadows/Highlights, Replace Color, Match Color, HDR Toning, Desaturate and Equalize.
     </td>
     <td width="50%" valign="top">
       <br>
@@ -224,8 +224,8 @@ limonitepaint-cli batch --actions grade.json --in ./raw --out ./graded
 # Every subcommand explains itself
 limonitepaint-cli batch --help
 
-# Let an agent drive it over MCP (headless, or bridged to the running app)
-limonitepaint-cli mcp
+# Let an agent drive it over MCP, kept to these folders (or bridged to the running app: docs/mcp.md)
+limonitepaint-cli mcp --headless --automation-read-root ./work --automation-write-root ./work
 ```
 
 The desktop app also offers an authenticated, loopback-only control channel (`limonitepaint --control`) for inspecting UI state, driving tools with pointer events, and taking offscreen screenshots. See [`docs/control-protocol.md`](docs/control-protocol.md).

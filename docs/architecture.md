@@ -7,7 +7,7 @@
 What exists on `main` today. The numbered sections below are the original design plan of
 2026-09-30; where the code differs, this summary wins.
 
-- **Workspace:** 25 library crates under `crates/`, 4 apps (`photocraft` desktop, `photocraft-cli`,
+- **Workspace:** 25 library crates under `crates/`, 4 apps (`photocraft` desktop, `limonitepaint-cli`,
   `photocraft-web`, `photocraft-web-boot`), `xtask`, an example plug-in and 5 fuzz crates; ~539,000 lines of Rust in
   ~1,310 files; ~8,040 `#[test]` functions (ui-egui 2,809, engine 1,796, algo 572, io 539,
   codecs 426, psd 341), counted 2026-10-13. Crate map and layers: [`AGENTS.md`](../AGENTS.md) §2 and
@@ -16,7 +16,7 @@ What exists on `main` today. The numbered sections below are the original design
   to WebAssembly for the browser (trunk + wasm-bindgen).
 - **Engine:** ~700 commands registered in `crates/engine` (`CommandSpec` in `commands.rs`); the
   UI, CLI, JSON control channel and MCP server all dispatch by command id. 628 Photoshop menu items
-  map to them (`crates/ui-egui/src/menu_catalog.rs`).
+  map to them (`crates/ui-base/src/menu_catalog.rs`).
 - **Rendering:** CPU compositor (`compose`, the oracle) and wgpu compositor (`gpu`, ≤ 1/255 of the
   CPU); colour through our own ICC engine (`craft-cms`, from craft-libs), GPU display conversion through matrix/shaper stages or a 3D LUT fallback.
 - **Files:** own PSD/PSB crate (`psd`), flat codecs (`codecs`), camera raw (`raw`), HEIF (`craft-heif`, from craft-libs),
@@ -138,12 +138,13 @@ photocraft/
 │  ├─ engine/                  photocraft-engine    Session: open docs, command registry + dispatch, jobs, events, view-models, preferences
 │  │  ── platform + frontends ──
 │  ├─ platform/                photocraft-platform  traits: file dialogs, clipboard, fonts, tablet input, menus, storage; native + web impls
+│  ├─ ui-base/                 photocraft-ui-base   interface translations (`tl!`, i18n catalogs) and the menu tree; needs neither the app nor its state
 │  ├─ ui-egui/                 photocraft-ui-egui   the (first) GUI shell: panels, dialogs, canvas widget, theme
 │  ├─ automation/              photocraft-automation  MCP server (rmcp) + JSON-RPC over the command registry
 │  └─ testkit/                 photocraft-testkit   golden images, perceptual diff, fixtures, PSD corpus helpers
 ├─ apps/
 │  ├─ photocraft/              desktop binary (winit + wgpu + ui-egui + platform-native)
-│  ├─ photocraft-cli/          headless batch CLI (open → commands → export), also hosts `mcp` subcommand
+│  ├─ limonitepaint-cli/          headless batch CLI (open → commands → export), also hosts `mcp` subcommand
 │  ├─ photocraft-web/          wasm32 binary (ui-egui + platform-web), demo
 │  └─ photocraft-web-boot/     wasm32 binary that starts the packaged web app from parts of its wasm
 ├─ shaders/                    (or inside gpu/) WGSL, with generated struct headers
@@ -165,7 +166,7 @@ photocraft/
 
 ```text
  L7  apps/*                         (binaries: wire everything together)
- L6  ui-egui · automation · platform
+ L6  ui-base · ui-egui · automation · platform
  L5  engine
  L4  tools · viewport · io · ml · plugins
  L3  compose · gpu · format
@@ -219,7 +220,7 @@ Each command registers the following:
 **Consumers:**
 - The GUI builds the menu bar, the ⌘F palette and the shortcut editor from it.
 - `automation` exposes the registry as MCP tools.
-- `photocraft-cli` exposes `photocraft-cli run in.psd --cmd filter.blur.gaussianBlur --params '{"radius":4}' --out out.png`.
+- `limonitepaint-cli` exposes `limonitepaint-cli run in.psd --cmd filter.blur.gaussianBlur --params '{"radius":4}' --out out.png`.
 - Action recording is simply `Vec<CommandInvocation>`.
 
 ### 4.3 Tools: pointer events in, ops and overlays out

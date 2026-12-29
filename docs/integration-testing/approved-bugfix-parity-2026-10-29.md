@@ -163,7 +163,7 @@ See the [executable case appendix](per-pr-regressions.md) for fixture/setup, act
 ### Platform and reliability
 
 - [#3554](https://github.com/storytold/photocraft/pull/3554) fix(packaging): launch bundled CLI directly from AppImage — NOT RUN
-- [#4742](https://github.com/storytold/photocraft/pull/4742) fix(macos): bundle photocraft-cli and resolve it from droplet scripts — NOT RUN
+- [#4742](https://github.com/storytold/photocraft/pull/4742) fix(macos): bundle limonitepaint-cli and resolve it from droplet scripts — NOT RUN
 - [#6383](https://github.com/storytold/photocraft/pull/6383) Windows releases ship a symbols zip: the release build's PDBs for profilers (#688) — NOT RUN
 - [#7743](https://github.com/storytold/photocraft/pull/7743) packaging: the portable zip holds the files, not a folder with the files in it — NOT RUN
 - [#9015](https://github.com/storytold/photocraft/pull/9015) fix(xtask): reject leading zeroes in numeric prerelease identifiers — NOT RUN

@@ -5,7 +5,7 @@
 - **Headless:** an in-process `Headless` session owns the engine and performs file I/O.
 - **Bridge:** `BridgeClient` forwards tools to a desktop application started with `photocraft --control <port>`.
 
-To set up an agent, register `photocraft-cli mcp --headless` with both automation roots in your agent tool as a stdio MCP server; see [`docs/mcp.md`](../../../docs/mcp.md#set-up).
+To set up an agent, register `limonitepaint-cli mcp --headless` with both automation roots in your agent tool as a stdio MCP server; see [`docs/mcp.md`](../../../docs/mcp.md#set-up).
 
 For a source checkout, first [install the CLI on PATH and register the server](../../../docs/mcp.md#install-and-register).
 The installed binary survives `cargo clean`; a symlink into `target/release` does not.
@@ -13,18 +13,18 @@ The installed binary survives `cargo clean`; a symlink into `target/release` doe
 Start the headless server with:
 
 ```sh
-photocraft-cli mcp --headless --automation-read-root /work/project --automation-write-root /work/project
+limonitepaint-cli mcp --headless --automation-read-root /work/project --automation-write-root /work/project
 ```
 
 Bridge to a running desktop application with the same private token file used by the app:
 
 ```sh
-photocraft-cli mcp --bridge 127.0.0.1:7878 --control-token-file /private/path/control.token
+limonitepaint-cli mcp --bridge 127.0.0.1:7878 --control-token-file /private/path/control.token
 ```
 
 Use absolute root paths in MCP client configurations, since a relative root is resolved from the
 client's launch directory. In bridge mode the roots are configured on the desktop app, and root
-flags on `photocraft-cli mcp --bridge` are rejected. Explicit `--control-token` and
+flags on `limonitepaint-cli mcp --bridge` are rejected. Explicit `--control-token` and
 `--control-token-file` flags require `--bridge` (or `LIMONITEPAINT_CONTROL_PORT`) and are mutually
 exclusive; bridge credentials can also come from `LIMONITEPAINT_CONTROL_TOKEN` or
 `LIMONITEPAINT_CONTROL_TOKEN_FILE`. `--headless`, `--gpu`, `--no-gpu` and `--help`/`-h` take no value. Other launch options
@@ -36,7 +36,7 @@ Tools cover session/document operations, command discovery and execution, batchi
 
 ## From an installed release
 
-The release packages ship `photocraft-cli` alongside the desktop app, so no build is needed:
+The release packages ship `limonitepaint-cli` alongside the desktop app, so no build is needed:
 
 | Install | CLI |
 |---|---|

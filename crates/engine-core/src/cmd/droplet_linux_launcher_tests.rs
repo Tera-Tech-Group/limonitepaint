@@ -1,5 +1,5 @@
 //! Create Droplet on Linux writes a `.desktop` entry beside the `.pcdroplet` that file managers take
-//! drops on and that starts `photocraft-cli droplet` on the dropped paths (#25039). A shell script
+//! drops on and that starts `limonitepaint-cli droplet` on the dropped paths (#25039). A shell script
 //! there never received the dropped files.
 #![cfg(all(unix, not(target_os = "macos")))]
 
@@ -13,7 +13,7 @@ fn tmp(name: &str) -> (tempfile::TempDir, String) {
     (root, d.to_string_lossy().into_owned())
 }
 
-/// A photocraft-cli stand-in that writes the arguments it receives to `$STUB_OUT`, each ended by a
+/// A limonitepaint-cli stand-in that writes the arguments it receives to `$STUB_OUT`, each ended by a
 /// NUL byte (renamed into place, so a reader never sees half of it).
 fn cli_stub(dir: &str) -> String {
     let stub = format!("{dir}/cli stub");
@@ -98,11 +98,11 @@ fn the_cli_is_looked_up_where_the_linux_builds_put_it() {
         std::fs::set_permissions(&file, std::fs::Permissions::from_mode(mode)).unwrap();
         file
     };
-    let named = put("named", "photocraft-cli", 0o755);
+    let named = put("named", "limonitepaint-cli", 0o755);
     let image = put("img", "LimonitePaint.AppImage", 0o755);
-    let beside = put("app", "photocraft-cli", 0o755);
-    put("plain", "photocraft-cli", 0o644);
-    let on_path = put("bin", "photocraft-cli", 0o755);
+    let beside = put("app", "limonitepaint-cli", 0o755);
+    put("plain", "limonitepaint-cli", 0o644);
+    let on_path = put("bin", "limonitepaint-cli", 0o755);
     let app = std::path::PathBuf::from(format!("{dir}/app"));
     let found = |env: &[(&str, String)]| {
         let var = |key: &str| env.iter().find(|(k, _)| *k == key).map(|(_, v)| std::ffi::OsString::from(v));
@@ -148,7 +148,7 @@ fn an_error_log_naming_the_older_command_launcher_never_replaces_it() {
         .as_str()
         .unwrap()
         .to_string();
-    let script = format!("#!/bin/sh\n{SHIM_MARKER}\nexec photocraft-cli droplet '{dp}' \"$@\"\n");
+    let script = format!("#!/bin/sh\n{SHIM_MARKER}\nexec limonitepaint-cli droplet '{dp}' \"$@\"\n");
     std::fs::write(&legacy, &script).unwrap();
     let r = crate::session().execute("file.automate.runDroplet", json!({"droplet": dp, "input": [input]})).unwrap();
     assert_eq!(std::fs::read_to_string(&legacy).unwrap(), script, "{legacy} still holds the launcher, not the log");

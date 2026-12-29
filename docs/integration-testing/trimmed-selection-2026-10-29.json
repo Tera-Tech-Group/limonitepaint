@@ -474,7 +474,7 @@
     {
       "number": 4742,
       "head": "b7145b5a8afb85d0eef3922931d6749436966943",
-      "title": "fix(macos): bundle photocraft-cli and resolve it from droplet scripts"
+      "title": "fix(macos): bundle limonitepaint-cli and resolve it from droplet scripts"
     },
     {
       "number": 4711,

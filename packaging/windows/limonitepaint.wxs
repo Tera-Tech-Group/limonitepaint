@@ -11,8 +11,8 @@
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of LimonitePaint is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
-    <!-- MSI caches this icon using its Id as the filename. Advertised shortcuts to an
-         .exe need an .exe icon identifier (ICE50), even when the source is an ICO. -->
+    <!-- The Add/Remove Programs icon. MSI caches it under %WINDIR%\Installer\{ProductCode}, using
+         its Id as the filename, so no shortcut takes its icon from here (see StartMenuShortcut). -->
     <Icon Id="LimonitePaintIcon.exe" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="LimonitePaintIcon.exe" />
     <Property Id="ARPURLINFOABOUT" Value="https://norite.studio/limonitepaint" />
@@ -69,7 +69,12 @@
     <ComponentGroup Id="LimonitePaintFiles" Directory="INSTALLFOLDER">
       <Component Id="PhotocraftApp" Guid="11F0E29E-3E46-4CC5-A78D-932C3BF013A2">
         <File Id="LimonitePaintExe" Source="$(var.BinDir)\limonitepaint.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="LimonitePaint" Description="LimonitePaint image editor" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="LimonitePaintIcon.exe" IconIndex="0" />
+          <!-- A plain shortcut to limonitepaint.exe, with the icon embedded in the exe (apps/photocraft/build.rs).
+               An advertised shortcut names the package by its ProductCode and takes its icon from
+               %WINDIR%\Installer\{ProductCode}. Every update is a major upgrade with a new ProductCode,
+               so a copy of it on the desktop or taskbar stopped opening after an update ("The parameter
+               is incorrect"). The exe's path stays the same across updates, so a copy keeps working. -->
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="LimonitePaint" Description="LimonitePaint image editor" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
         </File>
 
         <!-- .pcraft: LimonitePaint's own format; LimonitePaint is its default app. -->
