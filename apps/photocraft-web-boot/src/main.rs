@@ -114,7 +114,7 @@ mod boot {
     // The app's `wasm-bindgen` loader. Its default export instantiates the module it is given and
     // runs the app's `main`. The path is fixed at compile time, so packaging gives the file this
     // name (Trunk's own name for it carries a content hash).
-    #[wasm_bindgen(raw_module = "./app/photocraft-web.js")]
+    #[wasm_bindgen(raw_module = "./app/limonitepaint-web.js")]
     extern "C" {
         #[wasm_bindgen(js_name = default, catch)]
         async fn start_app(module: JsValue) -> Result<JsValue, JsValue>;
