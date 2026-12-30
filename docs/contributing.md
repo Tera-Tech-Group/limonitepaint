@@ -14,7 +14,7 @@
 
 ## Adding a command
 
-1. **Find the id.** Search `crates/ui-egui/src/menu_catalog.rs` for the Photoshop menu item. Using its id makes the menu item live with no UI work. Commands without a Photoshop menu entry use a descriptive id in the same style (`layer.smartFilter.delete`) and an empty menu path.
+1. **Find the id.** Search `crates/ui-base/src/menu_catalog.rs` for the Photoshop menu item. Using its id makes the menu item live with no UI work. Commands without a Photoshop menu entry use a descriptive id in the same style (`layer.smartFilter.delete`) and an empty menu path.
 2. **Algorithm** goes in the lowest crate that fits (`algo` for imaging, `paint`, `vector`, `text`; colour management is `craft-cms` in craft-libs), with unit tests. It takes depth-agnostic surfaces (`photocraft-raster`), works per tile, and is deterministic (seeded randomness).
 3. **Command** goes in an engine module (`crates/engine-core/src/<area>_cmds.rs`, or `crates/engine-<crate>/src/cmd/<area>_cmds.rs` for a crate cut out of core, such as `engine-paint` or `engine-vector`) exposing `specs()`, registered by adding `("<module>", crate::<module>::specs)` to `TABLES` in that crate's `install.rs`, and its ids to `crates/engine/src/install/command_ids.txt` after the command it follows in the menus: that file sets the registry order (the top crate's order test says how). A command in a core menu goes in the owner fragment `cmd/table/<owner>/<menu>.rs` of its crate instead. Fill in:
    - `id`, `label`, `menu` path and Photoshop's default `shortcut`,
@@ -36,6 +36,7 @@
 | `docs/development.md` | Build, test, run, drive the app programmatically, debug tricks |
 | `docs/contributing.md` | Rules: clean-room, tests, layering, style, commits; the "add a command" checklist |
 | `docs/control-protocol.md` | JSON control channel: how agents drive and screenshot the running app |
+| [docs/abr-format.md](abr-format.md) | ABR brush file layout, preset mapping, export limits and regression tests |
 | `docs/ui-design.md` | Design tokens, themes, widgets, and how to match Photoshop's look |
 | `ROADMAP.md` | One-page summary: stage, the two parity numbers, every dimension, languages, what's next |
 | `docs/target-app-parity.md` | The authoritative parity assessment against Photoshop 2026: numbers, weights, evidence, hours |
@@ -63,7 +64,7 @@ crates/
   testkit oil-round-proof    test helpers
 apps/
   photocraft                 desktop app (eframe/wgpu), TCP control server
-  photocraft-cli             headless CLI (convert/info/run/batch/commands/mcp)
+  limonitepaint-cli             headless CLI (convert/info/run/batch/commands/mcp)
   photocraft-web             the same app in the browser (trunk + wasm-bindgen)
   photocraft-web-boot        starts the packaged browser app from compressed parts of its wasm (no file over a host's size cap)
 xtask/                       cargo xtask layers | wasm | ci | stats | corpus | test-corpus | parity | perf | scorecard
@@ -101,14 +102,14 @@ cargo xtask parity          # if you added commands; commit the regenerated docs
 cargo test -p photocraft-engine --test panic_hunt -- --ignored   # hostile-input sweep over every command
 cargo xtask scorecard       # if you moved a number: flip the checklist row in scorecard/*.toml, raise a
                             # corpus floor, fix a dead preference, or meet a budget (then set enforce = true
-                            # in perf/budgets.toml); commit the regenerated docs/scorecard.md (CI checks it)
+                            # in perf/budgets.toml); commit the regenerated docs/scorecard.md (CI warns when it is stale)
 cargo xtask perf --quick    # if you touched a hot path; `cargo xtask perf --update-baseline` publishes a full run
 cargo xtask test-corpus     # if you touched psd, io, codecs, compose, gpu, text or format (or: --changed decides)
 ```
 
 While iterating, run less and keep the full commands above as the final gate: `cargo test -p <crate> --lib --tests` skips the examples and doctests plain `cargo test` builds every time (ui-egui has 11 examples), and `cargo test -p <crate> --test <file>` runs one integration-test file. `cargo nextest run` runs tests in parallel across binaries; see `docs/development.md` › Faster test loops.
 
-**MCP in tests and agent sessions: `photocraft-cli mcp --headless`.** Scripts, tests and agents pass `--headless` with `--automation-read-root` and `--automation-write-root` (or use `photocraft-cli serve`), so the session never reaches a window; setup: `docs/mcp.md`. A test that runs the CLI also gives it its own settings, agent and flags folders (`LIMONITEPAINT_CONFIG_DIR`, `CRAFT_MCP_DIR`, `CRAFT_FLAGS_FILE`, as `crate::command()` in `apps/photocraft-cli/tests/it/main.rs` does). To drive the running app on purpose, use `--control` (`docs/development.md`).
+**MCP in tests and agent sessions: `limonitepaint-cli mcp --headless`.** Scripts, tests and agents pass `--headless` with `--automation-read-root` and `--automation-write-root` (or use `limonitepaint-cli serve`), so the session never reaches a window; setup: `docs/mcp.md`. A test that runs the CLI also gives it its own settings, agent and flags folders (`LIMONITEPAINT_CONFIG_DIR`, `CRAFT_MCP_DIR`, `CRAFT_FLAGS_FILE`, as `crate::command()` in `apps/photocraft-cli/tests/it/main.rs` does). To drive the running app on purpose, use `--control` (`docs/development.md`).
 
 **Test corpora.** Real-file corpora live in `corpus/` (gitignored, never committed), fetched at pinned commits and sha256-verified by `cargo xtask corpus --all`: our Photoshop- and GIMP-authored oracles from https://github.com/storytold/photocraft-corpus plus psd-tools, ag-psd and PngSuite from their upstreams. Pins: `xtask/src/corpus_pins.rs`. The corpus tests are opt-in (cargo feature `corpus`): plain `cargo test` skips them, and with the feature on a missing corpus fails ("run `cargo xtask corpus --all`"). `cargo xtask test-corpus` fetches and runs them all. `cargo xtask test-corpus` runs each directory's fixed sample; `PHOTOCRAFT_FULL_SWEEP=1` runs every file. CI always runs them: the samples on pull requests and main, every file nightly. Never commit corpus files; new oracles go to photocraft-corpus (its `AGENTS.md`), then a pin bump here. Details: `docs/development.md` › Test corpora.
 

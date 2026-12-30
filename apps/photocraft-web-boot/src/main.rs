@@ -24,7 +24,7 @@
 /// First line of `parts.txt`. Some hosts answer a missing file with the home page and HTTP 200;
 /// without this an HTML page would be read as a list of parts.
 #[cfg(any(target_arch = "wasm32", test))]
-const MARKER: &str = "photocraft-parts 1";
+const MARKER: &str = "limonitepaint-parts 1";
 
 /// The part names in a `parts.txt`, in order, or `None` when the text isn't one. A name is a
 /// file next to `parts.txt`: anything that could point elsewhere is refused.
@@ -114,7 +114,7 @@ mod boot {
     // The app's `wasm-bindgen` loader. Its default export instantiates the module it is given and
     // runs the app's `main`. The path is fixed at compile time, so packaging gives the file this
     // name (Trunk's own name for it carries a content hash).
-    #[wasm_bindgen(raw_module = "./app/photocraft-web.js")]
+    #[wasm_bindgen(raw_module = "./app/limonitepaint-web.js")]
     extern "C" {
         #[wasm_bindgen(js_name = default, catch)]
         async fn start_app(module: JsValue) -> Result<JsValue, JsValue>;
@@ -448,7 +448,7 @@ mod tests {
         assert_eq!(parts(""), None);
         assert_eq!(parts("photocraft-web.part-aa\n"), None, "no marker");
         assert_eq!(parts(&format!("{MARKER}\n")), None, "no parts");
-        assert_eq!(parts("photocraft-parts 2\na.part-aa\n"), None, "a later layout this build doesn't know");
+        assert_eq!(parts("limonitepaint-parts 2\na.part-aa\n"), None, "a later layout this build doesn't know");
     }
 
     /// Part names are joined onto `./app/`, so one that could leave that folder, or name another

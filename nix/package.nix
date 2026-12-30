@@ -76,17 +76,17 @@ rustPlatform.buildRustPackage {
     "-p"
     "photocraft"
     "-p"
-    "photocraft-cli"
+    "limonitepaint-cli"
   ];
   buildFeatures = [
     "photocraft/heif"
-    "photocraft-cli/heif"
+    "limonitepaint-cli/heif"
   ];
   checkFeatures = [ "heif" ];
   # Native AppKit integration tests require a GUI session unavailable in the build sandbox.
   cargoTestFlags = [
     "-p"
-    "photocraft-cli"
+    "limonitepaint-cli"
     "--lib"
     "--bins"
   ];

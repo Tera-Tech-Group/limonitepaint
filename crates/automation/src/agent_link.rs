@@ -1,8 +1,8 @@
-//! LimonitePaint's side of agents in the open desktop app: its agent settings as `photocraft-cli mcp`
+//! LimonitePaint's side of agents in the open desktop app: its agent settings as `limonitepaint-cli mcp`
 //! reads them from the saved preferences, and whether the person lets agents in now. The switch,
 //! the connection file and the link host are the framework's (`craft::automation::agents`): the
 //! app serves its control channel on loopback while agents may connect and publishes where in its
-//! settings folder, and `photocraft-cli mcp` ([`crate::live`]) reads that file on every tool call,
+//! settings folder, and `limonitepaint-cli mcp` ([`crate::live`]) reads that file on every tool call,
 //! so MCP client configurations never hold a port or a token. Adding LimonitePaint to MCP clients is
 //! the ArtCraft Launcher's job (one entry for every Craft app).
 //!

@@ -68,7 +68,7 @@ fn alerts(app: &PhotocraftApp) -> Vec<String> {
         .collect()
 }
 
-/// The launcher notice (#25039). A droplet saved with a launcher, on a machine with no `photocraft-cli` to
+/// The launcher notice (#25039). A droplet saved with a launcher, on a machine with no `limonitepaint-cli` to
 /// call (a bare CI runner or checkout), is written and then says so in one alert: OK still answers `Ok`,
 /// it is not a refusal. The success-path tests below ignore that notice and still fail on any other alert.
 const NO_LAUNCHER_CLI: &str = "was not found beside this program";

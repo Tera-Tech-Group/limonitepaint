@@ -171,7 +171,7 @@ class RuntimeReads(unittest.TestCase):
     PACKAGES = PACKAGES + [
         pkg('photocraft-automation', 'crates/automation', ['photocraft-raster']),
         pkg('photocraft-engine', 'crates/engine', ['photocraft-compose']),
-        pkg('photocraft-cli', 'apps/photocraft-cli', ['photocraft-engine']),
+        pkg('limonitepaint-cli', 'apps/photocraft-cli', ['photocraft-engine']),
     ]
 
     def tree(self, sources, extra=()):
@@ -205,7 +205,7 @@ class RuntimeReads(unittest.TestCase):
         packages, root, reads = self.tree({'crates/engine/src/lib.rs': 'const D: &str = include_str!("../../../docs/mcp.md");'}, ['docs/mcp.md'])
         skip = select.linux_to_skip(['docs/mcp.md'], packages, root, reads)
         self.assertNotIn('photocraft-engine', skip)
-        self.assertNotIn('photocraft-cli', skip)
+        self.assertNotIn('limonitepaint-cli', skip)
         self.assertIn('photocraft-automation', skip)
 
     def test_a_tree_walk_runs_only_the_walkers_own_tests(self):
@@ -214,7 +214,7 @@ class RuntimeReads(unittest.TestCase):
         }, ['crates/automation/src/lib.rs'])
         skip = select.linux_to_skip(['crates/automation/src/lib.rs'], packages, root, reads)
         self.assertNotIn('photocraft-engine', skip)
-        self.assertIn('photocraft-cli', skip)
+        self.assertIn('limonitepaint-cli', skip)
         # Documentation is not what a tree walk of sources reads.
         self.assertIn('photocraft-engine', select.linux_to_skip(['docs/development.md'], packages, root, reads))
 

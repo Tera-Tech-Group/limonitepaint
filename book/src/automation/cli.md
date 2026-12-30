@@ -13,10 +13,10 @@
 | `mcp` | Start the MCP server on stdio, optionally bridged to the desktop app |
 | `serve` | Start the JSON-lines headless server on stdio or loopback TCP |
 
-Use `photocraft-cli --help` (or `photocraft-cli <subcommand> --help`) as the executable source of truth. A typical bounded command run is:
+Use `limonitepaint-cli --help` (or `limonitepaint-cli <subcommand> --help`) as the executable source of truth. A typical bounded command run is:
 
 ```sh
-photocraft-cli run input.psd \
+limonitepaint-cli run input.psd \
   --cmd image.adjustments.invert \
   --out output.png
 ```
@@ -68,7 +68,7 @@ lose their stored resolution because their encoders write it in EXIF. Technical
 format metadata may remain. This mode rejects layered outputs and PDF.
 
 ```sh
-photocraft-cli batch --actions resize.json --in masters/ --out web/ \
+limonitepaint-cli batch --actions resize.json --in masters/ --out web/ \
   --format webp --metadata none
 ```
 
@@ -100,7 +100,7 @@ layers because that would lose their group's blending semantics.
 
 Paths supplied to the current CLI are ordinary operating-system paths. The CLI does not restrict them to a workspace root. Batch output creates the requested output directory, and save operations may create parent directories. `batch` refuses an output directory that is its input directory (the results would replace the originals) unless `--in-place` is given. Run untrusted action files only in an appropriately isolated account or environment.
 
-CLI parsing checks the flags and their values before any work starts. A flag the subcommand doesn't take (a typo such as `--fromat`), a flag given twice (`--cmd`, `--params` and `--automation-read-root` may repeat), a value out of range (`--quality 0`), malformed `--new` or `--params` JSON, `<FILE>` together with `--new`, and `--control-token` together with `--control-token-file` are all usage errors (exit status 2), rather than being ignored or failing later. A value flag never takes the next flag as its value, so a value starting with `-` is written with `=` (`--out=-image.png`) or as `./-image.png`; negative numbers such as `--filter -1` still work. A path that is not valid Unicode reaches the command instead of being a usage error: `convert` reads and writes it, while `info`, `run`, `batch` and `droplet` hand their paths to engine commands that take JSON text, which still needs UTF-8 paths, so they fail with exit status 1 (`droplet` too: it used to refuse such a path as a usage error). `photocraft-cli --version` (or `-V`) prints the version, and so does every subcommand (`photocraft-cli convert --version`); there is no `version` subcommand.
+CLI parsing checks the flags and their values before any work starts. A flag the subcommand doesn't take (a typo such as `--fromat`), a flag given twice (`--cmd`, `--params` and `--automation-read-root` may repeat), a value out of range (`--quality 0`), malformed `--new` or `--params` JSON, `<FILE>` together with `--new`, and `--control-token` together with `--control-token-file` are all usage errors (exit status 2), rather than being ignored or failing later. A value flag never takes the next flag as its value, so a value starting with `-` is written with `=` (`--out=-image.png`) or as `./-image.png`; negative numbers such as `--filter -1` still work. A path that is not valid Unicode reaches the command instead of being a usage error: `convert` reads and writes it, while `info`, `run`, `batch` and `droplet` hand their paths to engine commands that take JSON text, which still needs UTF-8 paths, so they fail with exit status 1 (`droplet` too: it used to refuse such a path as a usage error). `limonitepaint-cli --version` (or `-V`) prints the version, and so does every subcommand (`limonitepaint-cli convert --version`); there is no `version` subcommand.
 
 Follows [RFC-0018](https://github.com/storytold/craft-contrib/blob/main/rfcs/0018-cli-conventions.md), except that `info`, `run`, `batch` and `droplet` need UTF-8 paths (rule 1.5: they take native paths on the command line, but the engine commands they call take JSON text), and the macOS zip has no completions or man pages (rule 1.9, craft-launcher#1422).
 
@@ -115,7 +115,7 @@ This checking is not a security policy layer. Engine commands remain responsible
 
 ### Shell completions and man pages
 
-The Linux `.deb` and `.rpm` packages install `man photocraft-cli` (plus a page per subcommand, such as `man photocraft-cli-convert`) and completions for bash, zsh and fish (zsh's in `/usr/share/zsh/site-functions`, which the `.deb` also links from Debian's `/usr/share/zsh/vendor-completions`); the Linux tarball and the FreeBSD tarball carry the same files, the FreeBSD one under `man/man1` and `share/`. The pages list each flag's environment variable, as `--help` does. Without a package, generate them from a source checkout:
+The Linux `.deb` and `.rpm` packages install `man limonitepaint-cli` (plus a page per subcommand, such as `man limonitepaint-cli-convert`) and completions for bash, zsh and fish (zsh's in `/usr/share/zsh/site-functions`, which the `.deb` also links from Debian's `/usr/share/zsh/vendor-completions`); the Linux tarball and the FreeBSD tarball carry the same files, the FreeBSD one under `man/man1` and `share/`. The pages list each flag's environment variable, as `--help` does. Without a package, generate them from a source checkout:
 
 ```sh
 cargo run -p photocraft-cli --example man-and-completions -- out/

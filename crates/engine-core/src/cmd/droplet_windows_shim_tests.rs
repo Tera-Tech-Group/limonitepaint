@@ -1,5 +1,5 @@
 //! Create Droplet on Windows writes a `.lnk` shortcut beside the `.pcdroplet` that File Explorer
-//! accepts drops on and that starts `photocraft-cli droplet` on the dropped paths (#13718).
+//! accepts drops on and that starts `limonitepaint-cli droplet` on the dropped paths (#13718).
 //! Neighbours pinned here: the Unix `.command` shim stays byte-identical, `shim: false` writes
 //! nothing, and a launcher that cannot be written is reported while the droplet stays saved.
 
@@ -22,7 +22,7 @@ fn create(dir: &str, path: String, shim: Option<bool>) -> Result<Value> {
 }
 
 #[cfg(windows)]
-/// A photocraft-cli stand-in, compiled with the toolchain running this test, that writes the
+/// A limonitepaint-cli stand-in, compiled with the toolchain running this test, that writes the
 /// arguments it receives to `%STUB_OUT%`, one per line.
 fn cli_stub(dir: &str) -> String {
     let stub_rs = format!(r"{dir}\cli stub.rs");

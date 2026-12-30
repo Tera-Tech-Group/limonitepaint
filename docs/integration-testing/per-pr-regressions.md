@@ -2741,7 +2741,7 @@ assert_eq!(reached.len(), painted.len(), "the line breaks along {path:?}");
 - Evidence:
 - Tester:
 
-## PR-4742: fix(macos): bundle photocraft-cli and resolve it from droplet scripts
+## PR-4742: fix(macos): bundle limonitepaint-cli and resolve it from droplet scripts
 
 - Fixture/setup: Frozen-SHA macOS bundle containing executable Contents/MacOS/limonitepaint-cli; synthetic droplet and image paths with spaces.
 - Action: run each command separately:

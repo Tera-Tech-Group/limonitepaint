@@ -183,7 +183,7 @@ only that target and uses its binaries as they are; for `universal` (the default
 - **CLI:** `LimonitePaint.app/Contents/MacOS/limonitepaint-cli` is bundled and signed so generated
   droplet scripts can run without installing the separate CLI download. The scripts prefer
   `LIMONITEPAINT_CLI` when set, then the bundled CLI in `/Applications` or `~/Applications`, then
-  `photocraft-cli` on `PATH`. Finder drag-and-drop onto droplets still requires an app wrapper.
+  `limonitepaint-cli` on `PATH`. Finder drag-and-drop onto droplets still requires an app wrapper.
   The standalone `limonitepaint-cli`, single-architecture or universal, is signed with the same
   Developer ID, the hardened runtime and a secure timestamp (identifier `studio.norite.limonitepaint-cli`), zipped, and the zip
   is sent to `notarytool`. Only `.app`, `.dmg` and `.pkg` can hold a stapled ticket, not a bare
@@ -237,8 +237,8 @@ goes in `CARGO_TARGET_<TRIPLE>_RUSTFLAGS`, so host build scripts aren't affected
   it installs per-user by default, without a UAC prompt, into `%LOCALAPPDATA%\Programs\Norite\LimonitePaint`
   (Windows Installer redirects the ProgramFiles folder in a per-user install); the setup
   wizard's "Everyone on this computer" option, or `msiexec ... ALLUSERS=1`, installs per-machine into
-  `Program Files\Norite\LimonitePaint` (`Program Files (x86)` for the 32-bit build). It installs an advertised Start Menu shortcut associated with the
-  `LimonitePaintExe` file component. LimonitePaint
+  `Program Files\Norite\LimonitePaint` (`Program Files (x86)` for the 32-bit build). It installs a plain (not advertised) Start Menu shortcut to
+  `limonitepaint.exe` in the `LimonitePaintExe` file component. LimonitePaint
   becomes the default app for `.pcraft` and is listed under "Open with" for PSD/PSB and image
   files (in a per-user install those registrations and the `InstallDir` record live under
   HKCU instead of HKLM; the package's registry roots follow the context automatically). It also
@@ -258,9 +258,13 @@ goes in `CARGO_TARGET_<TRIPLE>_RUSTFLAGS`, so host build scripts aren't affected
   existing installation context, and a major upgrade of an existing per-machine installation without
   `ALLUSERS=1` is rejected rather than installed per-user. Building needs the WiX UI
   and Util extensions: `wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2`.
-- Shortcut icon identifiers keep the executable's `.exe` extension: MSI uses the identifier
-  as the cached icon filename, and an extensionless filename can render as a blank document
-  icon. `packaging/windows/check-icons.ps1` checks the references and extensions in CI;
+- The Start Menu shortcut is plain and shows the icon embedded in `photocraft.exe`. An advertised
+  shortcut, or one with an MSI Icon-table icon, depends on `%WINDIR%\Installer\{ProductCode}`;
+  every update is a major upgrade with a new ProductCode, so a desktop or taskbar copy of such a
+  shortcut stops opening after an update ("The parameter is incorrect").
+  `packaging/windows/check-icons.ps1` (run by `package.ps1`) refuses either, and checks that
+  `ARPPRODUCTICON` names an Icon element. The Add/Remove Programs icon identifier keeps the
+  `.exe` extension, because MSI uses it as the cached icon filename.
   `package.ps1` also validates the built MSI with ICE50 before signing it.
 - **Portable zip:** it ships `packaging/windows/portable.txt` beside `limonitepaint.exe`. That
   marker (or a `LimonitePaint.portable` file) switches on portable mode: preferences, presets,

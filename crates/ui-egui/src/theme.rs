@@ -18,11 +18,11 @@
 //!
 //! Widgets read [`Tokens::get`] instead of hard-coding colours, so every theme applies everywhere.
 
-use craft::theme::{ColorToken, ThemeDef, ThemeId};
+use craft::theme::{AppId, ColorToken, Mode, Rgba, ThemeDef, ThemeId};
 use craft::ui::fonts::UiFonts;
 use egui::{Color32, CornerRadius, FontData, FontFamily, FontId, Stroke, TextStyle, Visuals};
-use photocraft_engine::prefs::UiFontSize;
-use std::sync::Arc;
+use photocraft_engine::prefs::{HighlightColor, UiFontSize};
+use std::sync::{Arc, LazyLock};
 
 /// LimonitePaint's own palettes: the suite themes it draws itself, each in the mode it has one for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -230,6 +230,17 @@ impl AppTheme {
         self.library.as_ref()
     }
 
+    /// The definition the runtime draws this theme from where it is not the built-in of its id: a library theme's own,
+    /// or a LimonitePaint palette pinned onto the suite theme of the same id. Pro (Medium Gray) with the blue Highlight
+    /// Color also pins the selected-row colour. The other themes keep their own selected rows under Blue, as the
+    /// reference application's colour on them is not measured (#25950).
+    pub(crate) fn definition(&self, highlight: HighlightColor) -> Option<Arc<ThemeDef>> {
+        if let Some(def) = &self.library {
+            return Some(Arc::clone(def));
+        }
+        Palette::of(&self.id, self.is_dark()).and_then(|palette| palette_definition(palette, highlight))
+    }
+
     pub fn tokens(&self) -> Tokens {
         self.tokens
     }
@@ -248,6 +259,78 @@ impl AppTheme {
     pub(crate) fn command(&self) -> craft::ui::runtime::commands::CommandRef {
         craft::menu::ThemeChoice::theme(self.id.clone(), self.is_dark()).command()
     }
+}
+
+/// Suite definition for a LimonitePaint palette: the built-in of the same id, with the palette's colours pinned so the
+/// runtime draws Norite surfaces rather than the suite theme's own greys.
+fn palette_definition(palette: Palette, highlight: HighlightColor) -> Option<Arc<ThemeDef>> {
+    /// One `Arc` per palette, so the runtime resolves its tokens once.
+    static PALETTES: LazyLock<[Option<Arc<ThemeDef>>; 14]> = LazyLock::new(|| Palette::ALL.map(|palette| build_palette_definition(palette, false)));
+    /// Pro (Medium Gray) with the blue Highlight Color, which uses a measured selected-row colour (#25950).
+    static MEDIUM_BLUE: LazyLock<Option<Arc<ThemeDef>>> = LazyLock::new(|| build_palette_definition(Palette::ProMedium, true));
+    if palette == Palette::ProMedium && highlight == HighlightColor::Blue {
+        return MEDIUM_BLUE.clone();
+    }
+    Palette::ALL.iter().position(|candidate| *candidate == palette).and_then(|index| PALETTES[index].clone())
+}
+
+fn build_palette_definition(palette: Palette, blue_highlight: bool) -> Option<Arc<ThemeDef>> {
+    let (id, dark) = palette.theme();
+    let mut def = craft::theme::builtins().iter().find(|def| def.id.as_str() == id)?.clone();
+    pin_palette_tokens(&mut def, palette, dark);
+    if blue_highlight {
+        let blue = Rgba::rgb(0x50, 0x66, 0x7c);
+        def.pins.dark.colors.insert(ColorToken::StateSelected, blue);
+        // The `photocraft` app layer wins over the theme pins, so the blue row colour has to be pinned there too.
+        if let Ok(app) = AppId::parse("photocraft") {
+            def.apps.entry(app).or_default().pins.dark.colors.insert(ColorToken::StateSelected, blue);
+        }
+    }
+    Some(Arc::new(def))
+}
+
+fn pin_palette_tokens(def: &mut ThemeDef, palette: Palette, dark: bool) {
+    let tokens = Tokens::for_palette(palette);
+    let mode = if dark { Mode::Dark } else { Mode::Light };
+    pin_tokens(def.pins.get_mut(mode), &tokens);
+    // PhotoCraft's suite themes override canvas and tab-row greys in the `photocraft` app layer, which wins over the
+    // theme pins. Pin the same Norite colours there so those overrides cannot put the upstream greys back.
+    if let Ok(app) = AppId::parse("photocraft") {
+        pin_tokens(def.apps.entry(app).or_default().pins.get_mut(mode), &tokens);
+    }
+}
+
+fn pin_tokens(pins: &mut craft::theme::Pins, tokens: &Tokens) {
+    let rgba = |color: Color32| Rgba([color.r(), color.g(), color.b(), color.a()]);
+    let mut pin = |token: ColorToken, color: Color32| {
+        pins.colors.insert(token, rgba(color));
+    };
+    pin(ColorToken::SurfaceChrome, tokens.chrome);
+    pin(ColorToken::SurfaceCanvas, tokens.canvas);
+    pin(ColorToken::SurfacePage, tokens.chrome);
+    pin(ColorToken::SurfaceBackground, tokens.dock);
+    pin(ColorToken::SurfacePanel, tokens.card);
+    pin(ColorToken::LineBorder, tokens.card_border);
+    pin(ColorToken::SurfaceSunken, tokens.field);
+    pin(ColorToken::LineControlEdge, tokens.field_border);
+    pin(ColorToken::StateHover, tokens.hover);
+    pin(ColorToken::StatePressed, tokens.pressed);
+    pin(ColorToken::TextNormal, tokens.text);
+    pin(ColorToken::TextMuted, tokens.text_dim);
+    pin(ColorToken::AccentIndicator, tokens.accent);
+    pin(ColorToken::AccentSoft, tokens.accent_soft);
+    pin(ColorToken::AccentBorder, tokens.accent_border);
+    pin(ColorToken::AccentText, tokens.accent_text);
+    pin(ColorToken::LineDivider, tokens.separator);
+    pin(ColorToken::SurfaceShadow, tokens.shadow);
+    pin(ColorToken::AccentFill, tokens.primary_bg);
+    pin(ColorToken::TextOnAccentFill, tokens.primary_text);
+    pin(ColorToken::StatusBadSolid, tokens.danger);
+    pin(ColorToken::StatusWarnSolid, tokens.warning);
+    pin(ColorToken::StateSelected, tokens.row_selected);
+    pin(ColorToken::CaptionCloseHover, tokens.caption_close);
+    pin(ColorToken::CaptionCloseText, tokens.caption_close_text);
+    pin(ColorToken::SurfaceScrim, tokens.scrim);
 }
 
 /// Colour and shape tokens.
@@ -329,14 +412,14 @@ impl Tokens {
             text_dim: c(ColorToken::TextMuted),
             text_faint: c(ColorToken::TextFaint),
             icon: c(ColorToken::TextNormal),
-            accent: c(ColorToken::AccentSolid),
+            accent: c(ColorToken::AccentIndicator),
             accent_soft: c(ColorToken::AccentSoft),
             accent_border: c(ColorToken::AccentBorder),
             accent_text: c(ColorToken::AccentText),
             separator: c(ColorToken::LineDivider),
             shadow: c(ColorToken::SurfaceShadow),
-            primary_bg: c(ColorToken::AccentStrong),
-            primary_text: c(ColorToken::TextOnStrong),
+            primary_bg: c(ColorToken::AccentFill),
+            primary_text: c(ColorToken::TextOnAccentFill),
             danger: c(ColorToken::StatusBadSolid),
             warning: c(ColorToken::StatusWarnSolid),
             radius_sm: radius.sm,
@@ -346,7 +429,11 @@ impl Tokens {
             pro: false,
             tab_strip: c(ColorToken::SurfaceChrome),
             row_selected: c(ColorToken::StateSelected),
-            histogram_bg: c(ColorToken::DataBackdrop),
+            // A curve graph's tone backdrop: `text.muted` at half strength, as craft-imaging draws it.
+            histogram_bg: {
+                let [r, g, b, a] = t.color(ColorToken::TextMuted).with_alpha(0x80).0;
+                Color32::from_rgba_unmultiplied(r, g, b, a)
+            },
             histogram_level: 225,
             caption_close: c(ColorToken::CaptionCloseHover),
             caption_close_text: c(ColorToken::CaptionCloseText),
@@ -439,8 +526,8 @@ impl Tokens {
             Palette::Pro => Tokens {
                 dark: kind.is_dark(),
                 chrome: Color32::from_rgb(50, 50, 50),
-                canvas: Color32::from_rgb(40, 40, 40),
-                dock: Color32::from_rgb(30, 30, 30),
+                canvas: Color32::from_rgb(25, 25, 25),
+                dock: Color32::from_rgb(38, 38, 38),
                 card: Color32::from_rgb(50, 50, 50),
                 card_border: Color32::from_rgb(30, 30, 30),
                 field: Color32::from_rgb(36, 36, 36),
@@ -968,6 +1055,15 @@ pub fn install_fonts(ctx: &egui::Context) {
     install_font_stack(ctx, &fonts);
 }
 
+/// Apply a committed language to this context. Font caches are rebuilt only on a language
+/// change, so Han glyphs follow the selected script even when the previous font covered them.
+pub(crate) fn sync_language(ctx: &egui::Context, language: &str) {
+    if crate::i18n::set_context_language(ctx, language) {
+        install_fonts(ctx);
+        ctx.request_repaint();
+    }
+}
+
 /// LimonitePaint's faces as the craft framework's font stack: Inter for the interface with its
 /// `medium` and `semibold` families, JetBrains Mono for numbers. The framework puts egui's default
 /// faces after them, for symbols Inter lacks, and orders the craft-fonts faces this build embeds
@@ -1272,6 +1368,10 @@ pub fn canvas_bg(t: &Tokens) -> Color32 {
     t.canvas
 }
 
+#[cfg(test)]
+mod pasteboard_per_theme_tests;
+#[cfg(test)]
+mod pro_shades_tests;
 #[cfg(test)]
 mod tests;
 
