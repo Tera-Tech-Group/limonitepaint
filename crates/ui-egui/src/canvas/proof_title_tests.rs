@@ -42,7 +42,8 @@ fn each_proof_setup_adds_its_short_name() {
 fn a_custom_profile_shows_its_description() {
     let mut app = app();
     app.run("view.proofSetup", json!({"profile": "coated-cmyk"})).unwrap();
-    let description = app.session.color().proof(app.session.active().unwrap().doc.id).setup.profile.description.clone();
+    let description =
+        crate::profile_display::branded_profile_description(&app.session.color().proof(app.session.active().unwrap().doc.id).setup.profile.description);
     assert!(!description.is_empty());
     assert_eq!(title(&app), format!("oracle @ 100% (RGB/8/{description})"));
 }

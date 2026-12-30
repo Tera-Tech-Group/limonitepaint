@@ -75,7 +75,7 @@ fn policy_options(convert_caption: &'static str) -> Vec<(String, Label)> {
 /// [`installed_profile_choices`]; a path that is gone shows as it is, so the row keeps the value.
 fn profile_label(id: &str) -> Label {
     match craft::cms::Builtin::from_id(id) {
-        Some(builtin) => Label::from(builtin.description()),
+        Some(builtin) => Label::from(crate::profile_display::branded_profile_description(builtin.description())),
         None => Label::from(id.to_owned()),
     }
 }
@@ -84,7 +84,11 @@ fn profile_label(id: &str) -> Label {
 /// row `key` lists, by their descriptions too.
 fn profile_options(ids: &[&str], key: &str, installed: &[InstalledProfile]) -> Vec<(String, Label)> {
     let mut options: Vec<(String, Label)> = ids.iter().map(|id| ((*id).to_owned(), profile_label(id))).collect();
-    options.extend(installed_profile_choices(COMMAND, key, installed).into_iter().map(|(path, description)| (path, Label::from(description))));
+    options.extend(
+        installed_profile_choices(COMMAND, key, installed)
+            .into_iter()
+            .map(|(path, description)| (path, Label::from(crate::profile_display::branded_profile_description(&description)))),
+    );
     options
 }
 

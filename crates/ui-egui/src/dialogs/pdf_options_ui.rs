@@ -239,13 +239,17 @@ impl Facts {
         if !self.keeps_numbers(work) && !self.source_fits {
             return Some(crate::i18n::fmt(
                 tl!("The document's profile ({profile}) can't describe its colors. Choose another with Edit > Assign Profile and save again."),
-                &[("profile", &self.source.description)],
+                &[("profile", &crate::profile_display::branded_profile_description(&self.source.description))],
             ));
         }
         if !Self::converts(work) && !self.keeps_numbers(work) && !standard.takes_icc_version(self.source.version.0) {
             return Some(crate::i18n::fmt(
                 tl!("The document's profile ({profile}) is ICC version {version}, which {standard} can't embed. Convert the colors, or save PDF/X-4."),
-                &[("profile", &self.source.description), ("version", &self.source.version.0.to_string()), ("standard", standard.name())],
+                &[
+                    ("profile", &crate::profile_display::branded_profile_description(&self.source.description)),
+                    ("version", &self.source.version.0.to_string()),
+                    ("standard", standard.name()),
+                ],
             ));
         }
         None
@@ -505,7 +509,9 @@ fn compression(ui: &mut Ui) {
 
 /// The name of the chosen output condition, or a dash without one.
 fn destination(facts: &Facts, work: &Work) -> String {
-    work.standard.and(facts.candidates.get(work.profile)).map_or_else(|| "–".to_owned(), |c| c.profile.description.clone())
+    work.standard
+        .and(facts.candidates.get(work.profile))
+        .map_or_else(|| "–".to_owned(), |c| crate::profile_display::branded_profile_description(&c.profile.description))
 }
 
 /// What happens to the colour, in words.
@@ -607,10 +613,18 @@ fn candidates(app: &PhotocraftApp, doc: &Document) -> Vec<Candidate> {
     };
     if doc.mode == ColorMode::Cmyk {
         let own = photocraft_engine::color_cmds::document_profile(doc);
-        push(crate::i18n::fmt(tl!("Document: {profile}"), &[("profile", &own.description)]), "document".into(), own);
+        push(
+            crate::i18n::fmt(tl!("Document: {profile}"), &[("profile", &crate::profile_display::branded_profile_description(&own.description))]),
+            "document".into(),
+            own,
+        );
     }
     let working = app.session.color().working(ColorMode::Cmyk);
-    push(crate::i18n::fmt(tl!("Working CMYK: {profile}"), &[("profile", &working.description)]), "working-cmyk".into(), working);
+    push(
+        crate::i18n::fmt(tl!("Working CMYK: {profile}"), &[("profile", &crate::profile_display::branded_profile_description(&working.description))]),
+        "working-cmyk".into(),
+        working,
+    );
     for installed in photocraft_engine::installed_profiles::installed() {
         if installed.color_space != ColorSpace::Cmyk || installed.class != ProfileClass::Output {
             continue;

@@ -2344,7 +2344,8 @@ fn control_port_env_switches_modes_with_a_notice_and_flags_win() {
     for empty in ["", "  "] {
         let Exited { code, stderr: err } = with_var(&["serve"], "LIMONITEPAINT_CONTROL_PORT", empty);
         assert!(code == Some(0) && !err.contains("LIMONITEPAINT_CONTROL_PORT"), "{empty:?}: {err}");
-        let Exited { code, stderr: err } = with_var(&["mcp", "--automation-read-root", ".", "--automation-write-root", "."], "LIMONITEPAINT_CONTROL_PORT", empty);
+        let Exited { code, stderr: err } =
+            with_var(&["mcp", "--automation-read-root", ".", "--automation-write-root", "."], "LIMONITEPAINT_CONTROL_PORT", empty);
         assert!(code != Some(2) && !err.contains("bridging"), "{empty:?}: {err}");
     }
 

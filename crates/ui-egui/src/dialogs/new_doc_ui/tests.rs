@@ -20,7 +20,7 @@ fn color_profile_menu_lists_the_profiles_of_the_modes_space() {
     let lists = profiles(&app);
     let of = |mode: DialogMode| lists.iter().find(|p| p.mode == mode).unwrap_or_else(|| panic!("{mode:?} has a list"));
     let rgb = of(DialogMode::Rgb);
-    assert_eq!(rgb.working, app.session.color().working(photocraft_color::ColorMode::Rgb).description);
+    assert_eq!(rgb.working, crate::profile_display::branded_profile_description(&app.session.color().working(photocraft_color::ColorMode::Rgb).description));
     assert!(rgb.others.contains(&Builtin::AdobeRgbCompat.id().to_string()));
     assert!(!rgb.others.contains(&Builtin::CoatedCmyk.id().to_string()));
     let cmyk = of(DialogMode::Cmyk);

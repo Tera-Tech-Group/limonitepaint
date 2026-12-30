@@ -1787,7 +1787,9 @@ fn builtin_copy(cmd: &str, path: &str) -> Option<Value> {
     })?;
     let space = format!("{:?}", builtin.profile().color_space).to_lowercase();
     // Every listed built-in can be a working space, which `display` stands for in `imported_profile_field`.
-    Some(json!({"path": builtin.id(), "description": builtin.description(), "class": "display", "colorSpace": space}))
+    Some(
+        json!({"path": builtin.id(), "description": crate::profile_display::branded_profile_description(builtin.description()), "class": "display", "colorSpace": space}),
+    )
 }
 
 /// Apply the dialog selection once the profile is in the Profiles folder, or was found installed or built in.
@@ -1796,6 +1798,8 @@ fn finish_profile_load(app: &mut PhotocraftApp, id: DialogId, cmd: &str, importe
     let space = imported.get("colorSpace").and_then(Value::as_str).unwrap_or("");
     let class = imported.get("class").and_then(Value::as_str).unwrap_or("");
     let description = imported.get("description").and_then(Value::as_str).filter(|s| !s.is_empty()).unwrap_or(path);
+    let description = crate::profile_display::branded_profile_description(description);
+    let description = description.as_str();
     let selected = if let Some(key) = imported_profile_field(cmd, space, class)
         && !path.is_empty()
         && (key != "workingRgb" || usable_working_rgb(app, id, path))

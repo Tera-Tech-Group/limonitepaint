@@ -493,7 +493,7 @@ enum ServerOptionError {
     BridgeWhenClosed,
     /// `mcp` without a bridge keeps to the roots it is given, so it needs both (AGENTS.md rule 18).
     #[error(
-        "`mcp` needs folders to keep to: give both --automation-read-root DIR and --automation-write-root DIR, or --bridge PORT for a running `photocraft --control PORT`, which keeps agents to its own folders (docs/mcp.md)"
+        "`mcp` needs folders to keep to: give both --automation-read-root DIR and --automation-write-root DIR, or --bridge PORT for a running `limonitepaint --control PORT`, which keeps agents to its own folders (docs/mcp.md)"
     )]
     McpNeedsRoots,
     /// `mcp --headless` keeps to the roots it is given, so it needs both (AGENTS.md rule 18).

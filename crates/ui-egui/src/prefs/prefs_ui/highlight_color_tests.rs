@@ -10,8 +10,9 @@ use crate::prefs_ui::tests::{app_with_store, prefs_harness};
 
 type H = Harness<'static, Box<PhotocraftApp>>;
 
-/// The selected and unselected row colours measured in the reference application on its medium theme.
-const GREY: Color32 = Color32::from_rgb(0x6b, 0x6b, 0x6b);
+/// The selected-row colour of Norite LimonitePaint's default dark theme, and the blue Highlight Color measured on the
+/// medium theme.
+const GREY: Color32 = Color32::from_rgb(72, 62, 36);
 const BLUE: Color32 = Color32::from_rgb(0x50, 0x66, 0x7c);
 
 /// Preferences open on Interface over a document with two layers, the upper one selected.

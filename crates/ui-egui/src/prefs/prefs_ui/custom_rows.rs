@@ -868,7 +868,9 @@ fn raw_color_space_row(ui: &mut egui::Ui, draft: &mut SettingsDraft) {
     if !installed.is_empty() || missing {
         choices.push(Entry::separator());
     }
-    choices.extend(installed.into_iter().map(|profile| Entry::new(RawColorSpace::Installed(profile.path).name().into_owned(), profile.description)));
+    choices.extend(installed.into_iter().map(|profile| {
+        Entry::new(RawColorSpace::Installed(profile.path).name().into_owned(), crate::profile_display::branded_profile_description(&profile.description))
+    }));
     if missing {
         choices.push(Entry::new(current.clone(), tl!("Saved RGB profile unavailable").to_string()).enabled(false));
     }

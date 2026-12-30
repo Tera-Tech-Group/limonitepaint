@@ -7,7 +7,7 @@
 //! except for negative numbers, and a file whose name starts with `-` goes after `--`.
 //!
 //! The control and automation flags are `photocraft-automation`'s, shared with `limonitepaint-cli`.
-//! Only the desktop app reads the automation roots from `PHOTOCRAFT_AUTOMATION_*_ROOT` (#1551).
+//! Only the desktop app reads the automation roots from `LIMONITEPAINT_AUTOMATION_*_ROOT` (#1551).
 
 use std::ffi::OsString;
 use std::fmt;

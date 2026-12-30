@@ -24,7 +24,7 @@ use crate::single_instance::{self, Primary};
 
 /// Set for the process started after the answer: it neither watches the keys, which may still be
 /// held, nor acts on the flag, which is still on its command line.
-const ANSWERED_ENV: &str = "PHOTOCRAFT_RESET_PREFERENCES_ANSWERED";
+const ANSWERED_ENV: &str = "LIMONITEPAINT_RESET_PREFERENCES_ANSWERED";
 
 const POLL: Duration = Duration::from_millis(15);
 

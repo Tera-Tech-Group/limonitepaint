@@ -80,7 +80,7 @@ fn main() {
         .set("ProductName", if nightly { "LimonitePaint Nightly" } else { "LimonitePaint" })
         .set("FileDescription", if nightly { "LimonitePaint Nightly image editor" } else { "LimonitePaint image editor" })
         .set("CompanyName", "Norite")
-        .set("LegalCopyright", "Copyright © Norite. Based on LimonitePaint (MIT OR Apache-2.0).")
+        .set("LegalCopyright", "Copyright © Norite. Based on PhotoCraft (MIT OR Apache-2.0).")
         .set("OriginalFilename", "limonitepaint.exe")
         .set("InternalName", "limonitepaint");
     if nightly {

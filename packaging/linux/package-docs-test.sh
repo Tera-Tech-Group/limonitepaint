@@ -88,7 +88,7 @@ verify_appimagetool_override() { return 1; }
     for ending in ("\n", "\r\n"):
         (fonts / "manifest.txt").write_bytes((ending.join(rows) + ending).encode())
         run(["bash", "packaging/web/package.sh", "--skip-build"], fixture, dict(env, PHOTOCRAFT_WEB_FONTS_DIR=str(fixture)))
-        archive, = (temp / "dist").glob("photocraft-web-*.zip")
+        archive, = (temp / "dist").glob("limonitepaint-web-*.zip")
         with zipfile.ZipFile(archive) as site:
             for path in fonts.iterdir():
                 assert site.read(f"{archive.stem}/fonts/{path.name}") == path.read_bytes(), path
@@ -130,13 +130,13 @@ verify_appimagetool_override() { return 1; }
     tools.mkdir()
     cargo = tools / "cargo"
     # Cargo writes the [[bin]] name. The packages are still photocraft and
-    # limonitepaint-cli; the release binaries are limonitepaint and limonitepaint-cli.
+    # photocraft-cli; the release binaries are limonitepaint and limonitepaint-cli.
     # A missing -p photocraft-cli therefore leaves no CLI for the install command.
     cargo.write_text('''#!/usr/bin/env python3
 from pathlib import Path
 import sys
 args = sys.argv[1:]
-bins = {"photocraft": "limonitepaint", "limonitepaint-cli": "limonitepaint-cli"}
+bins = {"photocraft": "limonitepaint", "photocraft-cli": "limonitepaint-cli"}
 for index, arg in enumerate(args[:-1]):
     if arg == "-p" and args[index + 1] in bins:
         path = Path("target/release") / bins[args[index + 1]]

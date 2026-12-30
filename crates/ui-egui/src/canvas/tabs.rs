@@ -459,7 +459,7 @@ fn proof_name(app: &PhotocraftApp, doc: photocraft_doc::DocId) -> Option<String>
         ProofKind::Protanopia => tl!("Protanopia").to_string(),
         ProofKind::Deuteranopia => tl!("Deuteranopia").to_string(),
         ProofKind::Profile if matches!(view.setup.name.as_str(), "working-cmyk" | "workingCmyk") => tl!("CMYK").to_string(),
-        ProofKind::Profile => view.setup.profile.description.clone(),
+        ProofKind::Profile => crate::profile_display::branded_profile_description(&view.setup.profile.description),
     })
 }
 

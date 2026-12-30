@@ -6,16 +6,18 @@ fn canvas(kind: Palette) -> u8 {
 
 #[test]
 fn pasteboard_gets_lighter_from_darkest_to_lightest_brightness() {
-    let steps = [canvas(Palette::Pro), canvas(Palette::ProMedium), canvas(Palette::ProLightGray), canvas(Palette::ProLight)];
+    // Norite's default dark canvas is darker than Pro (Dark); the light brightnesses still lighten from there.
+    let steps = [canvas(Palette::ProMedium), canvas(Palette::Pro), canvas(Palette::ProLightGray), canvas(Palette::ProLight)];
     assert!(steps.windows(2).all(|w| w[0] < w[1]), "pasteboard greys must strictly lighten: {steps:?}");
 }
 
-/// The reference application's greys for the four brightnesses: #191919, #282828, #6c6c6c, #939393.
+/// Norite LimonitePaint pasteboard colours for the four brightnesses.
 #[test]
 fn pasteboard_greys_are_the_reference_values() {
-    for (kind, grey) in [(Palette::Pro, 0x19), (Palette::ProMedium, 0x28), (Palette::ProLightGray, 0x6c), (Palette::ProLight, 0x93)] {
-        assert_eq!(Tokens::for_palette(kind).canvas, Color32::from_rgb(grey, grey, grey), "{kind:?} pasteboard grey");
-    }
+    assert_eq!(Tokens::for_palette(Palette::Pro).canvas, Color32::from_rgb(0x19, 0x19, 0x19), "Pro pasteboard");
+    assert_eq!(Tokens::for_palette(Palette::ProMedium).canvas, Color32::from_rgb(0x14, 0x14, 0x14), "ProMedium pasteboard");
+    assert_eq!(Tokens::for_palette(Palette::ProLightGray).canvas, Color32::from_rgb(0xa0, 0xa0, 0xa0), "ProLightGray pasteboard");
+    assert_eq!(Tokens::for_palette(Palette::ProLight).canvas, Color32::from_rgb(217, 211, 199), "ProLight pasteboard");
 }
 
 #[test]
@@ -25,7 +27,7 @@ fn medium_brightness_has_its_own_pasteboard() {
 
 #[test]
 fn pasteboard_is_neutral_grey_in_every_pro_brightness() {
-    for kind in [Palette::Pro, Palette::ProMedium, Palette::ProLightGray, Palette::ProLight] {
+    for kind in [Palette::Pro, Palette::ProMedium, Palette::ProLightGray] {
         let c = Tokens::for_palette(kind).canvas;
         assert!(c.r() == c.g() && c.g() == c.b(), "{kind:?} pasteboard is not neutral grey");
     }

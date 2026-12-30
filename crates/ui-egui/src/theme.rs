@@ -18,7 +18,7 @@
 //!
 //! Widgets read [`Tokens::get`] instead of hard-coding colours, so every theme applies everywhere.
 
-use craft::theme::{ColorToken, Rgba, ThemeDef, ThemeId};
+use craft::theme::{AppId, ColorToken, Mode, Rgba, ThemeDef, ThemeId};
 use craft::ui::fonts::UiFonts;
 use egui::{Color32, CornerRadius, FontData, FontFamily, FontId, Stroke, TextStyle, Visuals};
 use photocraft_engine::prefs::{HighlightColor, UiFontSize};
@@ -231,20 +231,14 @@ impl AppTheme {
     }
 
     /// The definition the runtime draws this theme from where it is not the built-in of its id: a library theme's own,
-    /// or Pro (Medium Gray) with the blue Highlight Color. The other themes keep their own selected rows under Blue,
-    /// as the reference application's colour on them is not measured (#25950).
+    /// or a LimonitePaint palette pinned onto the suite theme of the same id. Pro (Medium Gray) with the blue Highlight
+    /// Color also pins the selected-row colour. The other themes keep their own selected rows under Blue, as the
+    /// reference application's colour on them is not measured (#25950).
     pub(crate) fn definition(&self, highlight: HighlightColor) -> Option<Arc<ThemeDef>> {
-        /// One `Arc`, so the runtime resolves its tokens once.
-        static MEDIUM_BLUE: LazyLock<Option<Arc<ThemeDef>>> = LazyLock::new(|| {
-            let (id, _) = Palette::ProMedium.theme();
-            let mut def = craft::theme::builtins().iter().find(|def| def.id.as_str() == id)?.clone();
-            def.pins.dark.colors.insert(ColorToken::StateSelected, Rgba::rgb(0x50, 0x66, 0x7c));
-            Some(Arc::new(def))
-        });
-        if self.library.is_none() && highlight == HighlightColor::Blue && Palette::of(&self.id, self.is_dark()) == Some(Palette::ProMedium) {
-            return MEDIUM_BLUE.clone();
+        if let Some(def) = &self.library {
+            return Some(Arc::clone(def));
         }
-        self.library.clone()
+        Palette::of(&self.id, self.is_dark()).and_then(|palette| palette_definition(palette, highlight))
     }
 
     pub fn tokens(&self) -> Tokens {
@@ -265,6 +259,78 @@ impl AppTheme {
     pub(crate) fn command(&self) -> craft::ui::runtime::commands::CommandRef {
         craft::menu::ThemeChoice::theme(self.id.clone(), self.is_dark()).command()
     }
+}
+
+/// Suite definition for a LimonitePaint palette: the built-in of the same id, with the palette's colours pinned so the
+/// runtime draws Norite surfaces rather than the suite theme's own greys.
+fn palette_definition(palette: Palette, highlight: HighlightColor) -> Option<Arc<ThemeDef>> {
+    /// One `Arc` per palette, so the runtime resolves its tokens once.
+    static PALETTES: LazyLock<[Option<Arc<ThemeDef>>; 14]> = LazyLock::new(|| Palette::ALL.map(|palette| build_palette_definition(palette, false)));
+    /// Pro (Medium Gray) with the blue Highlight Color, which uses a measured selected-row colour (#25950).
+    static MEDIUM_BLUE: LazyLock<Option<Arc<ThemeDef>>> = LazyLock::new(|| build_palette_definition(Palette::ProMedium, true));
+    if palette == Palette::ProMedium && highlight == HighlightColor::Blue {
+        return MEDIUM_BLUE.clone();
+    }
+    Palette::ALL.iter().position(|candidate| *candidate == palette).and_then(|index| PALETTES[index].clone())
+}
+
+fn build_palette_definition(palette: Palette, blue_highlight: bool) -> Option<Arc<ThemeDef>> {
+    let (id, dark) = palette.theme();
+    let mut def = craft::theme::builtins().iter().find(|def| def.id.as_str() == id)?.clone();
+    pin_palette_tokens(&mut def, palette, dark);
+    if blue_highlight {
+        let blue = Rgba::rgb(0x50, 0x66, 0x7c);
+        def.pins.dark.colors.insert(ColorToken::StateSelected, blue);
+        // The `photocraft` app layer wins over the theme pins, so the blue row colour has to be pinned there too.
+        if let Ok(app) = AppId::parse("photocraft") {
+            def.apps.entry(app).or_default().pins.dark.colors.insert(ColorToken::StateSelected, blue);
+        }
+    }
+    Some(Arc::new(def))
+}
+
+fn pin_palette_tokens(def: &mut ThemeDef, palette: Palette, dark: bool) {
+    let tokens = Tokens::for_palette(palette);
+    let mode = if dark { Mode::Dark } else { Mode::Light };
+    pin_tokens(def.pins.get_mut(mode), &tokens);
+    // PhotoCraft's suite themes override canvas and tab-row greys in the `photocraft` app layer, which wins over the
+    // theme pins. Pin the same Norite colours there so those overrides cannot put the upstream greys back.
+    if let Ok(app) = AppId::parse("photocraft") {
+        pin_tokens(def.apps.entry(app).or_default().pins.get_mut(mode), &tokens);
+    }
+}
+
+fn pin_tokens(pins: &mut craft::theme::Pins, tokens: &Tokens) {
+    let rgba = |color: Color32| Rgba([color.r(), color.g(), color.b(), color.a()]);
+    let mut pin = |token: ColorToken, color: Color32| {
+        pins.colors.insert(token, rgba(color));
+    };
+    pin(ColorToken::SurfaceChrome, tokens.chrome);
+    pin(ColorToken::SurfaceCanvas, tokens.canvas);
+    pin(ColorToken::SurfacePage, tokens.chrome);
+    pin(ColorToken::SurfaceBackground, tokens.dock);
+    pin(ColorToken::SurfacePanel, tokens.card);
+    pin(ColorToken::LineBorder, tokens.card_border);
+    pin(ColorToken::SurfaceSunken, tokens.field);
+    pin(ColorToken::LineControlEdge, tokens.field_border);
+    pin(ColorToken::StateHover, tokens.hover);
+    pin(ColorToken::StatePressed, tokens.pressed);
+    pin(ColorToken::TextNormal, tokens.text);
+    pin(ColorToken::TextMuted, tokens.text_dim);
+    pin(ColorToken::AccentIndicator, tokens.accent);
+    pin(ColorToken::AccentSoft, tokens.accent_soft);
+    pin(ColorToken::AccentBorder, tokens.accent_border);
+    pin(ColorToken::AccentText, tokens.accent_text);
+    pin(ColorToken::LineDivider, tokens.separator);
+    pin(ColorToken::SurfaceShadow, tokens.shadow);
+    pin(ColorToken::AccentFill, tokens.primary_bg);
+    pin(ColorToken::TextOnAccentFill, tokens.primary_text);
+    pin(ColorToken::StatusBadSolid, tokens.danger);
+    pin(ColorToken::StatusWarnSolid, tokens.warning);
+    pin(ColorToken::StateSelected, tokens.row_selected);
+    pin(ColorToken::CaptionCloseHover, tokens.caption_close);
+    pin(ColorToken::CaptionCloseText, tokens.caption_close_text);
+    pin(ColorToken::SurfaceScrim, tokens.scrim);
 }
 
 /// Colour and shape tokens.

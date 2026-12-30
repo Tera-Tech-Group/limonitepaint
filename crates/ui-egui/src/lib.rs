@@ -105,6 +105,7 @@ mod pattern_names;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) mod perf_report;
 pub mod preset_files_ui;
+pub(crate) mod profile_display;
 pub mod proxy;
 pub mod render_path;
 pub(crate) mod scratch_reads;

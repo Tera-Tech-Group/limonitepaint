@@ -391,7 +391,7 @@ The desktop app stores them in `config.toml` (read from an older `preferences.js
 `~/Library/Application Support/LimonitePaint`, Windows `%APPDATA%\LimonitePaint`, Linux
 `$XDG_CONFIG_HOME/limonitepaint`; override with `LIMONITEPAINT_CONFIG_DIR`); autosaves go to its
 `Recovery` folder (on Windows to `%LOCALAPPDATA%\LimonitePaint\Recovery`, out of the roaming
-profile, and on Linux to `$XDG_STATE_HOME/photocraft/Recovery`, by default
+profile, and on Linux to `$XDG_STATE_HOME/limonitepaint/Recovery`, by default
 `~/.local/state/limonitepaint/Recovery`, out of the config folder; autosaves left by earlier
 versions move there at startup), and the window size and
 position, the dock width and floating-panel geometry

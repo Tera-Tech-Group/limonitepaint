@@ -74,7 +74,7 @@ pub fn recent_thumbnails_dir() -> Option<PathBuf> {
 /// minutes, so with the platform convention they stay out of what is synced with the settings:
 /// - Windows (#5648): the machine-local `%LOCALAPPDATA%\LimonitePaint\Recovery`; the roaming
 ///   `%APPDATA%` may be synced at sign-in and sign-out or capped by policy.
-/// - Linux and other XDG systems (#6612): `$XDG_STATE_HOME/photocraft/Recovery`, by default
+/// - Linux and other XDG systems (#6612): `$XDG_STATE_HOME/limonitepaint/Recovery`, by default
 ///   `~/.local/state/limonitepaint/Recovery`, where the XDG Base Directory spec puts state that
 ///   should outlive a restart but isn't configuration; dotfile managers and config sync often copy
 ///   `~/.config` whole. As the spec asks, a relative `XDG_STATE_HOME` is ignored.

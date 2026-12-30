@@ -5,7 +5,7 @@ use super::*;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 
-const BRIGHTNESSES: [(Palette, u8); 4] = [(Palette::Pro, 0x26), (Palette::ProMedium, 0x42), (Palette::ProLightGray, 0xa3), (Palette::ProLight, 0xdb)];
+const BRIGHTNESSES: [Palette; 4] = [Palette::Pro, Palette::ProMedium, Palette::ProLightGray, Palette::ProLight];
 
 /// The app on `kind` with a document open.
 fn shown(kind: Palette) -> Harness<'static, Box<crate::PhotocraftApp>> {
@@ -36,7 +36,7 @@ fn fill_at(shapes: &[egui::epaint::ClippedShape], pos: egui::Pos2) -> Option<Col
 
 #[test]
 fn tab_rows_are_the_reference_shades_and_the_other_surfaces_keep_the_menu_bars() {
-    for (kind, grey) in BRIGHTNESSES {
+    for kind in BRIGHTNESSES {
         let h = shown(kind);
         let tab = |name: &str| {
             let named = |node: &egui_kittest::kittest::AccessKitNode<'_>| node.role() == egui::accesskit::Role::Tab && node.label().as_deref() == Some(name);
@@ -47,11 +47,12 @@ fn tab_rows_are_the_reference_shades_and_the_other_surfaces_keep_the_menu_bars()
         let canvas = h.state().last_canvas_rect;
         let shapes = &h.output().shapes;
         let at = |x: f32, y: f32| fill_at(shapes, egui::pos2(x, y));
-        let row = Some(Color32::from_gray(grey));
+        let row = Some(Tokens::for_palette(kind).dock);
         let chrome = Some(Tokens::for_palette(kind).chrome);
+        let panel = Some(Tokens::for_palette(kind).card);
         assert_eq!(at(last.right() + 4.0, last.center().y), row, "{kind:?}: the panel tab row");
         assert_eq!(at(canvas.right() - 40.0, canvas.top() - 8.0), row, "{kind:?}: the document tab row");
-        assert_eq!(at(layers.left() + 2.0, layers.bottom() + 3.0), chrome, "{kind:?}: the panel body");
+        assert_eq!(at(layers.left() + 2.0, layers.bottom() + 3.0), panel, "{kind:?}: the panel body");
         assert_eq!(at(canvas.center().x, 797.0), chrome, "{kind:?}: the status bar");
         assert_eq!(at(640.0, 3.0), chrome, "{kind:?}: the menu bar");
     }
@@ -62,17 +63,17 @@ fn tab_rows_are_the_reference_shades_and_the_other_surfaces_keep_the_menu_bars()
 #[test]
 fn tab_row_inks_read_in_every_pro_brightness() {
     use craft::theme::{Rgba, contrast_ratio};
-    for (kind, _) in BRIGHTNESSES {
+    for kind in BRIGHTNESSES {
         let h = shown(kind);
         let palette = Tokens::for_palette(kind);
-        assert_eq!(palette.tab_strip, palette.dock, "{kind:?}: the tab rows lie on the dock's surface");
+        assert_ne!(palette.dock, Color32::TRANSPARENT, "{kind:?}: the dock has a shade");
         craft::ui::style::StyleCx::with_root(&h.ctx, |style| {
             let c = &style.tokens.color;
-            assert_eq!(style.color(c.surface.background).egui(), palette.tab_strip, "{kind:?}: the drawn row and the palette's");
+            assert_eq!(style.color(c.surface.background).egui(), palette.dock, "{kind:?}: the drawn row and the palette's dock");
             for (name, ink, least) in
                 [("text", c.text.normal, 4.5), ("muted text", c.text.muted, 4.5), ("faint text", c.text.faint, 4.5), ("focus", c.line.focus, 3.0)]
             {
-                let ratio = contrast_ratio(ink, Rgba::from(palette.tab_strip));
+                let ratio = contrast_ratio(ink, Rgba::from(palette.dock));
                 assert!(ratio >= least, "{kind:?}: {name} on the tab row is {ratio:.2}:1");
             }
         });

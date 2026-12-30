@@ -139,8 +139,8 @@ mod tests {
     #[test]
     fn absolute_and_default_xdg_config_home_still_work() {
         for (xdg, home, expected) in [
-            (Some("/config"), Some("/home/test"), Some("/config/photocraft")),
-            (Some("/config"), None, Some("/config/photocraft")),
+            (Some("/config"), Some("/home/test"), Some("/config/limonitepaint")),
+            (Some("/config"), None, Some("/config/limonitepaint")),
             (None, Some("/home/test"), Some("/home/test/.config/limonitepaint")),
             (Some(""), Some("/home/test"), Some("/home/test/.config/limonitepaint")),
             (None, None, None),

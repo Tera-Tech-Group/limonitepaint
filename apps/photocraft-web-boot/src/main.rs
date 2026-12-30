@@ -24,7 +24,7 @@
 /// First line of `parts.txt`. Some hosts answer a missing file with the home page and HTTP 200;
 /// without this an HTML page would be read as a list of parts.
 #[cfg(any(target_arch = "wasm32", test))]
-const MARKER: &str = "photocraft-parts 1";
+const MARKER: &str = "limonitepaint-parts 1";
 
 /// The part names in a `parts.txt`, in order, or `None` when the text isn't one. A name is a
 /// file next to `parts.txt`: anything that could point elsewhere is refused.
@@ -448,7 +448,7 @@ mod tests {
         assert_eq!(parts(""), None);
         assert_eq!(parts("photocraft-web.part-aa\n"), None, "no marker");
         assert_eq!(parts(&format!("{MARKER}\n")), None, "no parts");
-        assert_eq!(parts("photocraft-parts 2\na.part-aa\n"), None, "a later layout this build doesn't know");
+        assert_eq!(parts("limonitepaint-parts 2\na.part-aa\n"), None, "a later layout this build doesn't know");
     }
 
     /// Part names are joined onto `./app/`, so one that could leave that folder, or name another

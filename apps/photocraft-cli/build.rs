@@ -37,7 +37,7 @@ fn main() -> std::io::Result<()> {
         .set("ProductName", "LimonitePaint")
         .set("FileDescription", "LimonitePaint command-line interface")
         .set("CompanyName", "Norite")
-        .set("LegalCopyright", "Copyright © Norite. Based on LimonitePaint (MIT OR Apache-2.0).")
+        .set("LegalCopyright", "Copyright © Norite. Based on PhotoCraft (MIT OR Apache-2.0).")
         .set("OriginalFilename", "limonitepaint-cli.exe")
         .set("InternalName", "limonitepaint-cli");
     if let Err(err) = res.compile() {

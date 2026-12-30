@@ -225,7 +225,8 @@ pub(crate) fn profile_name(doc: &Document) -> String {
     if profile.color_space != photocraft_engine::color_cmds::mode_space(doc.mode) {
         return crate::i18n::fmt(tl!("Invalid {mode} profile"), &[("mode", tl!(mode))]);
     }
-    let name: String = profile.description.chars().filter(|c| !c.is_control()).take(128).collect();
+    let branded = crate::profile_display::branded_profile_description(&profile.description);
+    let name: String = branded.chars().filter(|c| !c.is_control()).take(128).collect();
     let name = name.trim();
     if name.is_empty() {
         return crate::i18n::fmt(tl!("Unnamed {mode} profile"), &[("mode", tl!(mode))]);
